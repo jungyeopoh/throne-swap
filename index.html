@@ -194,7 +194,8 @@ const RAR=[{n:'일반',c:'#e8e8e8',m:1},{n:'희귀',c:'#6fb8ff',m:1.7},{n:'영�
 const INAME={hero:{w:['훈련용 목검','기사의 장검','은빛 롱소드','새벽의 성검'],a:['가죽 조끼','강철 흉갑','성기사 판금','빛의 갑주'],r:['구리 반지','질풍의 부적','성녀의 묵주','왕가의 인장']},
  lord:{w:['녹슨 낫','그림자 마검','해골 지팡이','심연의 대낫'],a:['찢어진 망토','뼈 갑옷','암흑 로브','군주의 외투'],r:['독사 반지','피의 부적','망령의 목걸이','심연의 왕관']}};
 /* 난이도 루프: 이야기 루프(S.cycle)와 따로 센다. 환생하면 이것만 1로 돌아간다. 루프가 깊을수록 상승폭이 커진다 */
-const DL=()=>S.dc||1,GROW=(k,q)=>1+k*(DL()-1)+q*(DL()-1)**2;
+let DAILY=null,FRIEND=null;
+const DL=()=>DAILY?3:FRIEND?1:(S.dc||1),GROW=(k,q)=>1+k*(DL()-1)+q*(DL()-1)**2;
 /* W-5 깊은 루프의 벽: 난이도 루프 10까지는 위 식 그대로, 11부터 졸개·왕관지기·미라·아이리스 세기에 루프마다 DGR배씩 더 곱한다(보스는 따로 곱하지 않는다) */
 let DGR=1.08;const DEEPM=()=>DL()<=10?1:DGR**(DL()-10),FSC=()=>GROW(.22,.01)*DEEPM();
 /* 장비 단계 10개: 설정집 8장의 4등급(이름 그대로)을 Ⅰ~Ⅲ 단계로 나눈다. tr = 0~9, r = 등급 */
@@ -246,13 +247,13 @@ const RBX={jump:{n:'한 걸음 더',d:'공중에서 한 번 더 뛴다',c:4,fl:'
  echo:{n:'스치는 걸음',d:'대시로 지나간 적에게 공격력 60% 피해',c:6,fl:'지나가기만 해도 베인다. 몸이 그렇게 배웠다.'},
  chain:{n:'이어 치기',d:'적을 쓰러뜨릴 때마다 스킬 쿨타임 0.5초 감소 (정예는 2초, 회복 제외)',c:5,fl:'손이 다음 동작을 먼저 꺼낸다.'},
  rev:{n:'늦은 되감김',d:'루프마다 한 번, 쓰러지는 순간 체력 40%로 일어선다',c:8,fl:'하루가 한 박자 늦게 감긴다. 그 틈에 일어선다.'}};
-const rbx=k=>!!(S.rb.x[k]&&S.rb.on[k]);let revUsed=0;
+const rbx=k=>!DAILY&&!!(S.rb.x[k]&&S.rb.on[k]);let revUsed=0;
 const jmax=a=>a.d.jumps+(a===player&&rbx('jump')?1:0);
 function revive(){const p=player;if(!p||!rbx('rev')||revUsed)return false;revUsed=1;p.hp=Math.max(1,Math.round(p.max*.4));p.inv=120;p.hurt=0;burst(p.x,p.y-p.h/2,'#ffe9a0',18);ring(p.x,p.y-p.h/2,'#ffffff',30,18);nums.push({x:p.x,y:p.y-p.h-16,v:'하루가 한 박자 늦게 감긴다',t:90,c:'#ffe9a0'});shake=6;sfx(520,.35,'triangle',.05,500);return true}
 const rbGain=()=>DL()>=3?Math.floor((DL()-1)*(DL()+2)/4):0;
-function pbuf(st){const t=S.rb.t;st.atk=+(st.atk*(1+.06*t.atk)).toFixed(1);st.hp=Math.round(st.hp*(1+.06*t.hp));return st}
+function pbuf(st){if(DAILY)return st;const t=S.rb.t;st.atk=+(st.atk*(1+.06*t.atk)).toFixed(1);st.hp=Math.round(st.hp*(1+.06*t.hp));return st}
 let dieLine='',gold=0,earned=0,G0=0,cp=null,dieKeep=0;
-function addGold(n,x,y){n=Math.max(1,Math.round(n*(1+.15*S.rb.t.gold)));gold+=n;earned+=n;S.cnt.gold+=n;if(x!=null)nums.push({x,y,v:`+${n} G`,t:44,c:'#ffd75e'});return n}
+function addGold(n,x,y){n=Math.max(1,Math.round(n*(1+(DAILY?0:.15*S.rb.t.gold))));gold+=n;earned+=n;if(!DAILY&&!FRIEND)S.cnt.gold+=n;if(x!=null)nums.push({x,y,v:`+${n} G`,t:44,c:'#ffd75e'});return n}
 /* 10장·11장 이야기 문구 */
 const DEEP={hero:'몇 번째인지 모르겠다. 하지만 간다.',lord:'어서 오너라. 이번에도 문은 열어 두었다.'};
 const NOMEBA_S={l7:'그 의자, 내가 만들었어. …농담이야. 딸꾹. 아니, 진짜야.',l15:'부품 하나가 모자라거든, 그 의자. 어디 있는지는… (가슴을 툭툭 친다) 몰라.'};
@@ -323,6 +324,7 @@ function clean(o){if(!o||typeof o!=='object')return null;const f=fresh(),n=(v,d,
    f.sk[k]=sk}
   const x=(o.skx||{});f.skx.unl[k]=[...new Set((((x.unl||{})[k])||[]).filter(id=>ids.includes(id)))];for(const id of ids){const v=Math.round(n(((x.star||{})[k]||{})[id],0,0,5));if(v)f.skx.star[k][id]=v}}
  f.skx.tip=(o.skx||{}).tip?1:0;
+ {const q=o.today;if(q&&typeof q.d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(q.d))f.today={d:q.d,best:Math.round(n(q.best,0,0,1e9)),clr:q.clr?1:0}}
  /* 예전 스킬 강화 카드 8장(도감 c 6~13)은 그 스킬의 도감 칸으로 옮긴다 */
  {const OLD={6:'blade',7:'noon',8:'orb',9:'moon',10:'sun',11:'grip',12:'breath',13:'inhale'};const keep=[];for(const c of f.dex.c){const i=+c;if(i>=6&&OLD[i]&&!o.sk){if(!f.dex.s.includes(OLD[i]))f.dex.s.push(OLD[i])}else if(!(i>=6&&!o.sk))keep.push(c)}f.dex.c=keep;
   for(const k of['hero','lord'])for(const id in f.sk[k].lv)if(!f.dex.s.includes(id))f.dex.s.push(id)}
@@ -525,10 +527,10 @@ function habQuote(k){const h=S.hab[k];if(!h||!HAB_LINES[k])return'';const ks=['a
 function elite(f){f.elite=1;f.max*=2.5;f.hp=f.max;f.dmg*=1.3;f.w=Math.round(f.w*1.4);f.h=Math.round(f.h*1.4)}
 const groundAt=(x,y)=>solids.some(s=>x>=s.x&&x<=s.x+s.w&&Math.abs(s.y-y)<2);
 function buildStage(){
- const c=DL(),sc=FSC();seed=S.cycle*9301+(role==='hero'?7:13);
+ const c=DL(),sc=FSC();seed=DAILY?DAILY.seed:S.cycle*9301+(role==='hero'?7:13);
  solids=[];foes=[];items=[];spikes=[];zones=[];shrines=[];sects=[];forks=[];smith=null;
  /* 노메바와 느메바는 같은 루프에 나오지 않는다(12장). 노메바 18%(루프 2+)를 먼저 정하고, 느메바가 루프마다 정확히 35%가 되도록 나머지에서 뽑는다 */
- let nom=false,nmb=false;if(nomebaNext){nom=true;nomebaNext=false}else if(S.cycle>=2&&R()<.18)nom=true;else if(R()<(S.cycle>=2?SMITH_CHANCE/.82:SMITH_CHANCE))nmb=true;
+ let nom=false,nmb=false;if(DAILY){}else if(nomebaNext){nom=true;nomebaNext=false}else if(S.cycle>=2&&R()<.18)nom=true;else if(R()<(S.cycle>=2?SMITH_CHANCE/.82:SMITH_CHANCE))nmb=true;
  let x=0;const nm=SN[side];
  const gr=(a,b)=>solids.push({x:a,y:GY,w:b-a,h:40}),pl=(a,y,w)=>solids.push({x:a,y,w,h:6,one:1}),sp=(a,w)=>spikes.push({x:a,y:GY-6,w,h:6});
  /* 후반일수록: 같은 루프 안에서도 뒤 구간일수록 세지고(SECT_UP), 루프가 깊을수록 졸개가 늘어난다(extra) */
@@ -545,18 +547,18 @@ function buildStage(){
    fo('shooter',x0+230,GY-82);items.push({x:x0+206,y:GY-82,vy:0,fix:1});if(c>=2)fo('flyer',x0+300,GY-110);extra(x0+20,x0+400);return 420},
   amb:x0=>{gr(x0,x0+W);const w=[['walker','walker','flyer'],['shooter','walker','flyer','walker']];if(c>=2)w.push(['walker','walker','shooter','flyer','flyer']);if(c>=5)w.forEach(q=>q.push('walker'));if(c>=8){w.forEach(q=>q.push('shooter'));w.push(['walker','shooter','flyer','walker','shooter','flyer'])}zones.push({k:'amb',x:x0,st:0,waves:w,w:0,live:[]});return W},
   mid:x0=>{gr(x0,x0+W);zones.push({k:'mid',x:x0,st:0});return W},
-  rest:x0=>{const ex=nmb?90:0;gr(x0,x0+220+ex);shrines.push({x:x0+90,used:0});items.push({x:x0+170,y:GY,vy:0,fix:1,chest:1});if(nmb)smith=mkSmith(x0+262);return 220+ex},
+  rest:x0=>{const ex=nmb?90:0;gr(x0,x0+220+ex);shrines.push({x:x0+90,used:0});if(!DAILY)items.push({x:x0+170,y:GY,vy:0,fix:1,chest:1});if(nmb)smith=mkSmith(x0+262);return 220+ex},
   run:x0=>{gr(x0,x0+200);fo('walker',x0+120);if(c>2)fo('shooter',x0+170);extra(x0+60,x0+190);return 200}};
  const pool=['plat','hazard','tower'],n=2+Math.min(c,4),mids=[];
  for(let i=0;i<n;i++){let k=pool[rnd()*3|0];if(k===mids[i-1])k=pool[(pool.indexOf(k)+1)%3];mids.push(k)}
- const h=Math.ceil(n/2),order=['intro',...mids.slice(0,h),'amb','mid','rest',...mids.slice(h)];if(c>=2)order.push('amb');order.push('run');
+ const h=Math.ceil(n/2),order=['intro',...mids.slice(0,h),'amb',DAILY?'amb':'mid','rest',...mids.slice(h)];if(c>=2)order.push('amb');order.push('run');
  for(const k of order){sects.push({x,name:nm[k],k});x+=SEG[k](x)}
  L=x;gr(L,L+ARENA+120);
  /* W-3: 두 번째 매복(난이도 루프 2부터 생김)은 난이도 루프 4부터 왕관지기 싸움 */
- {const ambs=zones.filter(z=>z.k==='amb');if(ambs.length>=2&&c>=4){ambs[1].kp=1;ambs[1].waves=[['kp']]}}
+ {const ambs=zones.filter(z=>z.k==='amb');if(!DAILY&&ambs.length>=2&&c>=4){ambs[1].kp=1;ambs[1].waves=[['kp']]}}
  if(nom){const cs=sects.filter(z=>z.k==='intro'||z.k==='rest'||z.k==='run'),z=cs[R()*cs.length|0];const f=mkFoe('nomeba',z.x+(z.k==='intro'?280:z.k==='rest'?40:100),sc);foes.push(f)}
 }
-function startCycle(){SURV=null;fxReset();
+function startCycle(){SURV=null;FRIEND=null;fxReset();
  role=S.role;padMode();side=SIDE[role];playBGM(side);buildStage();shots=[];parts=[];nums=[];
  run=JSON.parse(JSON.stringify(S.inv[role]||{bag:[],eq:{}}));revUsed=0;gold=S.gold||0;G0=gold;earned=0;cp=null;dailyEnsure();dexAdd('h',role);for(const q of [...run.bag,...Object.values(run.eq)])if(q)dexAdd('i',`${q.k}_${q.slot}_${q.r}`);player=mkActor(role,pbuf(eff(S.stats[role],run.eq)),1,'p');player.bs={...S.stats[role]};player.sk=skFor(role);player.x=40;
  fx=[];wobble=0;boss=null;bossOn=false;mid=null;ally=null;lock=null;ko=null;talk=null;sectTag=null;curSect=-1;camX=0;shake=0;hitstop=0;pendingLv=0;
@@ -573,7 +575,7 @@ function startCycle(){SURV=null;fxReset();
    판 안에서 오른 레벨, 습관, 장비는 본편에 남지 않는다. 골드는 본편처럼 번 것의 절반이 남는다. */
 let SURV=null;
 const survOk=()=>S.best>=1||S.cycle>1;
-function startSurv(){fxReset();role=S.role;padMode();side=SIDE[role];playBGM(side);
+function startSurv(){DAILY=null;FRIEND=null;fxReset();role=S.role;padMode();side=SIDE[role];playBGM(side);
  solids=[{x:-200,y:GY,w:W+400,h:40}];foes=[];items=[];spikes=[];zones=[];shrines=[];sects=[];forks=[];smith=null;L=99999;shots=[];parts=[];nums=[];
  run=JSON.parse(JSON.stringify(S.inv[role]||{bag:[],eq:{}}));revUsed=0;gold=S.gold||0;G0=gold;earned=0;cp=null;dailyEnsure();
  player=mkActor(role,pbuf(eff(S.stats[role],run.eq)),1,'p');player.bs={...S.stats[role]};player.sk=skFor(role);player.x=W/2;player.sx=W/2;
@@ -599,6 +601,35 @@ function survOver(quit){const sv=SURV;mode='dead';dieKeep=Math.floor(earned/2);S
  ${dieKeep?`<p>골드 <b class="amber">${dieKeep}</b>은 남았다.</p>`:''}<p class="small">무한 매복에서 오른 레벨과 강화는 본편에 남지 않아요. 번 골드의 절반이 남아요.</p>
  <div class="row"><button data-a="surv" data-primary>다시 도전</button><button class="alt" data-a="title">타이틀로</button></div></div>`}
 
+/* ---------- v2.2 오늘의 루프 (기획서 V-1) ----------
+   날짜(이 기기 시간대의 연월일)로 시드를 만든다. 그날은 누구에게나 스테이지와 레벨업 카드 순서, 캐릭터와 능력치가 같다.
+   본편 진행(루프·레벨·장비·습관·스킬·만난 횟수·이야기·도감)은 건드리지 않고, 보상은 그날 첫 클리어 100 G뿐이다. */
+const DSTAT={hero:{lv:8,xp:0,hp:140,atk:14,spd:1.8,jmp:5.5,cd:72,ls:0},lord:{lv:8,xp:0,hp:175,atk:18,spd:1.5,jmp:5.3,cd:90,ls:0}};
+const dailySk=w=>({slot:{s:BASE[w][0],x:BASE[w][1]},lv:{[BASE[w][0]]:1,[BASE[w][1]]:1}});
+function dayInfo(dt){const d=dt||new Date(),y=d.getFullYear(),m=d.getMonth()+1,dd=d.getDate();return{key:`${y}-${String(m).padStart(2,'0')}-${String(dd).padStart(2,'0')}`,m,d:dd,role:dd%2===0?'hero':'lord'}}
+let dayOverride=null;
+function hashStr(t){let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const dlOk=()=>S.best>=1;
+function todayRec(){const D=dayInfo(dayOverride);if(!S.today||S.today.d!==D.key)S.today={d:D.key,best:0,clr:0};return S.today}
+function startDaily(){const D=dayInfo(dayOverride),h=hashStr('throne-'+D.key);SURV=null;FRIEND=null;fxReset();
+ DAILY={day:D,t:0,seed:(h%2147483646)+1,rc:mulberry(h^0x9e3779b9)};role=D.role;side=SIDE[role];padMode();playBGM(side);buildStage();shots=[];parts=[];nums=[];
+ run={bag:[],eq:{}};revUsed=0;gold=0;G0=0;earned=0;cp=null;
+ player=mkActor(role,{...DSTAT[role]},1,'p');player.bs={...DSTAT[role]};player.sk=dailySk(role);player.sk.star={};player.x=40;
+ fxReset();wobble=0;boss=null;bossOn=false;mid=null;ally=null;lock=null;ko=null;talk=null;sectTag=null;curSect=-1;camX=0;shake=0;hitstop=0;pendingLv=0;newSk=null;player.fresh=false;
+ banner={t:170,a:`오늘의 루프 · ${D.m}/${D.d}`,b:'오늘 하루는 누구에게나 같다.'};mode='play';ov.innerHTML=''}
+const fmtT=f=>{const s=Math.floor(f/60);return`${Math.floor(s/60)}분 ${String(s%60).padStart(2,'0')}초`};
+function dailyText(f){const D=DAILY?DAILY.day:dayInfo(dayOverride);return`역전의 왕좌 · 오늘의 루프 ${D.m}/${D.d} · ${CH[D.role].name.split(' ')[1]} · ${fmtT(f)} · ${location.href.split('#')[0]}`}
+let dLast=0;
+function dailyOver(ok){const D=DAILY;if(!D)return;const r=todayRec();mode='dead';let msg='';
+ if(ok){dLast=D.t;const nb=!r.best||D.t<r.best;if(nb)r.best=D.t;if(!r.clr){r.clr=1;S.gold+=100;msg='오늘 첫 클리어 · 100 G'}save();sfx(784,.4,'triangle',.06,300)}else{dLast=0;sfx(220,.6,'sawtooth',.06,-180)}
+ ov.innerHTML=`<div class="box"><h2>${ok?'오늘의 루프 클리어':'오늘의 루프 · 쓰러졌다'}</h2><p class="tag">${D.day.m}/${D.day.d} · ${CH[D.day.role].name}</p>
+ ${ok?`<p>걸린 시간 <b class="amber">${fmtT(D.t)}</b></p>`:'<p>이번 판은 여기까지. 몇 번이든 다시 할 수 있어요.</p>'}
+ <p class="small">오늘의 기록: ${r.best?fmtT(r.best):'아직 없음'}${msg?` · <b class="amber">${msg}</b>`:''}</p>
+ <div class="row">${ok?'<button data-a="dl-copy">기록 복사</button>':''}<button data-a="dl-start" ${ok?'class="alt"':'data-primary'}>다시 도전</button><button class="alt" data-a="title">타이틀로</button></div><p class="small" id="dlmsg"></p></div>`}
+function copyText(t,el){const done=()=>{if(el)el.textContent='복사했어요: '+t};try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,()=>fallback());return}}catch(e){}fallback();
+ function fallback(){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove();done()}}
+
 /* ---------- 강화 ---------- */
 const UP=[
  {n:'강철 심장',fl:'반쪽짜리 심장이 한 박자 더 뛴다.',d:'최대 체력 +20%',f:s=>{s.hp=Math.round(s.hp*1.2)}},
@@ -609,18 +640,18 @@ const UP=[
  {n:'피의 계약',fl:'남의 하루를 조금 빌려 온다.',d:'준 피해의 4% 흡혈',f:s=>{s.ls=+(s.ls+.04).toFixed(2)}},
  {n:'굳은 갑주',fl:'맞아 본 자리가 먼저 굳는다.',d:'받는 피해 -6% (장비와 합쳐 최대 60%)',ok:s=>(s.df||0)<.6,f:s=>{s.df=+Math.min(.6,(s.df||0)+.06).toFixed(2)}}];
 /* S-2 레벨업 카드: 새 스킬 / 스킬 레벨업 / 수치 강화 */
-const skAvail=(w,id)=>!!SK[id]&&SK[id].who===w&&(BASE[w].includes(id)||(SK[id].u?S.skx.unl[w].includes(id):true));
+const skAvail=(w,id)=>DAILY?!!SK[id]&&SK[id].who===w&&!SK[id].u:!!SK[id]&&SK[id].who===w&&(BASE[w].includes(id)||(SK[id].u?S.skx.unl[w].includes(id):true));
 const openSl=p=>OPEN_ORDER.filter(k=>unl(p,k));
 const stars=n=>n?' '+'★'.repeat(n):'';
 const skDots=id=>{const D=SK[id];return(D.sa||[]).map(k=>`<i class="sd" title="${STN[k]}" style="background:${STC[k]}"></i>`).join('')+(D.sx||[]).map(k=>`<i class="sr" title="${STN[k]}" style="border-color:${STC[k]}"></i>`).join('')};
 function skDesc(p,id,L){const D=SK[id],st=skStar(p,id);L=L||skLv(p,id)||1;let t=D.d;if(L>=3||st>=3)t+=' · '+D.d3;if(L>=5)t+=' · '+D.d5;return t}
 let upTitle='',upSub='';
-function offerUpgrade(title,sub){mode='lvl';upTitle=title;upSub=sub;const p=player,w=p.k,take=a=>a.splice(R()*a.length|0,1)[0];
+function offerUpgrade(title,sub){mode='lvl';upTitle=title;upSub=sub;const rr=DAILY?DAILY.rc:R,p=player,w=p.k,take=a=>a.splice(rr()*a.length|0,1)[0];
  const sp=UP.map((_,i)=>i).filter(i=>(!UP[i].who||UP[i].who===role)&&(!UP[i].ok||UP[i].ok(p.bs))),nw=SKIDS(w).filter(id=>!p.sk.lv[id]&&skAvail(w,id)),lv=SLOTS.map(k=>p.sk.slot[k]).filter(id=>id&&p.sk.lv[id]<5);
  const stat=()=>sp.length?{t:'stat',i:take(sp)}:null,newc=()=>nw.length?{t:'new',id:take(nw)}:null,lvc=()=>lv.length?{t:'lv',id:take(lv)}:null;
  const empty=openSl(p).some(k=>!p.sk.slot[k]);let C=[];
- if(p.fresh&&empty&&nw.length){const hs=nw.filter(id=>SK[id].heal);if(hs.length&&!Object.keys(p.sk.lv).some(id=>SK[id]&&SK[id].heal)){const h=hs[R()*hs.length|0];nw.splice(nw.indexOf(h),1);C.push({t:'new',id:h})}while(C.length<3&&nw.length)C.push(newc())}
- else{C.push((empty?newc():null)||lvc()||stat());C.push(stat()||lvc()||newc());const r=R();C.push((empty?(r<.34?newc():r<.67?lvc():stat()):(r<.2?newc():r<.6?lvc():stat()))||stat()||lvc()||newc())}
+ if(p.fresh&&empty&&nw.length){const hs=nw.filter(id=>SK[id].heal);if(hs.length&&!Object.keys(p.sk.lv).some(id=>SK[id]&&SK[id].heal)){const h=hs[rr()*hs.length|0];nw.splice(nw.indexOf(h),1);C.push({t:'new',id:h})}while(C.length<3&&nw.length)C.push(newc())}
+ else{C.push((empty?newc():null)||lvc()||stat());C.push(stat()||lvc()||newc());const r=rr();C.push((empty?(r<.34?newc():r<.67?lvc():stat()):(r<.2?newc():r<.6?lvc():stat()))||stat()||lvc()||newc())}
  C=C.filter(Boolean);while(C.length<3){const c=stat()||lvc()||newc();if(!c)break;C.push(c)}choices=C;cardsHtml()}
 function cardsHtml(){const p=player;
  const one=(c,n)=>{if(c.t==='stat'){const u=UP[c.i];return`<button class="card" data-c="${n}"><b>${n+1}. ${u.n}</b><span>${u.d}</span><small class="fl">${u.fl}</small></button>`}
@@ -640,7 +671,7 @@ function pick(n){if(mode!=='lvl'||!choices[n]||ov.querySelector('[data-rs]'))ret
  else{const free=openSl(p).sort((a,b)=>SLOTN[a]-SLOTN[b]).find(k=>!p.sk.slot[k]);if(!free)return slotPick(c.id);p.sk.slot[free]=c.id;p.sk.lv[c.id]=p.sk.lv[c.id]||1;dexAdd('s',c.id)}
  p.fresh=false;finishPick()}
 function putSkill(k,id){const p=player;p.sk.slot[k]=id;p.sk.lv[id]=p.sk.lv[id]||1;dexAdd('s',id)}
-function gainXP(n){n=Math.round(n*(1+.15*S.rb.t.xp));const st=player.bs;st.xp+=n;let up=0;while(st.xp>=20+st.lv*12){st.xp-=20+st.lv*12;st.lv++;up++}
+function gainXP(n){n=Math.round(n*(1+(DAILY?0:.15*S.rb.t.xp)));const st=player.bs;st.xp+=n;let up=0;while(st.xp>=20+st.lv*12){st.xp-=20+st.lv*12;st.lv++;up++}
  if(up){pendingLv+=up;sfx(520,.1,'square',.04,500);if(mode==='play'){pendingLv--;offerUpgrade('레벨 업!',`Lv.${st.lv} — 하나를 고르세요`)}}}
 
 /* ---------- 물리·전투 ---------- */
@@ -656,7 +687,7 @@ function moveBody(a,cl=true){
   if(land){a.y=s.y;a.vy=0;a.ground=true;if(s.mv)a.on=s;else if(a.team==='p'&&a.x>s.x+10&&a.x<s.x+s.w-10){a.sx=a.x;a.sy=s.y}}}
 }
 const onPlat=a=>solids.some(s=>s.one&&Math.abs(a.y-s.y)<1&&a.x>s.x&&a.x<s.x+s.w);
-const note=(a,k)=>{if(a.team==='p'&&!SURV)S.hab[a.k][k]++};
+const note=(a,k)=>{if(a.team==='p'&&!SURV&&!DAILY&&!FRIEND)S.hab[a.k][k]++};
 const bossList=()=>[boss,mid].filter(b=>b&&b.hp>0&&b.intro<=0);
 const targets=a=>a.team==='p'?[...foes.filter(f=>!f.dead&&!f.sleep&&f.act),...bossList(),...mins.filter(m=>m.team!=='p'&&!m.dead)]:[player,...mins.filter(m=>m.team==='p'&&!m.dead)];
 const dmgOf=a=>a.st.atk*(.9+R()*.2);
@@ -774,7 +805,7 @@ function skill3(a){const s=a.s,dm=dmgOf(a);
    const isB=isBL(o);hurt(o,dm*1.15*gm,o.x+sgn(dx)*12,a,isB?1:4.2);addSt(o,'bind',hold,a);if(!isB)o.vy=Math.min(o.vy,-1.2);if(skL5(a,'grip'))addSt(o,'wither',1,a)}}}
 /* 스킬은 난이도 루프(스테이지)마다 하나씩 열린다: 1 C, 2 X(회복), 3 V, 4 F */
 const UNL={s:1,x:2,v:3,f:4},SKEY={s:'C',x:'X',v:'V',f:'F'},SKN={s:'skill',x:'skill4',v:'skill2',f:'skill3'};
-const unl=(a,k)=>!(a.k==='hero'||a.k==='lord')||DL()>=UNL[k];
+const unl=(a,k)=>!(a.k==='hero'||a.k==='lord')||(DAILY?(k==='s'||k==='x'):DL()>=UNL[k]);
 /* ---------- v2.3 열 가지 재주: 스킬 칸 (기획서 S장) ----------
    칸 키는 그대로 s(1·C) v(2·V) f(3·F) x(4·X). 칸은 난이도 루프마다 s → x → v → f 순서로 열린다(UNL).
    칸에 무엇을 넣을지는 플레이어가 고른다. 얻은 스킬과 레벨은 환생 전까지, 별은 영구. */
@@ -840,7 +871,7 @@ function herdHit(o){HERD.log.push([o,t]);HERD.log=HERD.log.filter(e=>t-e[1]<=30)
 function dieOf(o,src){const isP=o===player;
  if(o.minion){minDie(o);return}
  if(isP){if(!revive())die();return}
- if(o===boss){if(S.cycle>=20)choice();else win();return}
+ if(o===boss){if(S.cycle>=20&&!DAILY&&!FRIEND)choice();else win();return}
  if(o===mid){midWin();return}
  if(o.k==='nomeba'){o.hp=0;o.sleep=1;nomebaDown(o);return}
  o.dead=true;killNote(o);killHook(o,src);const hb=o.herd?1.2:1;if(o.kp){dropItem(o.x,o.y-o.h,1);addGold((25+10*DL())*hb,o.x,o.y-o.h-20);gainXP(Math.round(60*hb));burst(o.x,o.y-o.h/2,'#f2c14e',24);ring(o.x,o.y-o.h/2,'#f2c14e',36,20);shake=Math.max(shake,6);sfx(520,.4,'triangle',.06,-200);return}if(o.big){dropItem(o.x,o.y-o.h,2);addGold(20+8*DL(),o.x,o.y-o.h-20)}{gainXP(Math.round((o.elite?22:9)*hb));addGold(((o.elite?5:1)+Math.floor(DL()/3))*hb,o.x,o.y-o.h-12);burst(o.x,o.y-o.h/2,'#ffffff',12);if(o.elite||R()<.07)dropItem(o.x,o.y-o.h,o.elite?1:0);else if(R()<.12)items.push({x:o.x,y:o.y-o.h,vy:-2})}}
@@ -1061,15 +1092,15 @@ function stepShots(){
 /* ---------- 보스 ---------- */
 function startBoss(){dexAdd('h',OPP[role]);
  bossOn=true;playBGM('boss');lock={lo:L,hi:L+ARENA};for(const f of foes)if(!f.dead&&f.x<L+40){f.dead=true;burst(f.x,f.y-6,'#ffffff',6)}foes=[];shots=shots.filter(s=>s.team==='p');
- const bk=OPP[role],bq=(S.inv[bk]||{}).eq||{},bs=eff(S.stats[bk],bq),sc=GROW(.08,.004);
+ const bk=OPP[role],bq=DAILY?{}:(S.inv[bk]||{}).eq||{},bs=eff(DAILY?{...DSTAT[bk]}:S.stats[bk],bq),sc=GROW(.08,.004);
  const st={...bs,hp:Math.round(bs.hp*2.2*sc),atk:+(bs.atk*.8*sc).toFixed(1),spd:bs.spd*.85,jmp:bs.jmp*1.05,cd:Math.round(bs.cd*1.4),ls:0};
- boss=mkActor(bk,st,1.5,'b');boss.sk=cl(S.sk[bk]);boss.cd3=240;const bsn=SLOTS.filter(k=>unl(boss,k)&&boss.sk.slot[k]&&SK[boss.sk.slot[k]]).map(k=>SK[boss.sk.slot[k]].n);boss.cd4=300;boss.x=L+ARENA-60;boss.face=-1;boss.intro=100;boss.wind=bk==='hero'?12:8;
- banner={t:180,a:`${CH[bk].name}  Lv.${bs.lv}`,b:(S.cycle===1?'모든 것의 시작, 첫 번째 보스':`루프 ${S.cycle-1}의 당신이 남긴 힘 그대로`)+(SLOTK.some(k=>bq[k])?' · 당신의 장비 착용':''),q:S.cycle>=10?DEEP[bk]:habQuote(bk),boss:1,sk:bsn.length?'물려받은 스킬 · '+bsn.join(' · '):''};if(S.cycle>=10){throneOn=1;if(!S.st.f2){S.st.f2=1;newSk={s:'기억 조각 2',d:'보스 뒤에 의자 하나가 서 있다. 저쪽의 왕좌와… 같은 의자다.'}}}else throneOn=0;
+ boss=mkActor(bk,st,1.5,'b');boss.sk=DAILY?dailySk(bk):cl(S.sk[bk]);if(DAILY)boss.hab=GH;boss.cd3=240;const bsn=SLOTS.filter(k=>unl(boss,k)&&boss.sk.slot[k]&&SK[boss.sk.slot[k]]).map(k=>SK[boss.sk.slot[k]].n);boss.cd4=300;boss.x=L+ARENA-60;boss.face=-1;boss.intro=100;boss.wind=bk==='hero'?12:8;
+ banner={t:180,a:`${CH[bk].name}  Lv.${bs.lv}`,b:(S.cycle===1?'모든 것의 시작, 첫 번째 보스':`루프 ${S.cycle-1}의 당신이 남긴 힘 그대로`)+(SLOTK.some(k=>bq[k])?' · 당신의 장비 착용':''),q:DAILY?'':S.cycle>=10?DEEP[bk]:habQuote(bk),boss:1,sk:bsn.length?'물려받은 스킬 · '+bsn.join(' · '):''};if(!DAILY&&S.cycle>=10){throneOn=1;if(!S.st.f2){S.st.f2=1;newSk={s:'기억 조각 2',d:'보스 뒤에 의자 하나가 서 있다. 저쪽의 왕좌와… 같은 의자다.'}}}else throneOn=0;
  sfx(110,.6,'sawtooth',.06,-50);shake=10;
 }
 function bossAI(b){
  const I={};if(b.intro>0){b.intro--;return I}
- const p=player,dx=p.x-b.x,adx=Math.abs(dx),d=b.d,hb=S.hab[b.k]||GH,tot=hb.atk+hb.skill+hb.jump+hb.dash,w=k=>.15+hb[k]/tot;
+ const p=player,dx=p.x-b.x,adx=Math.abs(dx),d=b.d,hb=b.hab||S.hab[b.k]||GH,tot=hb.atk+hb.skill+hb.jump+hb.dash,w=k=>.15+hb[k]/tot;
  const rage=b.hp<b.max*.5?1.6:1,reach=(d.atk.ox+d.atk.bw)*b.s*.85;
  if(b.atk<=0&&b.dash<=0){b.face=dx>0?1:-1;if(adx>reach*.7){if(dx>0)I.r=1;else I.l=1}}
  if(adx<reach&&Math.abs(p.y-b.y)<56&&R()<.06*rage)I.ap=1;
@@ -1087,8 +1118,8 @@ function choice(){boss.hp=1;boss.inv=9999;mode='choice';hitstop=0;shots=shots.fi
 function spare(){ov.innerHTML='';if(S.st.end===2&&!S.st.ending){S.st.ending=1;boss.hp=0;return startCut('throne',['두 반쪽이 닿는다.','왕좌가 하루를 되감으려 한다. 그러나 「끝」이 끼워져 있다.','깡.','느메바의 망치가 처음으로, 한 번에 맞았다.'],()=>startCut('dusk',['왕국에 처음으로 저녁이 온다.','{m}늦었네.','{i}기다렸어요.','병사들이 선 채로 잠든다. 심연에 싹이 튼다.'],()=>startCut('black',['하루가 끝났다. — 내일도 싸우시겠습니까?'],doSwap,2),3),1)}
  boss.hp=0;mode='ko';ko={who:boss,t:60,after:doSwap};newSk=null;sectTag={t:160,s:'왕좌가 되감긴다.'}}
 function afterWin(){if(S.cycle>=15&&!S.st.f3){S.st.f3=1;return startCut('throne',FRAG[3],doSwap,1)}if(S.cycle>=5&&!S.st.f1){S.st.f1=1;return startCut('throne',FRAG[1],doSwap,0)}doSwap()}
-function win(){addGold(30+15*DL(),boss.x,boss.y-50);boss.hp=0;mode='ko';ko={who:boss,t:100,after:afterWin};hitstop=0;shots=shots.filter(s=>s.team==='p');sfx(200,.5,'sawtooth',.07,-150);setTimeout(()=>sfx(523,.3,'triangle',.06),300);setTimeout(()=>sfx(784,.5,'triangle',.06),550)}
-function dropItem(x,y,bonus){if(SURV)return;items.push({x,y,vy:-2.6,eq:mkItem(SLOTK[R()*3|0],rollT(bonus),role),cd:20})}
+function win(){addGold(30+15*DL(),boss.x,boss.y-50);boss.hp=0;mode='ko';ko={who:boss,t:100,after:DAILY?()=>dailyOver(1):FRIEND?()=>friendOver(1):afterWin};hitstop=0;shots=shots.filter(s=>s.team==='p');sfx(200,.5,'sawtooth',.07,-150);setTimeout(()=>sfx(523,.3,'triangle',.06),300);setTimeout(()=>sfx(784,.5,'triangle',.06),550)}
+function dropItem(x,y,bonus){if(SURV||DAILY||FRIEND)return;items.push({x,y,vy:-2.6,eq:mkItem(SLOTK[R()*3|0],rollT(bonus),role),cd:20})}
 function grab(it){const e=it.eq,c=RAR[e.r].c;
  if(!run.eq[e.slot]){run.eq[e.slot]=e;refresh();nums.push({x:player.x,y:player.y-34,v:`${iname(e)} 장착!`,t:70,c})}
  else if(score(e)>score(run.eq[e.slot])&&run.bag.length<bagN()){run.bag.push(run.eq[e.slot]);run.eq[e.slot]=e;refresh();nums.push({x:player.x,y:player.y-34,v:`${iname(e)} 장착! (더 좋음)`,t:70,c})}
@@ -1214,7 +1245,7 @@ function stepZones(){for(const z of zones){
 /* ---------- v2.1 갈림길: 매복·중간 보스 뒤 문 두 개 (맵은 그대로, 고르기만) ---------- */
 const FORK={chest:{n:'상자',d:'장비 하나',c:'#f2c14e'},forge:{n:'대장간',d:'느메바가 기다린다',c:'#ff9a3d'},shrine:{n:'제단',d:'회복 · 기억',c:'#7dffb0'},elite:{n:'정예',d:'강한 적 · 큰 보상',c:'#ff5470'}};
 let forks=[];
-function mkFork(z){const nom=foes.some(f=>f.k==='nomeba'),pool=Object.keys(FORK).filter(k=>k!=='forge'||(!smith&&!nom));const a=pool.splice(R()*pool.length|0,1)[0],b=pool.splice(R()*pool.length|0,1)[0];
+function mkFork(z){if(DAILY)return;const nom=foes.some(f=>f.k==='nomeba'),pool=Object.keys(FORK).filter(k=>k!=='forge'||(!smith&&!nom));const a=pool.splice(R()*pool.length|0,1)[0],b=pool.splice(R()*pool.length|0,1)[0];
  forks.push({z:z.x,doors:[{k:a,x:z.x+W*.45},{k:b,x:z.x+W*.72}],done:0});sfx(520,.2,'triangle',.04,200)}
 function stepForks(){for(const f of forks){if(f.done)continue;for(const d of f.doors){if(Math.abs(player.x-d.x)<12&&player.ground&&P.d){f.done=1;f.pick=d.k;openFork(d);return}}}}
 function openFork(d){const x=d.x;burst(x,GY-20,FORK[d.k].c,20);ring(x,GY-16,FORK[d.k].c,22,18);sfx(660,.25,'triangle',.05,300);sectTag={t:120,s:`${FORK[d.k].n}의 문`,d:FORK[d.k].d};
@@ -1233,7 +1264,7 @@ function stepAlly(){if(!ally)return;const a=ally;a.t++;if(a.cast>0)a.cast--;if(a
   if(tg){const dx=tg.x-a.x,dy=(tg.y-tg.h/2)-(a.y-12),m=Math.hypot(dx,dy)||1;a.face=sgn(dx);a.cast=12;a.cool=48;
    shots.push({x:a.x+a.face*6,y:a.y-12,vx:dx/m*3.6,vy:dy/m*3.6,r:3,dm:player.st.atk*.45,team:'p',life:80,kind:a.k==='mira'?'star':'arrow',hit:new Set()});sfx(a.k==='mira'?1100:700,.06,'triangle',.025,-300)}else a.cool=12}}
 function fallPit(){const p=player,dm=Math.round(p.max*.15);p.x=p.sx;p.y=p.sy-1;p.vx=p.vy=0;p.on=null;p.inv=60;p.hp-=dm;nums.push({x:p.x,y:p.y-30,v:dm,t:40,c:'#ff5470'});shake=6;sfx(140,.3,'sawtooth',.05,-80);if(p.hp<=0){p.hp=0;if(!revive())die()}}
-function die(again){if(SURV&&!again)return survOver(0);mode='dead';if(!again){dieKeep=Math.floor(earned/2);S.gold=G0+dieKeep;save();sfx(220,.6,'sawtooth',.06,-180);dieLine=pickOne(DEATH_LINES)}
+function die(again){if(SURV&&!again)return survOver(0);if(DAILY&&!again)return dailyOver(0);if(FRIEND&&!again)return friendOver(0);mode='dead';if(!again){dieKeep=Math.floor(earned/2);S.gold=G0+dieKeep;save();sfx(220,.6,'sawtooth',.06,-180);dieLine=pickOne(DEATH_LINES)}
  ov.innerHTML=`<div class="box"><h2>쓰러졌다</h2><p class="tag">${dieLine}</p>${dieKeep?`<p>골드 <b class="amber">${dieKeep}</b>은 남았다.</p>`:''}
  <p class="small">${cp?'제단에서 다시: 제단에 닿은 순간의 레벨·장비·골드·동료로, 체력을 가득 채워 다시 시작해요.<br>':''}루프 처음부터: 이번 루프에서 얻은 레벨과 장비는 사라지고, 번 골드의 절반만 남아요.</p>
  <div class="row">${cp?'<button data-a="cp" data-primary>제단에서 다시</button>':''}<button data-a="start" ${cp?'class="alt"':'data-primary'}>루프 처음부터</button>${rbGain()?`<button class="alt" data-a="rebirth-d">너무 버거우면 환생 · 포인트 +${rbGain()}</button>`:''}<button class="alt" data-a="title">타이틀로</button></div></div>`}
@@ -1255,8 +1286,8 @@ const FDX={abyss:{walker:['응어리','꾸지 못한 꿈이 뭉친 보라색 덩
  realm:{walker:['불면 창병','며칠째인지 모르게 서 있는 병사. 낭떠러지 앞에서는 멈춘다.'],flyer:['전령매','받는 사람 없는 편지를 물고 도는 매.'],shooter:['졸린 궁병','눈을 반쯤 감고도 포물선은 정확하다.']}};
 const SKS=['intro','plat','hazard','tower','amb','rest','mid','run'];
 let toasts=[],throneOn=0,cut=null;
-function killNote(o){if(SURV)SURV.kills++;if(o.kp){S.cnt.kill++;dq('kill');dexAdd('f','kp_'+o.kp);return}if(player&&rbx('chain')){const v=o.elite?120:30;for(const k of['cd','cd2','cd3'])player[k]=Math.max(0,player[k]-v)}S.cnt.kill++;dq('kill');dexAdd('f',side+'_'+o.k);if(o.elite){S.cnt.elite++;dq('elite');dexAdd('f','elite')}if(S.cnt.kill%25===0)achCheck()}
-function dexAdd(c,k){if(!S.dex[c].includes(k)){S.dex[c].push(k);achCheck()}}
+function killNote(o){if(DAILY||FRIEND)return;if(SURV)SURV.kills++;if(o.kp){S.cnt.kill++;dq('kill');dexAdd('f','kp_'+o.kp);return}if(player&&rbx('chain')){const v=o.elite?120:30;for(const k of['cd','cd2','cd3'])player[k]=Math.max(0,player[k]-v)}S.cnt.kill++;dq('kill');dexAdd('f',side+'_'+o.k);if(o.elite){S.cnt.elite++;dq('elite');dexAdd('f','elite')}if(S.cnt.kill%25===0)achCheck()}
+function dexAdd(c,k){if(DAILY||FRIEND)return;if(!S.dex[c].includes(k)){S.dex[c].push(k);achCheck()}}
 const inRun=()=>player&&['play','inv','pause','smith','lvl','talk','ko'].includes(mode);
 function grant(r){if(r.gold){S.gold+=r.gold;if(inRun()){gold+=r.gold;G0+=r.gold}}if(r.rp)S.rb.pts+=r.rp;if(r.bag)S.bagX=Math.min(4,(S.bagX||0)+r.bag)}
 const rTxt=r=>r.gold?`${r.gold} G`:r.rp?`환생 포인트 ${r.rp}`:`가방 칸 +${r.bag}`;
@@ -1265,7 +1296,7 @@ function achCheck(){skUnlock();let got=0;for(const a of ACH){if(S.ach.includes(a
 const today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 function dailyEnsure(){const d=today();if(S.daily&&S.daily.d===d)return;let h=0;for(const c of d)h=(h*31+c.charCodeAt(0))>>>0;const pool=Object.keys(DQ).filter(k=>k!=='kill'&&(k!=='elite'||DL()>=3));const q=['kill'];while(q.length<3){h=(h*1103515245+12345)>>>0;const k=pool[h%pool.length];if(!q.includes(k))q.push(k)}S.daily={d,q:q.map(id=>({id,p:0,c:0})),all:0}}
 const dqGold=()=>15+5*DL();
-function dq(id,n=1){dailyEnsure();const q=S.daily.q.find(x=>x.id===id);if(!q||q.p>=DQ[id].g)return;q.p=Math.min(DQ[id].g,q.p+n);if(q.p>=DQ[id].g)toasts.push({t:200,s:`의뢰 완료 · ${DQ[id].n}`,d:'타이틀의 "오늘의 의뢰"에서 보상을 받아요'})}
+function dq(id,n=1){if(DAILY||FRIEND)return;dailyEnsure();const q=S.daily.q.find(x=>x.id===id);if(!q||q.p>=DQ[id].g)return;q.p=Math.min(DQ[id].g,q.p+n);if(q.p>=DQ[id].g)toasts.push({t:200,s:`의뢰 완료 · ${DQ[id].n}`,d:'타이틀의 "오늘의 의뢰"에서 보상을 받아요'})}
 /* 잔향의 벌이: 마지막 저장 뒤 지난 시간만큼, 최대 8시간 = 그 난이도 루프 한 판 수입의 3배쯤 */
 const loopIncome=()=>62+21*DL()+20*Math.floor(DL()/3),IDLE_H=8,idleFull=()=>Math.round(3*loopIncome()*(1+.15*S.rb.t.gold));
 function idleAccrue(){const now=Date.now();if(!S.best){S.idleT=now;return}const el=now-(S.idleT||now);if(el>0)S.idleG=Math.min(idleFull(),(S.idleG||0)+idleFull()*el/(IDLE_H*3600e3));S.idleT=now}
@@ -1331,7 +1362,7 @@ function autoInput(p,I){if(!easy()||p.hp<=0)return;const L0=autoFoes();if(!L0.le
  for(const k of ks){const D=SK[slotId(p,k)];if(D.auto&&D.auto(C))return fire(k+'p')}}
 /* ---------- 제단·샘터 체크포인트, 골드 절반 (기획서 3-6, 설정집 16장) ---------- */
 const cl=o=>JSON.parse(JSON.stringify(o));
-function saveCP(sh){cp={sk:cl(player.sk),rev:revUsed,x:sh.x,bs:cl(player.bs),run:cl(run),gold,earned,ally:ally?ally.k:null,foes:cl(foes),items:cl(items),zones:zones.map(z=>({...cl({...z,live:[]})})),smith:smith?cl({...smith,swing:null}):null,shrines:cl(shrines),forks:cl(forks),cur:curSect};nums.push({x:sh.x,y:GY-46,v:'이 자리를 기억했다',t:80,c:'#d8cbe6'})}
+function saveCP(sh){if(DAILY)return;cp={sk:cl(player.sk),rev:revUsed,x:sh.x,bs:cl(player.bs),run:cl(run),gold,earned,ally:ally?ally.k:null,foes:cl(foes),items:cl(items),zones:zones.map(z=>({...cl({...z,live:[]})})),smith:smith?cl({...smith,swing:null}):null,shrines:cl(shrines),forks:cl(forks),cur:curSect};nums.push({x:sh.x,y:GY-46,v:'이 자리를 기억했다',t:80,c:'#d8cbe6'})}
 function restoreCP(){if(!cp)return startCycle();fxReset();S.cnt.cp++;achCheck();const c=cp;run=cl(c.run);revUsed=c.rev||0;gold=c.gold;earned=c.earned;
  player=mkActor(role,pbuf(eff(c.bs,run.eq)),1,'p');player.bs=cl(c.bs);player.sk=cl(c.sk);player.x=c.x;player.y=GY;player.sx=c.x;player.sy=GY;
  foes=cl(c.foes);items=cl(c.items);zones=cl(c.zones);smith=c.smith?cl(c.smith):null;shrines=cl(c.shrines);forks=cl(c.forks||[]);curSect=c.cur;
@@ -1351,14 +1382,14 @@ function rbPanel(from){if(from)rbFrom=from;const t=S.rb.t,gn=rbGain();mode=rbFro
 function doRebirth(){setTimeout(achCheck,0);const gn=rbGain();if(!gn)return;S.rb.pts+=gn;S.rb.n++;
  for(const k of['hero','lord']){for(const id in S.sk[k].lv)if(S.sk[k].lv[id]>=5)S.skx.star[k][id]=Math.min(5,(S.skx.star[k][id]||0)+1);S.sk[k]=skNew(k)}S.dc=1;S.gold=0;S.stats={hero:{...CH.hero.base},lord:{...CH.lord.base}};S.inv={hero:{bag:[],eq:{}},lord:{bag:[],eq:{}}};save();
  acMsg=`환생했어요. 환생 포인트 +${gn}. 난이도 루프 1부터 다시 시작해요.`;title();sfx(330,.3,'triangle',.05,600);setTimeout(()=>sfx(660,.4,'triangle',.05,600),200)}
-function title(){SURV=null;mode='title';playBGM('title');idleAccrue();dailyEnsure();achCheck();
+function title(){SURV=null;DAILY=null;FRIEND=null;mode='title';playBGM('title');idleAccrue();dailyEnsure();achCheck();
  ov.innerHTML=`<div class="box"><h2>역전의 왕좌</h2><p class="tag">${S.st.ending?'오늘은 누가 왕좌에 앉을까':'보스를 쓰러뜨리면, 당신이 보스가 된다.'}</p>
  <div class="loop"><span class="h">용사 루멘</span><i>⇄</i><span class="l">마왕 녹스</span></div>
  <ul class="rules"><li>스테이지의 졸개를 처치해 레벨을 올리고 강화를 고르세요. 스킬은 스테이지(루프)마다 하나씩 열려요: <b>C</b> → <b>X</b>(회복) → <b>V</b> → <b>F</b>. 점프는 <b>Space</b>.</li><li>끝에서 기다리는 보스를 쓰러뜨리면 능력치가 저장되고 두 캐릭터의 역할이 뒤바뀝니다.</li><li>적이 떨어뜨린 무기·방어구·장신구를 주워 <b>B</b>(가방)로 장착하세요. 역전되면 보스가 당신이 입혀 둔 장비를 그대로 차고 나옵니다.</li><li>필요 없는 장비는 가방에서 팔아 골드로 바꾸고, 길가에서 망치질하는 대장장이 <b>느메바</b>를 만나면 <b>↓</b>를 눌러 골드로 장비를 강화하세요.</li><li>강해질수록 다음 루프의 보스(지난 루프의 당신)도 강해져요. 버거우면 <b>환생</b>으로 처음부터 다시 시작하면서 영구 특성을 얻을 수 있어요.</li><li>스테이지 중간엔 미소녀 중간 보스가 기다립니다. 이기면 그 루프 동안 동료가 되어 함께 싸웁니다.</li><li>다음 보스는 당신이 키운 그 캐릭터 — 당신의 습관까지 흉내 냅니다. 루프는 끝나지 않습니다.</li></ul>
  <div class="row"><button data-a="start" data-primary>${S.cycle>1?`이어하기 · 루프 ${S.cycle} (${CH[S.role].name})`:'시작하기'}</button>${S.cycle>1?'<button class="alt" data-a="reset">처음부터</button>':''}${DL()>=3||S.rb.n||S.rb.pts?`<button class="alt" data-a="rebirth">환생 · 특성${S.rb.pts?` (포인트 ${S.rb.pts})`:''}</button>`:''}</div>
  ${acMsg?`<p class="ok">${esc(acMsg)}</p>`:''}
  ${isTouch()?`<p class="small">휴대폰을 가로로 돌리면 양쪽 엄지로 할 수 있어요.${fsOk()?' <button class="alt sw" data-a="full">전체 화면</button>':''}</p>`:''}
- ${S.best||S.cycle>1?`<div class="row v2">${Math.floor(S.idleG||0)>=1?`<button data-a="idle">잔향의 벌이 받기 · +${Math.floor(S.idleG)} G</button>`:''}<button class="alt" data-a="daily">오늘의 의뢰 ${S.daily?S.daily.q.filter(q=>q.p>=DQ[q.id].g&&!q.c).length?'· 받을 것 있음':`${S.daily.q.filter(q=>q.c).length}/3`:''}</button><button class="alt" data-a="dex">도감 · 업적 ${S.ach.length}/${ACH.length}</button>${survOk()?`<button class="alt" data-a="surv">무한 매복 · ${CH[S.role].name}${S.surv[S.role].w?` · 최고 웨이브 ${S.surv[S.role].w}`:''}</button>`:''}</div>`:''}
+ ${S.best||S.cycle>1?`<div class="row v2">${Math.floor(S.idleG||0)>=1?`<button data-a="idle">잔향의 벌이 받기 · +${Math.floor(S.idleG)} G</button>`:''}<button class="alt" data-a="daily">오늘의 의뢰 ${S.daily?S.daily.q.filter(q=>q.p>=DQ[q.id].g&&!q.c).length?'· 받을 것 있음':`${S.daily.q.filter(q=>q.c).length}/3`:''}</button><button class="alt" data-a="dex">도감 · 업적 ${S.ach.length}/${ACH.length}</button>${dlOk()?(()=>{const D=dayInfo(dayOverride),r=todayRec();return`<button class="alt" data-a="dl-start">오늘의 루프 · ${D.m}/${D.d}${r.best?` · ${fmtT(r.best)}`:''}</button>`})():''}${survOk()?`<button class="alt" data-a="surv">무한 매복 · ${CH[S.role].name}${S.surv[S.role].w?` · 최고 웨이브 ${S.surv[S.role].w}`:''}</button>`:''}</div>`:''}
  <div class="row">${pendingRemote?`<button data-a="cloudload">계정 저장 불러오기 · 루프 ${pendingRemote.cycle}</button>`:''}${!hosted()?'':acct?`<span class="acct">계정 <b>${esc(acct.name)}</b> · ${cloudState==='load'?'불러오는 중…':cloudState==='err'?'저장 실패, 다시 시도 중':DB?'연결됨':'연결 대기'}</span><button class="alt" data-a="logout">로그아웃</button>`:'<button class="alt" data-a="login">아이디로 저장하기 · 다른 컴퓨터에서 이어하기</button>'}</div>
  <p class="small">${S.best?`최고 기록: 루프 ${S.best} 클리어 · `:''}${!hosted()?'진행은 이 브라우저에 자동 저장돼요':acct?'클리어할 때마다 계정에 저장돼요':'지금은 이 브라우저에만 저장돼요'}</p></div>`;acMsg='';
  const b=ov.querySelector('[data-primary]');if(b)b.focus({preventScroll:true})}
@@ -1400,7 +1431,7 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.auto!=null){const k=b.dataset.auto;setAuto(k,!autoSk[k]);return mode==='inv'?invPanel():pauseMenu()}
  if(b.dataset.dq!=null)return claimDQ(+b.dataset.dq);if(b.dataset.tab!=null)return dexPanel(b.dataset.tab);
  const a=b.dataset.a;if(a==='full'){goFull();return}if(a==='ch-cut'&&mode==='choice'){ov.innerHTML='';boss.inv=0;return win()}if(a==='ch-spare'&&mode==='choice')return spare();if(a==='idle'){const v=Math.floor(S.idleG||0);if(v>0){S.gold+=v;S.idleG=0;S.cnt.idle++;save();achCheck();acMsg=`네가 없는 동안, 저쪽의 네가 벌어 두었다. (+${v} G)`;sfx(660,.2,'triangle',.05,400)}return title()}
- if(a==='surv'){if(survOk())startSurv();return}if(a==='surv-quit'&&SURV&&mode==='pause')return survOver(1);if(a==='sk-open'&&mode==='pause')return skPanel('pause');if(a==='sk-inv'&&mode==='inv')return skPanel('inv');if(a==='sk-back'){tApply();return skFrom==='inv'?invPanel():pauseMenu()}if(a==='rs-back'&&mode==='lvl')return cardsHtml();if(a==='daily')return dailyPanel();if(a==='dex')return dexPanel();if(a==='dex-back')return title();
+ if(a==='dl-start'){if(dlOk())startDaily();return}if(a==='dl-copy'){copyText(dailyText(dLast),document.getElementById('dlmsg'));return}if(a==='surv'){if(survOk())startSurv();return}if(a==='surv-quit'&&SURV&&mode==='pause')return survOver(1);if(a==='sk-open'&&mode==='pause')return skPanel('pause');if(a==='sk-inv'&&mode==='inv')return skPanel('inv');if(a==='sk-back'){tApply();return skFrom==='inv'?invPanel():pauseMenu()}if(a==='rs-back'&&mode==='lvl')return cardsHtml();if(a==='daily')return dailyPanel();if(a==='dex')return dexPanel();if(a==='dex-back')return title();
  if(a==='cp'&&mode==='dead')return restoreCP();if(a==='music'){toggleMusic();if(mode==='pause')pauseMenu();return}if(a==='rebirth')return rbPanel('title');if(a==='rebirth-d')return rbPanel('dead');if(a==='rb-back'){if(rbFrom==='dead')return die(1);return title()}
  if(a==='rb-go'){if(b.dataset.sure)return doRebirth();b.dataset.sure=1;b.textContent='정말 환생할까요? (능력치·장비·골드 초기화)';return}
  if(a==='salv-weak'&&mode==='inv'){salvage(weak());return invPanel()}if(a==='best-eq'&&mode==='inv'){bestEq();return invPanel()}if(a==='smith-close')return closeSmith();if(a==='inv-close')return toggleInv();if(a==='inv-open')return toggleInv();
@@ -1419,6 +1450,7 @@ function stepParts(){for(const f of fx)f.t--;fx=fx.filter(f=>f.t>0);for(const p 
 /* ---------- 루프 ---------- */
 let keepP=0;
 function update(){
+ if(DAILY)DAILY.t++;
  if(hitstop>0){hitstop--;keepP=1;return}
  for(const m of solids)if(m.mv){m.ph+=m.mv.sp;const n=m.mv.c+Math.sin(m.ph)*m.mv.amp;if(m.mv.ax==='x'){m.dx=n-m.x;m.dy=0;m.x=n}else{m.dy=n-m.y;m.dx=0;m.y=n}}
  {const I={l:K.l,r:K.r,d:K.d,j:K.j,jp:P.j,ap:P.a,sp:P.s,dp:P.h,vp:P.v,fp:P.f,xp:P.x};if(I.ap)player.aa=0;autoInput(player,I);stepActor(player,I)}if(mode!=='play')return;
@@ -1613,7 +1645,7 @@ function hud(){
  const am=(x,k)=>{if(easy()&&autoSk[k]&&unl(p,k)&&slotId(p,k)){const ax=x+8,ay=29;g.fillStyle='#000';g.fillRect(ax-1,ay-1,5,7);g.fillStyle='#7dffb0';g.fillRect(ax+1,ay,1,1);g.fillRect(ax,ay+1,1,4);g.fillRect(ax+2,ay+1,1,4);g.fillRect(ax+1,ay+3,1,1)}};
  const hs=(x,k)=>{if(lk(x,k))return;const id=slotId(p,k);g.fillStyle='#000';g.fillRect(x-1,29,14,14);if(!id||id==='native'){g.fillStyle='#1a1026';g.fillRect(x,30,12,12);txt('+',x+6,31,'#6a5a7a',9,'center');return}const D=SK[id],c=p[CDF[k]]||0,v=c/(D.cdf(p)||1);g.fillStyle=v>0?'#2a1a33':D.col;g.fillRect(x,30,12,12);if(v>0){g.fillStyle='#00000099';g.fillRect(x,30,12,Math.round(12*Math.min(1,v)))}txt(v>0?String(Math.ceil(c/60)):D.g,x+6,31,v>0?'#cfc0de':'#1a1026',9,'center')};
  hs(6,'s');hs(22,'v');hs(38,'f');hs(54,'x');sk(70,'대시',p.dcd/(p.d.dash==='roll'?40:55),'»');am(6,'s');am(22,'v');am(38,'f');am(54,'x');SLOTK.forEach((sl,i)=>{const it=run.eq[sl],x=90+i*14;g.fillStyle='#000';g.fillRect(x-1,29,14,14);g.fillStyle='#2a1a33';g.fillRect(x,30,12,12);if(it){g.fillStyle=RAR[it.r].c;g.fillRect(x,41,12,1);drawIcon(it,x+6,36,.75)}});txt('B',134,31,'#a996c0',9);
- if(SURV){txt(`웨이브 ${SURV.w}`,W-6,5,'#f2c14e',11,'right');txt(`무한 매복 · ${mmss(SURV.t)}`,W-6,19,'#d8cbe6',9,'right')}else{txt(`루프 ${S.cycle}`,W-6,5,'#f2c14e',11,'right');txt(role==='hero'?'용사 차례':'마왕 차례',W-6,19,'#d8cbe6',9,'right')}txt(`${gold} G`,W-6,31,'#ffd75e',9,'right');if(S.rb.n)txt(`환생 ${S.rb.n} · 난이도 ${DL()}`,W-6,43,'#a996c0',9,'right');
+ if(DAILY){txt('오늘의 루프',W-6,5,'#f2c14e',11,'right');txt(fmtT(DAILY.t),W-6,19,'#d8cbe6',9,'right')}else if(SURV){txt(`웨이브 ${SURV.w}`,W-6,5,'#f2c14e',11,'right');txt(`무한 매복 · ${mmss(SURV.t)}`,W-6,19,'#d8cbe6',9,'right')}else{txt(`루프 ${S.cycle}`,W-6,5,'#f2c14e',11,'right');txt(role==='hero'?'용사 차례':'마왕 차례',W-6,19,'#d8cbe6',9,'right')}if(DAILY)txt(`${DAILY.day.m}/${DAILY.day.d} · 모두 같은 조건`,W-6,31,'#a996c0',9,'right');else{txt(`${gold} G`,W-6,31,'#ffd75e',9,'right');if(S.rb.n)txt(`환생 ${S.rb.n} · 난이도 ${DL()}`,W-6,43,'#a996c0',9,'right')}
  if(sectTag&&sectTag.t>0&&!(banner&&banner.t>0)){g.globalAlpha=Math.min(1,sectTag.t/20);txt(sectTag.s,W/2,50,'#f2c14e',9,'center');if(sectTag.d)wrap(sectTag.d,W-40).slice(0,2).forEach((l,i)=>txt(l,W/2,63+i*11,'#d8cbe6',9,'center'));g.globalAlpha=1}
  if(SURV){txt(`처치 ${SURV.kills} · 최고 웨이브 ${S.surv[role].w}`,W/2,5,'#d8cbe6',9,'center')}else if(!bossOn){const w=120,x=W/2-w/2;g.fillStyle='#00000088';g.fillRect(x,8,w,2);for(const z of zones){g.fillStyle=z.k==='mid'?'#ff9ab0':'#f2c14e';g.fillRect(x+Math.round(w*z.x/L),7,2,4)}g.fillStyle='#ffffff';g.fillRect(x+Math.round(w*clamp(p.x/L,0,1))-1,6,3,6);g.fillStyle='#ff5470';g.fillRect(x+w-2,5,4,8)}
  const BB=mid&&mid.hp>0?mid:bossOn&&boss&&boss.hp>0?boss:null;if(BB){const w=260,x=W/2-w/2;txt(`${CH[BB.k].name} · ${CH[BB.k].title}`,x,H-26,CH[BB.k].col);bar(x,H-14,w,6,BB.hp/BB.max,BB.hp<BB.max*.5?'#ff3d6e':CH[BB.k].col)}

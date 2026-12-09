@@ -337,7 +337,7 @@ function elite(f){f.elite=1;f.max*=2.5;f.hp=f.max;f.dmg*=1.3;f.w=Math.round(f.w*
 const groundAt=(x,y)=>solids.some(s=>x>=s.x&&x<=s.x+s.w&&Math.abs(s.y-y)<2);
 function buildStage(){
  const c=DL(),sc=GROW(.22,.01);seed=S.cycle*9301+(role==='hero'?7:13);
- solids=[];foes=[];items=[];spikes=[];zones=[];shrines=[];sects=[];smith=null;
+ solids=[];foes=[];items=[];spikes=[];zones=[];shrines=[];sects=[];forks=[];smith=null;
  /* 노메바와 느메바는 같은 루프에 나오지 않는다(12장). 노메바 18%(루프 2+)를 먼저 정하고, 느메바가 루프마다 정확히 35%가 되도록 나머지에서 뽑는다 */
  let nom=false,nmb=false;if(nomebaNext){nom=true;nomebaNext=false}else if(S.cycle>=2&&R()<.18)nom=true;else if(R()<(S.cycle>=2?SMITH_CHANCE/.82:SMITH_CHANCE))nmb=true;
  let x=0;const nm=SN[side];
@@ -475,7 +475,7 @@ function hurt(o,dm,fx,src,kb=2.4){
  nums.push({x:o.x,y:o.y-o.h-4,v:dm,t:40,c:isP?'#ff5470':'#fff3b0'});
  hitstop=isB||isP?4:2;shake=Math.max(shake,isP?6:3);{const hc=isP?'#ff5470':src&&SKC[src.k]?SKC[src.k]:'#fff3b0',hy=o.y-o.h/2;ring(o.x,hy,hc,isB?18:12,12);for(let i=0;i<6;i++){const an=R()*6.28,v=2+R()*2.5;parts.push({x:o.x,y:hy,vx:Math.cos(an)*v,vy:Math.sin(an)*v,t:8+R()*6|0,c:'#ffffff',s:1,glow:1})}}sfx(isP?160:300,.08,'sawtooth',.04,-120);burst(o.x,o.y-o.h/2,isP?'#ff5470':'#fff3b0',6);
  if(src&&src.team==='p'&&src.st.ls)src.hp=Math.min(src.max,src.hp+dm*src.st.ls);
- if(o.hp<=0){if(isP)die();else if(o===boss)win();else if(o===mid)midWin();else if(o.k==='nomeba'){o.hp=0;o.sleep=1;nomebaDown(o)}else{o.dead=true;killNote(o);{gainXP(o.elite?22:9);addGold((o.elite?5:1)+Math.floor(DL()/3),o.x,o.y-o.h-12);burst(o.x,o.y-o.h/2,'#ffffff',12);if(o.elite||R()<.07)dropItem(o.x,o.y-o.h,o.elite?1:0);else if(R()<.12)items.push({x:o.x,y:o.y-o.h,vy:-2})}}}
+ if(o.hp<=0){if(isP)die();else if(o===boss)win();else if(o===mid)midWin();else if(o.k==='nomeba'){o.hp=0;o.sleep=1;nomebaDown(o)}else{o.dead=true;killNote(o);if(o.big){dropItem(o.x,o.y-o.h,2);addGold(20+8*DL(),o.x,o.y-o.h-20)}{gainXP(o.elite?22:9);addGold((o.elite?5:1)+Math.floor(DL()/3),o.x,o.y-o.h-12);burst(o.x,o.y-o.h/2,'#ffffff',12);if(o.elite||R()<.07)dropItem(o.x,o.y-o.h,o.elite?1:0);else if(R()<.12)items.push({x:o.x,y:o.y-o.h,vy:-2})}}}
 }
 
 /* ---------- 적 ---------- */
@@ -670,14 +670,28 @@ function midWin(){S.cnt.mid++;dq('mid');achCheck();addGold(12+6*DL(),mid.x,mid.y
 function startTalk(){const k=mid.k;mid=null;mode='talk';talk={k,lines:LINES[k][S.met[k]>0?1:0],i:0,c:0}}
 function talkNext(){if(!talk)return;playBGM(side);const s=talk.lines[talk.i];if(talk.c<s.length){talk.c=s.length;return}talk.i++;talk.c=0;
  if(talk.i>=talk.lines.length){const k=talk.k;talk=null;S.met[k]++;save();ally=mkActor(k,{...CH[k].base},.9,'p');ally.x=player.x-20;ally.y=player.y;ally.cool=30;
-  for(const z of zones)if(z.k==='mid')z.st=2;lock=null;mode='play';sectTag={t:150,s:`${CH[k].nick}가 동료가 되었다!`};sfx(880,.3,'triangle',.05,200)}}
+  for(const z of zones)if(z.k==='mid'){z.st=2;mkFork(z)}lock=null;mode='play';sectTag={t:150,s:`${CH[k].nick}가 동료가 되었다!`};sfx(880,.3,'triangle',.05,200)}}
 function spawnWave(z){const sc=GROW(.22,.01)*sectUp(Math.max(0,sects.findIndex(q=>q.x===z.x)));z.live=z.waves[z.w].map((k,i)=>{const f=mkFoe(k,z.x+(i%2?W-24-(i>>1)*14:24+(i>>1)*14),sc);if(k==='flyer')f.y=GY-90;f.act=true;if(DL()>=3&&i===0)elite(f);foes.push(f);burst(f.x,f.y-8,'#ffffff',8);return f})}
 function spawnMid(z){dexAdd('h',GIRL[role]);playBGM('boss');const k=GIRL[role],d=CH[k],sc=GROW(.3,.012);
  mid=mkActor(k,{...d.base,hp:Math.round(d.base.hp*sc),atk:+(d.base.atk*sc).toFixed(1)},1.25,'b');mid.x=z.x+W-50;mid.face=-1;mid.intro=80;mid.wind=10;
  banner={t:160,a:d.name,b:`${d.title} · 중간 보스`,boss:1};sfx(330,.4,'triangle',.05,-100)}
 function stepZones(){for(const z of zones){
  if(z.st===0&&player.x>z.x+70){z.st=1;lock={lo:z.x,hi:z.x+W};if(z.k==='amb'){z.w=0;spawnWave(z);sectTag={t:110,s:'매복! 모든 적을 처치하세요'};sfx(150,.4,'square',.05,200)}else spawnMid(z)}
- else if(z.st===1&&z.k==='amb'&&z.live.every(f=>f.dead)){z.w++;if(z.w<z.waves.length)spawnWave(z);else{z.st=2;lock=null;sectTag={t:90,s:'돌파!'};sfx(700,.2,'triangle',.05,300)}}}}
+ else if(z.st===1&&z.k==='amb'&&z.live.every(f=>f.dead)){z.w++;if(z.w<z.waves.length)spawnWave(z);else{z.st=2;lock=null;sectTag={t:90,s:'돌파!'};sfx(700,.2,'triangle',.05,300);mkFork(z)}}}}
+/* ---------- v2.1 갈림길: 매복·중간 보스 뒤 문 두 개 (맵은 그대로, 고르기만) ---------- */
+const FORK={chest:{n:'상자',d:'장비 하나',c:'#f2c14e'},forge:{n:'대장간',d:'느메바가 기다린다',c:'#ff9a3d'},shrine:{n:'제단',d:'회복 · 기억',c:'#7dffb0'},elite:{n:'정예',d:'강한 적 · 큰 보상',c:'#ff5470'}};
+let forks=[];
+function mkFork(z){const nom=foes.some(f=>f.k==='nomeba'),pool=Object.keys(FORK).filter(k=>k!=='forge'||(!smith&&!nom));const a=pool.splice(R()*pool.length|0,1)[0],b=pool.splice(R()*pool.length|0,1)[0];
+ forks.push({z:z.x,doors:[{k:a,x:z.x+W*.45},{k:b,x:z.x+W*.72}],done:0});sfx(520,.2,'triangle',.04,200)}
+function stepForks(){for(const f of forks){if(f.done)continue;for(const d of f.doors){if(Math.abs(player.x-d.x)<12&&player.ground&&P.d){f.done=1;f.pick=d.k;openFork(d);return}}}}
+function openFork(d){const x=d.x;burst(x,GY-20,FORK[d.k].c,20);ring(x,GY-16,FORK[d.k].c,22,18);sfx(660,.25,'triangle',.05,300);sectTag={t:120,s:`${FORK[d.k].n}의 문`,d:FORK[d.k].d};
+ if(d.k==='chest')items.push({x,y:GY,vy:0,fix:1,chest:1});
+ else if(d.k==='forge'){smith=mkSmith(x)}
+ else if(d.k==='shrine'){shrines.push({x,used:0})}
+ else{const k=['walker','shooter','walker'][R()*3|0],sc=GROW(.22,.01),f=mkFoe(k,x+30,sc);elite(f);f.act=true;f.big=1;f.ax=x+30;foes.push(f);burst(f.x,f.y-8,'#ffffff',10)}}
+function drawForks(){for(const f of forks){if(f.done)continue;for(const d of f.doors){const x=Math.round(d.x),c=FORK[d.k].c;g.fillStyle='#1a1026';g.fillRect(x-9,GY-30,18,30);g.fillStyle='#4a3a5a';g.fillRect(x-11,GY-32,22,3);g.fillRect(x-11,GY-30,3,30);g.fillRect(x+8,GY-30,3,30);
+  g.globalCompositeOperation='lighter';glow(x,GY-15,12+Math.sin(t*.1)*2,c,.45);g.globalCompositeOperation='source-over';g.fillStyle=c;g.fillRect(x-1,GY-20,2,8);
+  txt(FORK[d.k].n,x,GY-44,c,9,'center');if(mode==='play'&&Math.abs(player.x-d.x)<12)txt('↓ 들어가기',x,GY-56-((t>>3)%2),'#ffe28a',9,'center')}}}
 function stepAlly(){if(!ally)return;const a=ally;a.t++;if(a.cast>0)a.cast--;
  const tx=player.x-player.face*22,ty=player.y-(a.k==='mira'?12:0)+Math.sin(a.t*.07)*2;a.vx=(tx-a.x)*.08;a.x+=a.vx;a.y+=(ty-a.y)*.12;a.ground=a.k!=='mira';
  if(Math.abs(a.vx)<.3)a.face=player.face;
@@ -721,7 +735,7 @@ function dq(id,n=1){dailyEnsure();const q=S.daily.q.find(x=>x.id===id);if(!q||q.
 /* 잔향의 벌이: 마지막 저장 뒤 지난 시간만큼, 최대 8시간 = 그 난이도 루프 한 판 수입의 3배쯤 */
 const loopIncome=()=>62+21*DL()+20*Math.floor(DL()/3),IDLE_H=8,idleFull=()=>Math.round(3*loopIncome()*(1+.15*S.rb.t.gold));
 function idleAccrue(){const now=Date.now();if(!S.best){S.idleT=now;return}const el=now-(S.idleT||now);if(el>0)S.idleG=Math.min(idleFull(),(S.idleG||0)+idleFull()*el/(IDLE_H*3600e3));S.idleT=now}
-function drawToasts(){if(!toasts.length)return;const q=toasts[0];q.t--;const a=Math.min(1,q.t/20,(200-q.t)/15);g.globalAlpha=clamp(a,0,1);g.font='9px Galmuri9,monospace';const w=Math.max(g.measureText(q.s).width,g.measureText(q.d).width)+14,x=Math.round(W/2-w/2),y=H-58;
+function drawToasts(){if(!toasts.length)return;const q=toasts[0];q.t--;const a=Math.min(1,q.t/20,(200-q.t)/15);g.globalAlpha=clamp(a,0,1);g.font='9px Galmuri9,monospace';const w=Math.max(g.measureText(q.s).width,g.measureText(q.d).width)+14,x=Math.round(W/2-w/2),y=H-29;
  g.fillStyle='#000000d0';g.fillRect(x,y,w,26);g.fillStyle='#7dffb0';g.fillRect(x,y,w,1);txt(q.s,W/2,y+3,'#bfffd6',9,'center');txt(q.d,W/2,y+14,'#d8cbe6',9,'center');g.globalAlpha=1;if(q.t<=0)toasts.shift()}
 function dailyPanel(){dailyEnsure();const D=S.daily,done=D.q.filter(q=>q.c).length;
  ov.innerHTML=`<div class="box inv"><h2>오늘의 의뢰</h2><p class="small">${D.d} · 자정에 바뀌어요 · 하나에 ${dqGold()} G · 셋 다 받으면 환생 포인트 1</p>
@@ -768,10 +782,10 @@ function autoInput(p,I){if(!easy()||p.hp<=0)return;const L0=autoFoes();if(!L0.le
  if(ok('f')&&p.cd3<=0&&p.d.skill3&&(near(100).length>=2||bossy)&&!nomNear(p.x,p.k==='lord'?150:50))return fire('fp')}
 /* ---------- 제단·샘터 체크포인트, 골드 절반 (기획서 3-6, 설정집 16장) ---------- */
 const cl=o=>JSON.parse(JSON.stringify(o));
-function saveCP(sh){cp={x:sh.x,bs:cl(player.bs),run:cl(run),gold,earned,ally:ally?ally.k:null,foes:cl(foes),items:cl(items),zones:zones.map(z=>({...cl({...z,live:[]})})),smith:smith?cl({...smith,swing:null}):null,shrines:cl(shrines),cur:curSect};nums.push({x:sh.x,y:GY-46,v:'이 자리를 기억했다',t:80,c:'#d8cbe6'})}
+function saveCP(sh){cp={x:sh.x,bs:cl(player.bs),run:cl(run),gold,earned,ally:ally?ally.k:null,foes:cl(foes),items:cl(items),zones:zones.map(z=>({...cl({...z,live:[]})})),smith:smith?cl({...smith,swing:null}):null,shrines:cl(shrines),forks:cl(forks),cur:curSect};nums.push({x:sh.x,y:GY-46,v:'이 자리를 기억했다',t:80,c:'#d8cbe6'})}
 function restoreCP(){if(!cp)return startCycle();S.cnt.cp++;achCheck();const c=cp;run=cl(c.run);gold=c.gold;earned=c.earned;
  player=mkActor(role,pbuf(eff(c.bs,run.eq)),1,'p');player.bs=cl(c.bs);player.x=c.x;player.y=GY;player.sx=c.x;player.sy=GY;
- foes=cl(c.foes);items=cl(c.items);zones=cl(c.zones);smith=c.smith?cl(c.smith):null;shrines=cl(c.shrines);curSect=c.cur;
+ foes=cl(c.foes);items=cl(c.items);zones=cl(c.zones);smith=c.smith?cl(c.smith):null;shrines=cl(c.shrines);forks=cl(c.forks||[]);curSect=c.cur;
  ally=null;if(c.ally){ally=mkActor(c.ally,{...CH[c.ally].base},.9,'p');ally.x=player.x-20;ally.y=player.y;ally.cool=30}
  boss=null;bossOn=false;mid=null;lock=null;ko=null;talk=null;shots=[];parts=[];nums=[];fx=[];wobble=0;shake=0;hitstop=0;pendingLv=0;sectTag=null;camX=clamp(player.x-W*.4,0,L+ARENA-W);
  mode='play';ov.innerHTML='';playBGM(side);banner={t:140,a:'제단에서 다시',b:`${side==='abyss'?'잊힌 제단':'성당 샘터'} 앞에서 다시 일어선다.`}}
@@ -836,7 +850,7 @@ function update(){
  if(player.inv<=0)for(const z of spikes)if(hit(body(player),z)){hurt(player,10*(1+.15*(DL()-1)),player.x-player.face*4,null,1.5);player.vy=-4.2;break}
  if(mode!=='play')return;
  for(const sh of shrines)if(!sh.used&&Math.abs(sh.x-player.x)<14&&player.y>GY-4){sh.used=1;player.hp=player.max;burst(sh.x,GY-14,'#7dffb0',20);sfx(660,.3,'triangle',.05,600);nums.push({x:sh.x,y:GY-34,v:'완전 회복',t:60,c:'#7dffb0'});saveCP(sh);dq('shrine')}
- if(!bossOn){stepFoes();stepZones();stepSmith()}if(mode!=='play')return;
+ if(!bossOn){stepFoes();stepZones();stepSmith();stepForks()}if(mode!=='play')return;
  for(const b of[boss,mid])if(b&&b.hp>0&&mode==='play'){stepActor(b,bossAI(b));if(b.intro<=0&&hit(body(b),body(player)))hurt(player,b.st.atk*.5,b.x,null)}
  if(mode!=='play')return;
  stepAlly();stepShots();stepParts();
@@ -1029,7 +1043,7 @@ function render(){
  const sx=shake?Math.round((R()-.5)*shake):0,sy=shake?Math.round((R()-.5)*shake):0;
  if(wobble>0){const k=Math.min(1,wobble/30);g.translate(W/2,H/2);g.rotate(Math.sin(t*.12)*.035*k);g.translate(-W/2+Math.sin(t*.07)*4*k,-H/2)}
  drawBG(camX);g.save();g.translate(Math.round(-camX)+sx,sy);drawWorld();
- for(const f of foes)if(!f.dead&&f.act)drawFoe(f);if(smith)drawSmith();
+ drawForks();for(const f of foes)if(!f.dead&&f.act)drawFoe(f);if(smith)drawSmith();
  for(const b of[mid,boss]){if(!b)continue;const dy=ko&&ko.who===b;if(b.hp>0||dy&&ko.t>20){if(dy)g.globalAlpha=ko.t%6<3?1:.4;drawActor(b);g.globalAlpha=1}}
  if(ally)drawActor(ally);drawActor(player);for(const s of shots)drawShot(s);
  for(const q of parts){if(q.glow){g.globalCompositeOperation='lighter';g.globalAlpha=Math.min(1,q.t/10);g.fillStyle=q.c;g.fillRect(q.x-.5,q.y-.5,1.2,1.2);g.globalAlpha=1;g.globalCompositeOperation='source-over'}else{g.fillStyle=q.c;g.fillRect(Math.round(q.x),Math.round(q.y),q.s,q.s)}}

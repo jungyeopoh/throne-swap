@@ -166,7 +166,7 @@ body.touch .tc.off{visibility:hidden}
 <div class="keys"><span><kbd>← →</kbd>이동</span><span><kbd>Space</kbd>점프(용사는 2단)</span><span><kbd>Z</kbd>공격</span><span><kbd>C</kbd><kbd>V</kbd><kbd>F</kbd><kbd>X</kbd>스킬 칸 1~4</span><span><kbd>Shift</kbd>대시</span><span><kbd>↓</kbd>+점프 발판 내려가기 · 마왕은 공중 ↓+공격 = 내려찍기</span><span><kbd>B</kbd>장비</span><span><kbd>P</kbd>일시정지</span><span><kbd>M</kbd>음악</span><span><kbd>T</kbd>자동 공격 ↔ 수동 공격</span></div>
 
 <script>
-const BUILD={v:40,at:'12월 10일 04:36'};
+const BUILD={v:41,at:'12월 10일 04:37'};
 {
 const W=384,H=216,GY=184,ARENA=384,RS=3;
 const cv=document.getElementById('cv'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
@@ -284,6 +284,13 @@ const NOMEBA_S={l7:'그 의자, 내가 만들었어. …농담이야. 딸꾹. �
 const AFF={mira:{3:'너, 반대쪽에서도 누굴 데리고 다니지? 냄새가 달라. 아침 냄새.',5:'저쪽 애한테 전해 줘. 화살 좀 살살 쏘라고. …내가 왜 그걸 알지?',8:'꽃 하나 줄게. 해 뜨는 쪽에 두고 와. 이유는 묻지 마.',12:'아이리스. …이름이 그냥 떠올랐어. 예쁜 이름이네. 짜증 나게.'},
  iris:{3:'가끔 서쪽에서 누가 한숨 쉬는 소리가 들려요. 지루해 죽겠다는 듯이요.',5:'저, 이상한 부탁인데요. 저쪽에 가시면 모자 쓴 분께 안부 전해 주세요. 누군지는 저도 몰라요!',8:'화살촉 하나 드릴게요. 해 지는 쪽에 두고 와 주세요.',12:'미라 씨. …아, 방금 제가 뭐라고 했죠?'}};
 const AFFN=[3,5,8,12];
+Object.assign(AFF,{vesper:{3:'아침 조 얼굴을 몰라. 쪽지만 알아. \'심지 갈았어요.\' 그게 전부였어.',5:'저쪽에 장대 든 애가 있을 거다. 3번 등 유리 깨졌다고 전해.',8:'성냥 한 개비. 걔 줘. 끄기만 하지 말고 한 번 켜 보라고.'},
+ nenia:{3:'가끔 종소리 꿈을 꿔. 꿈은 안 꾸는데도.',5:'저쪽에 종 치는 애 있지. 전해 줘. 네 차례가 한참 밀렸다고.',8:'악보 한 장 줄게. 못 자는 사람들한테 불러 주래. 누가 부르든.'},
+ alba:{3:'저녁 조 얼굴은 몰라요. 켜 놓고 간 불만 알아요. 심지를 늘 조금 길게 남겼어요.',5:'저쪽에서 장대 든 분을 보시면 전해 주세요. 3번 등 유리, 갈아 뒀다고요.',8:'심지 가위 하나 드릴게요. 그분 거예요. 제가 하루째 빌려 쓰고 있었어요.'},
+ bella:{3:'예전엔 밤마다 노래가 들렸어요. 그 노래가 끝나야 제 차례였는데요.',5:'저쪽에 노래하는 분이 계시면 전해 주세요. 한 곡만 더요. 그럼 제가 깨울게요.',8:'작은 방울 하나 드릴게요. 자는 분들 머리맡에 두고 와 주세요.'}});
+/* 호감도 단계 자리와 8번째 전언 물건 (T-6) */
+const AFFK={mira:'am',iris:'ai',vesper:'av',nenia:'an',alba:'aa',bella:'ab'};
+const GIFT={mira:['flower','황혼 꽃','해 뜨는 쪽에 두고 오래.','황혼 꽃을 받았다'],iris:['arrow','새벽 화살촉','해 지는 쪽에 두고 와 달래.','새벽 화살촉을 받았다'],vesper:['match','성냥 한 개비','끄기만 하지 말고 한 번 켜 보라고.','성냥 한 개비를 받았다'],nenia:['score','악보 한 장','못 자는 사람들한테 불러 주래.','악보 한 장을 받았다'],alba:['wick','심지 가위','그분 거래요. 하루째 빌려 썼대요.','심지 가위를 받았다'],bella:['bell','작은 방울','자는 분들 머리맡에 두고 와 달래요.','작은 방울을 받았다']};
 const FRAG={1:['기억 조각 1','텅 빈 옥좌의 방. 왕은 어디에도 없다.'],
  3:['기억 조각 3','오래전, 해가 지지 않는 왕이 이 의자에 앉아 말했다.','“나의 낮은 끝나지 않는다.”','왕좌는 소원을 글자 그대로 들어주었다. 하루가 낮과 밤으로 쪼개졌다.','왕에게도 밤이 있었다. 왕도 둘로 쪼개졌다.','빛의 반쪽이 루멘. 밤의 반쪽이 녹스.']};
 /* 루프마다 한 줄씩 새 말 (코드 담당이 4장 성격대로 씀, 부록 A-15). 한 루프에 한 줄, 순서대로 돌아간다 */
@@ -346,7 +353,7 @@ const KEY='throneSwap.v1';
 const BASE={hero:['blade','breath','noon','sun'],lord:['orb','inhale','moon','grip']};
 const SKALL={hero:['blade','noon','sun','breath','spear','mirror','steps','dial','sword2','pillar'],lord:['orb','moon','grip','inhale','scythe','thorn','eclipse','gate','servant','night']};
 const skNew=w=>({slot:{s:BASE[w][0]},lv:{[BASE[w][0]]:1}});
-const fresh=()=>({cycle:1,role:'hero',best:0,stats:{hero:{...CH.hero.base},lord:{...CH.lord.base}},hab:{hero:{atk:1,skill:1,jump:1,dash:1},lord:{atk:1,skill:1,jump:1,dash:1}},met:{mira:0,iris:0,nmeba:0,vesper:0,nenia:0,alba:0,bella:0},lm:{hero:'',lord:''},idleT:0,idleG:0,bagX:0,ach:[],daily:null,cnt:{kill:0,elite:0,mid:0,boss:0,gold:0,sell:0,fok:0,dq:0,cp:0,idle:0,nom:0},dex:{f:[],i:[],c:[],h:[],g:[],s:[]},smell:0,dc:1,gold:0,rb:{n:0,pts:0,last:0,t:{atk:0,hp:0,gold:0,xp:0,smith:0},x:{jump:0,echo:0,rev:0,chain:0},on:{jump:1,echo:1,rev:1,chain:1}},st:{f1:0,f2:0,f3:0,am:0,ai:0,flower:0,arrow:0,end:0,ending:0},inv:{hero:{bag:[],eq:{}},lord:{bag:[],eq:{}}},surv:{hero:{w:0,k:0,t:0},lord:{w:0,k:0,t:0},n:0},fb:{d:'',n:0,today:[],all:[]},lf:{c:0,n:0},cx:{},dmax:0,sk:{hero:skNew('hero'),lord:skNew('lord')},skx:{unl:{hero:[],lord:[]},star:{hero:{},lord:{}},tip:0}});
+const fresh=()=>({cycle:1,role:'hero',best:0,stats:{hero:{...CH.hero.base},lord:{...CH.lord.base}},hab:{hero:{atk:1,skill:1,jump:1,dash:1},lord:{atk:1,skill:1,jump:1,dash:1}},met:{mira:0,iris:0,nmeba:0,vesper:0,nenia:0,alba:0,bella:0},lm:{hero:'',lord:''},idleT:0,idleG:0,bagX:0,ach:[],daily:null,cnt:{kill:0,elite:0,mid:0,boss:0,gold:0,sell:0,fok:0,dq:0,cp:0,idle:0,nom:0},dex:{f:[],i:[],c:[],h:[],g:[],s:[]},smell:0,dc:1,gold:0,rb:{n:0,pts:0,last:0,t:{atk:0,hp:0,gold:0,xp:0,smith:0},x:{jump:0,echo:0,rev:0,chain:0},on:{jump:1,echo:1,rev:1,chain:1}},st:{f1:0,f2:0,f3:0,am:0,ai:0,flower:0,arrow:0,end:0,ending:0,av:0,an:0,aa:0,ab:0,match:0,score:0,wick:0,bell:0},inv:{hero:{bag:[],eq:{}},lord:{bag:[],eq:{}}},surv:{hero:{w:0,k:0,t:0},lord:{w:0,k:0,t:0},n:0},fb:{d:'',n:0,today:[],all:[]},lf:{c:0,n:0},cx:{},dmax:0,sk:{hero:skNew('hero'),lord:skNew('lord')},skx:{unl:{hero:[],lord:[]},star:{hero:{},lord:{}},tip:0,t5:1}});
 function clean(o){if(!o||typeof o!=='object')return null;const f=fresh(),n=(v,d,lo,hi)=>{v=Number(v);return isFinite(v)?Math.min(hi,Math.max(lo,v)):d};
  f.cycle=Math.round(n(o.cycle,1,1,99999));f.role=o.role==='lord'?'lord':'hero';f.best=Math.round(n(o.best,0,0,99999));f.upd=n(o.upd,0,0,1e15);
  for(const k of['hero','lord']){const b=CH[k].base,q=(o.stats||{})[k]||{};f.stats[k]={lv:Math.round(n(q.lv,1,1,9999)),xp:n(q.xp,0,0,1e7),hp:Math.round(n(q.hp,b.hp,1,1e6)),atk:+n(q.atk,b.atk,1,1e5).toFixed(1),spd:+n(q.spd,b.spd,.5,8).toFixed(2),jmp:+n(q.jmp,b.jmp,2,12).toFixed(2),cd:Math.round(n(q.cd,b.cd,24,600)),ls:+n(q.ls,0,0,1).toFixed(2),u1:Math.round(n(q.u1,0,0,1)),u2:Math.round(n(q.u2,0,0,1)),u3:Math.round(n(q.u3,0,0,1)),u4:Math.round(n(q.u4,0,0,1)),df:+n(q.df,0,0,.6).toFixed(2),fc:Math.round(n(q.fc,0,0,20))};
@@ -354,7 +361,7 @@ function clean(o){if(!o||typeof o!=='object')return null;const f=fresh(),n=(v,d,
  f.idleT=n(o.idleT,0,0,1e15);f.idleG=n(o.idleG,0,0,1e9);f.bagX=Math.round(n(o.bagX,0,0,4));{const q=o.surv||{};f.surv.n=Math.round(n(q.n,0,0,1e9));for(const k of['hero','lord']){const r=q[k]||{};f.surv[k]={w:Math.round(n(r.w,0,0,1e6)),k:Math.round(n(r.k,0,0,1e9)),t:Math.round(n(r.t,0,0,1e12))}}}f.ach=(Array.isArray(o.ach)?o.ach:[]).filter(x=>typeof x==='string'&&ACH.some(a=>a.id===x));
  f.cnt.up5=Math.round(n((o.cnt||{}).up5,0,0,1));f.cnt.up10=Math.round(n((o.cnt||{}).up10,0,0,1));for(const k in f.cnt)f.cnt[k]=Math.round(n((o.cnt||{})[k],0,0,1e12));for(const k in f.dex)f.dex[k]=[...new Set((Array.isArray((o.dex||{})[k])?o.dex[k]:[]).filter(x=>typeof x==='string'&&x.length<40))];
  {const q=o.daily;if(q&&typeof q.d==='string'&&Array.isArray(q.q))f.daily={d:q.d.slice(0,10),q:q.q.filter(x=>x&&DQ[x.id]).slice(0,3).map(x=>({id:x.id,p:Math.round(n(x.p,0,0,1e6)),c:x.c?1:0})),all:q.all?1:0}}
- f.smell=o.smell?1:0;{const q=o.st||{};for(const k of['f1','f2','f3','ending'])f.st[k]=q[k]?1:0;for(const k of['am','ai'])f.st[k]=Math.round(n(q[k],0,0,4));for(const k of['flower','arrow','end'])f.st[k]=Math.round(n(q[k],0,0,2))}f.dc=Math.round(n(o.dc,f.cycle,1,99999));f.gold=Math.round(n(o.gold,0,0,1e12));{const q=o.rb||{};f.rb.n=Math.round(n(q.n,0,0,1e6));f.rb.last=Math.round(n(q.last,0,0,1e9));f.rb.pts=Math.round(n(q.pts,0,0,1e9));for(const k in f.rb.t)f.rb.t[k]=Math.round(n((q.t||{})[k],0,0,RBT[k].max));for(const k in f.rb.x){f.rb.x[k]=(q.x||{})[k]?1:0;f.rb.on[k]=(q.on||{})[k]===0?0:1}}{const q=o.lm||{},TK0={hero:['mira','vesper','nenia'],lord:['iris','alba','bella']};for(const r of['hero','lord'])f.lm[r]=TK0[r].includes(q[r])?q[r]:''}for(const k of['mira','iris','nmeba','vesper','nenia','alba','bella'])f.met[k]=Math.round(n((o.met||{})[k],0,0,1e6));
+ f.smell=o.smell?1:0;{const q=o.st||{};for(const k of['f1','f2','f3','ending'])f.st[k]=q[k]?1:0;for(const k of['am','ai','av','an','aa','ab'])f.st[k]=Math.round(n(q[k],0,0,4));for(const k of['flower','arrow','end','match','score','wick','bell'])f.st[k]=Math.round(n(q[k],0,0,2))}f.dc=Math.round(n(o.dc,f.cycle,1,99999));f.gold=Math.round(n(o.gold,0,0,1e12));{const q=o.rb||{};f.rb.n=Math.round(n(q.n,0,0,1e6));f.rb.last=Math.round(n(q.last,0,0,1e9));f.rb.pts=Math.round(n(q.pts,0,0,1e9));for(const k in f.rb.t)f.rb.t[k]=Math.round(n((q.t||{})[k],0,0,RBT[k].max));for(const k in f.rb.x){f.rb.x[k]=(q.x||{})[k]?1:0;f.rb.on[k]=(q.on||{})[k]===0?0:1}}{const q=o.lm||{},TK0={hero:['mira','vesper','nenia'],lord:['iris','alba','bella']};for(const r of['hero','lord'])f.lm[r]=TK0[r].includes(q[r])?q[r]:''}for(const k of['mira','iris','nmeba','vesper','nenia','alba','bella'])f.met[k]=Math.round(n((o.met||{})[k],0,0,1e6));
  for(const k of['hero','lord']){const q=((o.inv||{})[k])||{};f.inv[k].bag=(Array.isArray(q.bag)?q.bag:[]).map(cleanItem).filter(Boolean).slice(0,BAGN+4);for(const sl of['w','a','r']){const it=cleanItem((q.eq||{})[sl]);if(it&&it.slot===sl)f.inv[k].eq[sl]=it}}
  /* Z-2: 가방에 남은 장비는 판매값으로 바꾼다(한 번) */
  {let g=0,c=0;for(const k of['hero','lord']){for(const it of f.inv[k].bag){g+=Math.round(6*TM[it.tr??LOW[it.r]]**1.6*(1+.08*(f.dc-1))*(1+.3*(it.up||0)));c++}f.inv[k].bag=[]}if(c){f.gold+=g;f.bagConv={n:c,g}}}
@@ -368,6 +375,8 @@ function clean(o){if(!o||typeof o!=='object')return null;const f=fresh(),n=(v,d,
    f.sk[k]=sk}
   const x=(o.skx||{});f.skx.unl[k]=[...new Set((((x.unl||{})[k])||[]).filter(id=>ids.includes(id)))];for(const id of ids){const v=Math.round(n(((x.star||{})[k]||{})[id],0,0,5));if(v)f.skx.star[k][id]=v}}
  f.skx.tip=(o.skx||{}).tip?1:0;
+ /* T-5: 예전 조건을 이미 채운 세이브는 그대로 열어 둔다(한 번만 옮긴다) */
+ if(!(o.skx||{}).t5){const q=o.surv||{},cy=f.cycle,old={hero:{mirror:(q.hero||{}).w>=5,dial:cy>=5,sword2:f.met.mira>=5},lord:{eclipse:(q.lord||{}).w>=5,gate:cy>=5,servant:f.met.iris>=5}};for(const k of['hero','lord'])for(const id in old[k])if(old[k][id]&&!f.skx.unl[k].includes(id))f.skx.unl[k].push(id)}f.skx.t5=1;
  /* S-6 개정: 처음부터 열려 있던 빛 발자국·밤의 낫을 이미 가진 세이브는 계속 연다 */
  for(const [k,id] of [['hero','steps'],['lord','scythe']])if(f.sk[k].lv[id]&&!f.skx.unl[k].includes(id))f.skx.unl[k].push(id);
  f.dmax=Math.max(f.dc-1,Math.round(n(o.dmax,0,0,99999)));
@@ -811,22 +820,22 @@ function tkAI(b){const I={};if(b.intro>0){b.intro--;return I}
   if(ph==='air'){if(b.ground&&b.vy>=0){tkSlam(b);if(b.n2){b.n2=0;b.vy=-4.2;b.ground=false;return I}b.ph='rest';b.pt=48}return I}
   if(ph==='rest'){if(b.pt<=0)done();return I}
   face();if(b.atk>0)return I;
-  if(b.cb<=0&&adx<200&&tkFree(b)){b.ph='btel';b.pt=36;b.cb=340;tkTok=b;b.bub='기상—!';b.talk=50;sfx(700,.2,'triangle',.04,200);return I}
-  if(adx<30&&b.acool<=0&&b.ca<=0){I.ap=1;b.ca=50;return I}
+  if(b.cb<=0&&adx<200&&tkFree(b)){b.ph='btel';b.pt=36;b.cb=300;tkTok=b;b.bub='기상—!';b.talk=50;sfx(700,.2,'triangle',.04,200);return I}
+  if(adx<30&&b.acool<=0){I.ap=1;return I}
   go(20);return I}
  if(k==='alba'){b.tp=(b.tp||0)-1;
   if(ph==='dtel'){if(b.pt<=0){tkDark(b);b.ph='rest';b.pt=42}return I}
   if(ph==='rest'){if(b.pt<=0)done();return I}
   face();if(b.atk>0)return I;
-  if(b.cb<=0&&adx<220&&tkFree(b)){b.ph='dtel';b.pt=30;b.cb=300;tkTok=b;return I}
+  if(b.cb<=0&&adx<220&&tkFree(b)){b.ph='dtel';b.pt=30;b.cb=260;tkTok=b;return I}
   if(b.dcd<=0&&b.tp<=0&&(adx>160||adx<22)){if(adx<22)b.face=-b.face;I.dp=1;b.tp=170;if(half&&tkFree(b))b.cb=Math.min(b.cb,1);return I}
   if(adx<34&&b.acool<=0&&b.ca<=0){I.ap=1;b.ca=60;return I}
   go(28);return I}
  return I}
 function tkLamp(b,x){marks.push({x,y:GY,t:180,own:b,team:'e',dm:dmgOf(b)*.3,w:44,st:['burn',300],lamp:1});ring(x,GY-8,'#ff9a3d',22,14);sfx(400,.2,'triangle',.04,-200)}
 function tkNotes(b,n){for(let i=0;i<n;i++)shots.push({x:b.x+b.face*(8-i*20),y:b.y-16-(b.hov||0),vx:b.face*2,vy:0,r:4,dm:dmgOf(b)*.6,team:'b',life:220,kind:'note',wob:1,ph:i*1.3,hit:new Set(),onhit:o=>addSt(o,'daze',180,b)});sfx(587,.25,'triangle',.04,120)}
-function tkSlam(b){shake=Math.max(shake,6);burst(b.x,GY-2,'#f0c060',14);sfx(120,.3,'sawtooth',.06,-40);for(const dir of[-1,1])shots.push({x:b.x+dir*10,y:GY-6,vx:dir*3,vy:0,r:6,dm:dmgOf(b)*.7,team:'b',life:70,kind:'bwave',pierce:1,hit:new Set(),onhit:o=>addSt(o,'bind',48,b)})}
-function tkDark(b){const p=player,vol={w:0};for(let i=0;i<3;i++){const tx=p.x+(i-1)*34,T=50;shots.push({x:b.x+b.face*6,y:b.y-16,vx:(tx-b.x)/T,vy:-3,r:4,dm:dmgOf(b)*.35,team:'b',life:140,kind:'dark',grav:1,hit:new Set(),onhit:o=>{if(!vol.w){vol.w=1;addSt(o,'wither',1,b)}}})}sfx(240,.2,'sine',.04,-100)}
+function tkSlam(b){shake=Math.max(shake,6);burst(b.x,GY-2,'#f0c060',14);sfx(120,.3,'sawtooth',.06,-40);for(const dir of[-1,1])shots.push({x:b.x+dir*10,y:GY-6,vx:dir*3,vy:0,r:6,dm:dmgOf(b)*.9,team:'b',life:70,kind:'bwave',pierce:1,hit:new Set(),onhit:o=>addSt(o,'bind',48,b)})}
+function tkDark(b){const p=player,vol={w:0};for(let i=0;i<3;i++){const tx=p.x+(i-1)*34,T=50;shots.push({x:b.x+b.face*6,y:b.y-16,vx:(tx-b.x)/T,vy:-3,r:4,dm:dmgOf(b)*.45,team:'b',life:140,kind:'dark',grav:1,hit:new Set(),onhit:o=>{if(!vol.w){vol.w=1;addSt(o,'wither',1,b)}}})}sfx(240,.2,'sine',.04,-100)}
 function drawTk(b){const ph=b.ph,x=Math.round(b.x),y=Math.round(b.y-(b.hov||0)),h=b.h,f=b.face;g.save();
  if(ph==='ttel'){const k=1-b.pt/24;g.globalCompositeOperation='lighter';glow(x+f*30,y-20,4+k*8,'#ffb060',.5+k*.4);g.globalCompositeOperation='source-over'}
  else if(ph==='ltel'){g.globalCompositeOperation='lighter';glow(x+f*22,GY-6,10,'#ff9a3d',.5);g.globalCompositeOperation='source-over';txt('!',x,y-h-22,'#ffd27a',11,'center')}
@@ -1163,14 +1172,14 @@ function drawGuard(a){if(!a||a.hp<=0)return;const cx=a.x,cy=a.y-a.h/2;
 Object.assign(SK,{
  spear:{sd:'곧게 꿰는 창 · 그을림',who:'hero',n:'햇살 창',sn:'창',g:'창',col:'#ffb347',sa:['burn'],d:'화면 끝까지 곧게 가는 창. 관통, 공격력 170%, 맞은 적 그을림',d3:'창이 2배 굵어지고 피해 +30%',d5:'그을림 8초, 창에 쓰러진 적 하나당 쿨타임 -0.5초',fl:'곧게 가는 것밖에 모른다. 주인을 닮았다.',cast:castSpear,cdf:a=>bcd(a,240),
   auto:c=>{const F=c.near(W,c.fc).filter(o=>Math.abs((o.y-o.h/2)-(c.p.y-c.p.h/2))<16);return F.length>=2||F.some(isBL)},bai:(b,c)=>b.atk<=0&&c.dy<20&&R()<.008*c.rage*(1+2*c.w('skill'))},
- mirror:{sd:'1초 방패 · 막은 만큼 되돌림',who:'hero',n:'되비침',sn:'되비침',g:'비',col:'#bfefff',u:1,ut:'무한 매복 웨이브 5 (루멘)',uc:()=>S.surv.hero.w>=5,d:'1초 동안 방패. 피해를 받지 않고, 막은 공격마다 공격력 200%를 되돌린다. 투사체는 튕겨 낸다',d3:'방패 1.5초',d5:'한 번이라도 막으면 쿨타임 절반 환급',fl:'받은 것은 돌려준다. 빛은 원래 그렇다.',cast:castMirror,cdf:a=>bcd(a,480),
+ mirror:{sd:'1초 방패 · 막은 만큼 되돌림',who:'hero',n:'되비침',sn:'되비침',g:'비',col:'#bfefff',u:1,ut:'베스퍼를 만나면 열린다',uc:()=>S.met.vesper>=1,d:'1초 동안 방패. 피해를 받지 않고, 막은 공격마다 공격력 200%를 되돌린다. 투사체는 튕겨 낸다',d3:'방패 1.5초',d5:'한 번이라도 막으면 쿨타임 절반 환급',fl:'받은 것은 돌려준다. 빛은 원래 그렇다.',cast:castMirror,cdf:a=>bcd(a,480),
   auto:c=>shots.some(q=>q.team!=='p'&&q.team!=='fx'&&q.kind!=='meteor'&&Math.hypot(q.x-c.p.x,q.y-(c.p.y-c.p.h/2))<50)||bossList().some(b=>Math.abs(b.x-c.p.x)<60&&b.atk>0)||tels.some(q=>Math.abs(q.x-c.p.x)<20&&q.t<20),
   bai:(b,c)=>(c.p.atk>0&&c.adx<70||shots.some(q=>q.team==='p'&&Math.abs(q.x-b.x)<60&&Math.abs(q.y-(b.y-b.h/2))<40))&&R()<.06},
  steps:{sd:'지나간 자리에 빛 자국',who:'hero',n:'빛 발자국',sn:'발자국',g:'발',col:'#fff6a0',u:1,ut:'환생 1번',uc:()=>S.rb.n>=1,sa:['daze'],d:'6초 동안 지나간 땅에 빛 자국이 남는다(자국 3초). 밟은 적은 0.5초마다 공격력 40%와 눈부심',d3:'자국 5초',d5:'구르기로 지나간 자국은 피해 2배',fl:'길을 잃어도 지나온 자리는 남는다.',cast:castSteps,cdf:a=>bcd(a,600),
   auto:c=>c.near(100).length>=2,bai:(b,c)=>c.adx<140&&R()<.006*c.rage},
- dial:{sd:'주변 적 눈부심 4초',who:'hero',n:'해시계',sn:'해시계',g:'시',col:'#f0e68c',u:1,ut:'이야기 루프 5',uc:()=>S.cycle>=5,sa:['daze'],sx:['daze'],d:'120칸 안 적 전부 눈부심 4초. 적 투사체도 느려진다',d3:'범위 +30%',d5:'눈부신 적이 쓰러질 때마다 다른 스킬 쿨타임 -1초',fl:'그림자가 멈추면 시간도 멈춘 것처럼 보인다.',cast:castDial,cdf:a=>bcd(a,720),
+ dial:{sd:'주변 적 눈부심 4초',who:'hero',n:'해시계',sn:'해시계',g:'시',col:'#f0e68c',u:1,ut:'네니아를 만나면 열린다',uc:()=>S.met.nenia>=1,sa:['daze'],sx:['daze'],d:'120칸 안 적 전부 눈부심 4초. 적 투사체도 느려진다',d3:'범위 +30%',d5:'눈부신 적이 쓰러질 때마다 다른 스킬 쿨타임 -1초',fl:'그림자가 멈추면 시간도 멈춘 것처럼 보인다.',cast:castDial,cdf:a=>bcd(a,720),
   auto:c=>c.near(120).length>=3||c.bossy,bai:(b,c)=>c.adx<120&&R()<.006*c.rage},
- sword2:{sd:'8초 동안 검이 따라 벤다',who:'hero',n:'두 번째 검',sn:'두 검',g:'쌍',col:'#e8f4ff',u:1,ut:'미라를 5번 만나기',uc:()=>S.met.mira>=5,sx:['burn'],d:'8초 동안 빛의 검 하나가 떠서 기본 공격을 공격력 60%로 따라 벤다',d3:'검 두 자루',d5:'따라 베는 검이 그을린 적에게 2배',fl:'쥔 적 없는 검인데 손에 익다.',cast:castSword2,cdf:a=>bcd(a,600),
+ sword2:{sd:'8초 동안 검이 따라 벤다',who:'hero',n:'두 번째 검',sn:'두 검',g:'쌍',col:'#e8f4ff',u:1,ut:'미라를 만나면 열린다',uc:()=>S.met.mira>=1,sx:['burn'],d:'8초 동안 빛의 검 하나가 떠서 기본 공격을 공격력 60%로 따라 벤다',d3:'검 두 자루',d5:'따라 베는 검이 그을린 적에게 2배',fl:'쥔 적 없는 검인데 손에 익다.',cast:castSword2,cdf:a=>bcd(a,600),
   auto:c=>c.near(60).length>0,bai:(b,c)=>c.adx<90&&R()<.008*c.rage},
  pillar:{sd:'그을린 적 전부에 빛기둥',who:'hero',n:'한낮의 기둥',sn:'기둥',g:'기',col:'#fff1a8',fin:1,sx:['burn'],d:'화면 안 그을린 적 전부에게 빛기둥, 공격력 300%(그을림은 사라진다). 그을린 적이 없으면 가장 가까운 적에게 150%',d3:'기둥에 쓰러진 적 주변 40칸에 100% 폭발',d5:'그을림이 사라지지 않는다',fl:'그늘이 없는 시간에는 숨을 곳도 없다.',cast:castPillar,cdf:a=>bcd(a,900),
   auto:c=>c.L0.filter(o=>onScr(o)&&stHas(o,'burn')).length>=3||bossList().some(b=>stHas(b,'burn')),bai:(b,c)=>R()<(stHas(player,'burn')?.012:.003)*c.rage},
@@ -1178,11 +1187,11 @@ Object.assign(SK,{
   auto:c=>c.near(90,c.fc).length>0,bai:(b,c)=>b.atk<=0&&c.adx<70&&c.dy<40&&R()<.01*c.rage*(1+2*c.w('skill'))},
  thorn:{sd:'4초 피해 -30% · 되갚음',who:'lord',n:'가시 두름',sn:'가시',g:'가',col:'#8fbf6a',sa:['wither'],d:'4초 동안 받는 피해 -30%. 나를 때린 적에게 공격력 80%를 되돌리고 시듦 1겹',d3:'6초',d5:'두르는 동안 내려찍기 범위 2배',fl:'자라지 못한 것들이 가시만 남겼다.',cast:castThorn,cdf:a=>bcd(a,600),
   auto:c=>(c.p.hp<c.p.max*.7&&c.near(60).length>=2)||bossList().some(b=>Math.abs(b.x-c.p.x)<60),bai:(b,c)=>c.adx<70&&R()<.01*c.rage},
- eclipse:{sd:'화면 안 적 시듦 2겹',who:'lord',n:'월식',sn:'월식',g:'식',col:'#7b6bd6',u:1,ut:'무한 매복 웨이브 5 (녹스)',uc:()=>S.surv.lord.w>=5,sa:['wither'],d:'화면 안 모든 적에게 시듦 2겹. 5초 동안 화면이 어두워지고 적 투사체 속도 절반',d3:'시듦 3겹',d5:'월식 동안 순간이동 쿨타임 없음',fl:'해가 없는 하늘에서도 달은 가려진다.',cast:castEclipse,cdf:a=>bcd(a,900),
+ eclipse:{sd:'화면 안 적 시듦 2겹',who:'lord',n:'월식',sn:'월식',g:'식',col:'#7b6bd6',u:1,ut:'알바를 만나면 열린다',uc:()=>S.met.alba>=1,sa:['wither'],d:'화면 안 모든 적에게 시듦 2겹. 5초 동안 화면이 어두워지고 적 투사체 속도 절반',d3:'시듦 3겹',d5:'월식 동안 순간이동 쿨타임 없음',fl:'해가 없는 하늘에서도 달은 가려진다.',cast:castEclipse,cdf:a=>bcd(a,900),
   auto:c=>c.L0.filter(onScr).length>=4||c.bossy,bai:(b,c)=>R()<.004*c.rage},
- gate:{sd:'적을 끌어모아 폭발',who:'lord',n:'심연의 문',sn:'문',g:'문',col:'#9b4fd0',u:1,ut:'이야기 루프 5',uc:()=>S.cycle>=5,sa:['bind'],d:'앞쪽 90칸에 문이 열려 2초 동안 140칸 안 적을 끌어모은다(그동안 묶임). 닫힐 때 공격력 180% 폭발. 보스는 끌려오지 않는다',d3:'끌어모으는 범위 +30%',d5:'폭발에 맞은 적 시듦 2겹',fl:'문은 늘 열려 있었다. 들어오는 쪽이 고를 뿐.',cast:castGate,cdf:a=>bcd(a,540),
+ gate:{sd:'적을 끌어모아 폭발',who:'lord',n:'심연의 문',sn:'문',g:'문',col:'#9b4fd0',u:1,ut:'벨라를 만나면 열린다',uc:()=>S.met.bella>=1,sa:['bind'],d:'앞쪽 90칸에 문이 열려 2초 동안 140칸 안 적을 끌어모은다(그동안 묶임). 닫힐 때 공격력 180% 폭발. 보스는 끌려오지 않는다',d3:'끌어모으는 범위 +30%',d5:'폭발에 맞은 적 시듦 2겹',fl:'문은 늘 열려 있었다. 들어오는 쪽이 고를 뿐.',cast:castGate,cdf:a=>bcd(a,540),
   auto:c=>c.near(150,c.fc).length>=3,bai:(b,c)=>c.adx<170&&R()<.005*c.rage},
- servant:{sd:'시종 둘을 부른다',who:'lord',n:'그림자 시종',sn:'시종',g:'종',col:'#8c8cc8',u:1,ut:'아이리스를 5번 만나기',uc:()=>S.met.iris>=5,d:'시종 둘을 8초 동안 부른다. 가장 가까운 적에게 붙어 공격력 40%로 때리고 대신 맞는다(체력은 내 최대 체력의 20%)',d3:'셋',d5:'사라질 때 터져 주변 40칸에 시듦 1겹',fl:'부르면 온다. 왜 오는지는 그들도 모른다.',cast:castServant,cdf:a=>bcd(a,900),
+ servant:{sd:'시종 둘을 부른다',who:'lord',n:'그림자 시종',sn:'시종',g:'종',col:'#8c8cc8',u:1,ut:'아이리스를 만나면 열린다',uc:()=>S.met.iris>=1,d:'시종 둘을 8초 동안 부른다. 가장 가까운 적에게 붙어 공격력 40%로 때리고 대신 맞는다(체력은 내 최대 체력의 20%)',d3:'셋',d5:'사라질 때 터져 주변 40칸에 시듦 1겹',fl:'부르면 온다. 왜 오는지는 그들도 모른다.',cast:castServant,cdf:a=>bcd(a,900),
   auto:c=>c.near(60).length>0,bai:(b,c)=>R()<.005*c.rage},
  night:{sd:'시든 적 전부를 터뜨린다',who:'lord',n:'끝나지 않는 밤',sn:'밤',g:'밤',col:'#6f7fff',fin:1,sx:['wither'],d:'화면 안 시든 적 전부에게 겹친 수 × 공격력 120%(시듦은 사라진다). 시든 적이 없으면 가장 가까운 적에게 시듦 3겹',d3:'이 스킬로 쓰러진 적의 시듦이 가장 가까운 적에게 옮겨 간다',d5:'시듦이 절반 남는다',fl:'짐은 지쳤다. 밤은 지치지 않는다.',cast:castNight,cdf:a=>bcd(a,900),
   auto:c=>c.L0.filter(o=>onScr(o)&&stHas(o,'wither')).length>=3||bossList().some(b=>stHas(b,'wither')&&b.sts.wn>2),bai:(b,c)=>R()<(stHas(player,'wither')?.012:.003)*c.rage}});
@@ -1197,8 +1206,8 @@ Object.assign(SK.breath,{sa:['daze'],bai:b=>b.hp<b.max*.5&&R()<.01});
 Object.assign(SK.inhale,{sx:['wither'],bai:b=>b.hp<b.max*.5&&R()<.01});
 SK.noon.d='무적 상태로 곧게 돌진하며 길 위의 적을 모두 벤다. 벤 적 그을림';SK.sun.d+='. 닿은 적 눈부심 1.5초';SK.grip.d='180칸 안 적을 끌어당겨 묶는다. 공격력 115%';
 /* S-6 해금: 조건을 채우면 영구히 열린다 */
-function skUnlock(){const got=[];for(const w of['hero','lord'])for(const id of SKIDS(w)){const D=SK[id];if(D.u&&!S.skx.unl[w].includes(id)&&D.uc()){S.skx.unl[w].push(id);got.push(D.n)}}
- if(got.length){save();for(const n of got)toasts.push({t:200,s:'새 스킬이 열렸다',d:`${n} · 이제 레벨업 카드로 나와요`})}}
+function skUnlock(msg){const got=[];for(const w of['hero','lord'])for(const id of SKIDS(w)){const D=SK[id];if(D.u&&!S.skx.unl[w].includes(id)&&D.uc()){S.skx.unl[w].push(id);got.push(D.n)}}
+ if(got.length){save();for(const n of got)toasts.push({t:200,s:msg?`${msg}: ${n}`:'새 스킬이 열렸다',d:msg?'이제 레벨업 카드로 나와요':`${n} · 이제 레벨업 카드로 나와요`})}}
 
 /* ---------- v2.4 단계 3: 왕관지기 여섯 (기획서 W-2, W-3) ----------
    졸개 몸에 왕좌 파편을 통째로 뒤집어쓴 새 중간 보스. 몸 2.5배, 체력은 같은 루프 정예의 4배, 모든 공격에 0.6초 넘는 예고.
@@ -1434,10 +1443,10 @@ function bestEq(){for(const sl of SLOTK){let bi=-1,bs=score(run.eq[sl]);run.bag.
 const weak=()=>run.bag.map((it,i)=>[it,i]).filter(([it])=>run.eq[it.slot]&&score(it)<score(run.eq[it.slot])).map(([,i])=>i);
 function salvage(idx){let g0=0;for(const i of [...idx].sort((a,b)=>b-a)){const it=run.bag[i];if(!it)continue;g0+=sellP(it);run.bag.splice(i,1)}if(!g0)return;gold+=g0;earned+=g0;S.cnt.gold+=g0;S.cnt.sell+=idx.length;dq('sell',idx.length);achCheck();nums.push({x:player.x,y:player.y-34,v:`판매 +${g0} G`,t:60,c:'#ffd75e'});sfx(520,.08,'square',.03,300);setTimeout(()=>sfx(780,.1,'triangle',.03,200),70)}
 function midWin(){marks=marks.filter(q=>q.own!==mid);tkTok=null;S.cnt.mid++;dq('mid');achCheck();addGold(12+6*DL(),mid.x,mid.y-40);mid.hp=0;dropItem(mid.x,mid.y-20,1.5);mode='ko';ko={who:mid,t:50,after:startTalk};hitstop=0;shots=shots.filter(s=>s.team!=='b');sfx(400,.3,'triangle',.05,300)}
-function startTalk(){const k=mid.k;mid=null;mode='talk';const lines=[...LINES[k][S.met[k]>0?1:0]],ak=({mira:'am',iris:'ai'})[k],stg=ak?S.st[ak]:99,nx=AFFN[stg],cnt=S.met[k]+1;
+function startTalk(){const k=mid.k;mid=null;mode='talk';const lines=[...LINES[k][S.met[k]>0?1:0]],ak=AFFK[k],stg=ak?S.st[ak]:99,nx=AFF[k]&&AFF[k][AFFN[stg]]?AFFN[stg]:0,cnt=S.met[k]+1;
  if(nx&&(cnt>=nx||(nx===12&&S.cycle>=12&&stg===3))){lines.push(AFF[k][nx]);talk={k,lines,i:0,c:0,aff:nx}}else talk={k,lines,i:0,c:0}}
 function talkNext(){if(!talk)return;playBGM(side);const s=talk.lines[talk.i];if(talk.c<s.length){talk.c=s.length;return}talk.i++;talk.c=0;
- if(talk.i>=talk.lines.length){const k=talk.k,af=talk.aff;talk=null;S.met[k]++;if(af){const ak=k==='mira'?'am':'ai';S.st[ak]++;if(af===8){if(k==='mira'&&!S.st.flower){S.st.flower=1;newSk={s:'황혼 꽃을 받았다',d:'해 뜨는 쪽에 두고 오래.'}}if(k==='iris'&&!S.st.arrow){S.st.arrow=1;newSk={s:'새벽 화살촉을 받았다',d:'해 지는 쪽에 두고 와 달래.'}}}}save();addAlly(k);
+ if(talk.i>=talk.lines.length){const k=talk.k,af=talk.aff;talk=null;S.met[k]++;if(af){S.st[AFFK[k]]++;const G=GIFT[k];if(af===8&&G&&!S.st[G[0]]){S.st[G[0]]=1;newSk={s:G[3],d:G[2]}}}save();skUnlock('잊었던 재주가 돌아왔다');addAlly(k);
   for(const z of zones)if(z.k==='mid'){z.st=2;mkFork(z)}lock=null;mode='play';sectTag={t:170,s:`${CH[k].nick}${IGA2(k)} 동료가 되었다!`,d:TKSK[k]};sfx(880,.3,'triangle',.05,200)}}
 /* W-4 큰 무리: 난이도 루프 10부터 3루프마다 한 웨이브 +1(최대 14). 화면에 16마리를 넘기면 나머지는 기다렸다 나온다 */
 const bigExtra=()=>DL()>=10?Math.floor((DL()-10)/3)+1:0,ONSCR=16;
@@ -1547,7 +1556,7 @@ function dexPanel(tab){if(tab)dexTab=tab;const X=S.dex,row=(on,n,d,sm)=>`<div cl
  if(dexTab==='i')body=['hero','lord'].flatMap(k=>SLOTK.flatMap(sl=>[0,1,2,3].map(r=>row(X.i.includes(`${k}_${sl}_${r}`),INAME[k][sl][r],ILORE[k][sl][r],`${k==='hero'?'용사':'마왕'} · ${SLN[sl]} · ${RAR[r].n}`)))).join('');
  if(dexTab==='c')body=UP.map((u,i)=>u.hide?'':row(X.c.includes(String(i)),u.n,`${u.d} — ${u.fl}`,u.who?(u.who==='hero'?'루멘 전용':'녹스 전용'):'공용')).join('');
  if(dexTab==='s')body=['hero','lord'].flatMap(w=>SKALL[w].filter(id=>SK[id]).map(id=>{const st=S.skx.star[w][id]||0;return row(X.s.includes(id),skName(id,st)+stars(st),`${SK[id].d} — ${SK[id].fl}`,w==='hero'?'루멘':'녹스')})).join('');
- if(dexTab==='h')body=Object.entries(HCH).map(([k,[n,d]])=>row(X.h.includes(k),n,d)).join('');
+ if(dexTab==='h')body=Object.entries(HCH).map(([k,[n,d]])=>{const tk=TKSK[k],G=GIFT[k];return row(X.h.includes(k),n,tk?`${d}<br>재주: ${tk} · 만난 횟수 ${S.met[k]||0}${G&&S.st[G[0]]?` · 전언: ${G[1]}`:''}`:d,tk?(TKS.hero.includes(k)?'문턱지기 · 심연':'문턱지기 · 왕국'):'')}).join('');
  if(dexTab==='g')body=['abyss','realm'].flatMap(sd=>SKS.map(k=>row(X.g.includes(sd+'_'+k),SN[sd][k],SD[sd][k]||'',sd==='abyss'?'밤의 심연 녹티스':'낮의 왕국 루미나'))).join('');
  ov.innerHTML=`<div class="box inv"><h2>도감 · 업적</h2><div class="row tabs">${tabs.map(([k,n,c])=>`<button class="${dexTab===k?'':'alt'} sw" data-tab="${k}">${n} ${c}</button>`).join('')}</div><div class="bag dex">${body}</div><div class="row"><button class="alt" data-a="dex-back" data-primary>돌아가기</button></div></div>`;ov.scrollTop=0}
 /* ---------- 컷신: 기억 조각, 진엔딩 (10장) ---------- */

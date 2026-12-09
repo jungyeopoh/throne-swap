@@ -195,6 +195,8 @@ const INAME={hero:{w:['훈련용 목검','기사의 장검','은빛 롱소드','
  lord:{w:['녹슨 낫','그림자 마검','해골 지팡이','심연의 대낫'],a:['찢어진 망토','뼈 갑옷','암흑 로브','군주의 외투'],r:['독사 반지','피의 부적','망령의 목걸이','심연의 왕관']}};
 /* 난이도 루프: 이야기 루프(S.cycle)와 따로 센다. 환생하면 이것만 1로 돌아간다. 루프가 깊을수록 상승폭이 커진다 */
 const DL=()=>S.dc||1,GROW=(k,q)=>1+k*(DL()-1)+q*(DL()-1)**2;
+/* W-5 깊은 루프의 벽: 난이도 루프 10까지는 위 식 그대로, 11부터 졸개·왕관지기·미라·아이리스 세기에 루프마다 DGR배씩 더 곱한다(보스는 따로 곱하지 않는다) */
+let DGR=1.08;const DEEPM=()=>DL()<=10?1:DGR**(DL()-10),FSC=()=>GROW(.22,.01)*DEEPM();
 /* 장비 단계 10개: 설정집 8장의 4등급(이름 그대로)을 Ⅰ~Ⅲ 단계로 나눈다. tr = 0~9, r = 등급 */
 const TGR=[0,0,0,1,1,1,2,2,3,3],TST=[0,1,2,0,1,2,0,1,0,1],TM=[1,1.2,1.42,1.7,1.95,2.25,2.6,3,3.6,4.3],ROM=['Ⅰ','Ⅱ','Ⅲ'],TOP=[2,5,7,9],LOW=[0,3,6,8];
 const tierN=it=>`${RAR[it.r].n} ${ROM[TST[it.tr??LOW[it.r]]]}`;
@@ -238,7 +240,7 @@ const SMITH_PRICE=[20,60,150],smithPrice=up=>Math.max(1,Math.round(SMITH_PRICE[u
 /* 판매가: 등급·강화 수치·난이도 루프에 따라 */
 const sellP=it=>Math.round(6*TM[it.tr??LOW[it.r]]**1.6*(1+.08*(DL()-1))*(1+.3*(it.up||0)));
 /* 환생 특성: 환생 포인트로 산다. 레벨 n → n+1 비용은 n+1 포인트. 보스(잔향)에게는 붙지 않는다 */
-const RBT={atk:{n:'단련',d:'공격력 +6%',max:20,fl:'수없이 쥐어 본 손잡이.'},hp:{n:'강인',d:'체력 +6%',max:20,fl:'쓰러져 본 만큼 버틴다.'},gold:{n:'황금손',d:'골드 획득 +15%',max:20,fl:'닳은 금화가 먼저 알아보고 굴러온다.'},xp:{n:'숙련',d:'경험치 +15%',max:20,fl:'처음 가는 길인데 발이 안다.'},smith:{n:'단골 손님',d:'느메바 강화 비용 -6%',max:8,fl:'"…또 왔군." 느메바가 값을 깎아 준다. 이유는 그도 모른다.'}};
+const RBT={atk:{n:'단련',d:'공격력 +6%',max:100,fl:'수없이 쥐어 본 손잡이.'},hp:{n:'강인',d:'체력 +6%',max:100,fl:'쓰러져 본 만큼 버틴다.'},gold:{n:'황금손',d:'골드 획득 +15%',max:20,fl:'닳은 금화가 먼저 알아보고 굴러온다.'},xp:{n:'숙련',d:'경험치 +15%',max:20,fl:'처음 가는 길인데 발이 안다.'},smith:{n:'단골 손님',d:'느메바 강화 비용 -6%',max:8,fl:'"…또 왔군." 느메바가 값을 깎아 준다. 이유는 그도 모른다.'}};
 /* v2.1c 몸이 달라지는 특성: 한 번 사면 끝, 켜고 끌 수 있다. 수치 특성처럼 플레이어에게만 붙는다 */
 const RBX={jump:{n:'한 걸음 더',d:'공중에서 한 번 더 뛴다',c:4,fl:'허공에도 디딜 데가 있다는 걸 발이 안다.'},
  echo:{n:'스치는 걸음',d:'대시로 지나간 적에게 공격력 60% 피해',c:6,fl:'지나가기만 해도 베인다. 몸이 그렇게 배웠다.'},
@@ -523,7 +525,7 @@ function habQuote(k){const h=S.hab[k];if(!h||!HAB_LINES[k])return'';const ks=['a
 function elite(f){f.elite=1;f.max*=2.5;f.hp=f.max;f.dmg*=1.3;f.w=Math.round(f.w*1.4);f.h=Math.round(f.h*1.4)}
 const groundAt=(x,y)=>solids.some(s=>x>=s.x&&x<=s.x+s.w&&Math.abs(s.y-y)<2);
 function buildStage(){
- const c=DL(),sc=GROW(.22,.01);seed=S.cycle*9301+(role==='hero'?7:13);
+ const c=DL(),sc=FSC();seed=S.cycle*9301+(role==='hero'?7:13);
  solids=[];foes=[];items=[];spikes=[];zones=[];shrines=[];sects=[];forks=[];smith=null;
  /* 노메바와 느메바는 같은 루프에 나오지 않는다(12장). 노메바 18%(루프 2+)를 먼저 정하고, 느메바가 루프마다 정확히 35%가 되도록 나머지에서 뽑는다 */
  let nom=false,nmb=false;if(nomebaNext){nom=true;nomebaNext=false}else if(S.cycle>=2&&R()<.18)nom=true;else if(R()<(S.cycle>=2?SMITH_CHANCE/.82:SMITH_CHANCE))nmb=true;
@@ -578,7 +580,7 @@ function startSurv(){fxReset();role=S.role;padMode();side=SIDE[role];playBGM(sid
  fx=[];wobble=0;boss=null;bossOn=false;mid=null;ally=null;lock={lo:0,hi:W};ko=null;talk=null;sectTag=null;curSect=-1;camX=0;shake=0;hitstop=0;pendingLv=0;newSk=null;
  SURV={w:0,cleared:0,live:[],gap:150,t:0,kills:0};S.surv.n++;save();
  banner={t:150,a:'무한 매복',b:`${SN[side].amb} · 끝없이 몰려온다. 얼마나 버틸까.`};mode='play';ov.innerHTML=''}
-function survWave(){const sv=SURV;sv.w++;const n=sv.w,sc=GROW(.22,.01)*(1+.05*(n-1)),pack=n%5===0,cnt=pack?Math.min(6,2+Math.floor(n/5)):Math.min(14,2+n+bigExtra()),kinds=['walker','shooter','walker','flyer'];
+function survWave(){const sv=SURV;sv.w++;const n=sv.w,sc=FSC()*(1+.05*(n-1)),pack=n%5===0,cnt=pack?Math.min(6,2+Math.floor(n/5)):Math.min(14,2+n+bigExtra()),kinds=['walker','shooter','walker','flyer'];
  foes=foes.filter(f=>!f.dead);sv.live=[];
  for(let i=0;i<cnt;i++){const k=kinds[(i+n)%4];let x=i%2?W-20-(i>>1)*16:20+(i>>1)*16;x=clamp(x,16,W-16);if(Math.abs(x-player.x)<60)x=clamp(W-x,16,W-16);
   const f=mkFoe(k,x,sc);if(k==='flyer')f.y=GY-78-(i%3)*12;f.act=true;if(pack||(n>=4&&i===0)||(n>=10&&i===1))elite(f);foes.push(f);sv.live.push(f);burst(f.x,f.y-8,'#ffffff',8)}
@@ -732,7 +734,7 @@ function hurt(o,dm,fx,src,kb=2.4){
 /* 졸개는 제자리에서 LEASH 칸 넘게 쫓아오지 않는다. 낭떠러지에 떨어져도 경험치는 준다 */
 const LEASH=200,sectUp=i=>1+Math.min(.04,.01*(DL()-1))*i;
 function stepFoes(){
- const sc=GROW(.22,.01);if(kpGap>0)kpGap--;if(kpTok&&(kpTok.dead||kpTok.hp<=0))kpTok=null;
+ const sc=FSC();if(kpGap>0)kpGap--;if(kpTok&&(kpTok.dead||kpTok.hp<=0))kpTok=null;
  for(const f of foes){if(f.dead)continue;if(!f.act){if(f.x<camX+W+30)f.act=true;else continue}
   f.t++;if(f.hurt>0)f.hurt--;if(f.flash>0)f.flash--;stTick(f);if(f.dead)continue;const fsp=stSpd(f);
   if(f.kp){stepKeeper(f,fsp);if(f.ph!=='dive'&&!(f.kp==='sentinel'&&f.ph==='charge')&&hit(body(f),body(player)))hurt(player,f.dmg,f.x,f);continue}
@@ -745,6 +747,8 @@ function stepFoes(){
   else{f.vx*=.85;f.vy=Math.min(f.vy+.3,7);moveBody(f,false);if((f.cool-=fsp)<=0&&adx<240){f.cool=Math.max(60,120-DL()*6);
     if(side==='abyss'){const dy=player.y-12-(f.y-12),m=Math.hypot(dx,dy)||1;shots.push({x:f.x,y:f.y-12,vx:dx/m*2,vy:dy/m*2,r:3,dm:f.dmg,team:'e',life:160,kind:'fire',hit:new Set()})}
     else shots.push({x:f.x,y:f.y-12,vx:sgn(dx)*2.6,vy:-(1+adx/220),r:3,dm:f.dmg,team:'e',life:160,kind:'arrow',grav:1,hit:new Set()});sfx(500,.05,'square',.02,-200)}}
+  /* 매복 중에는 맞아 밀려도 잠긴 구역 밖으로 나가지 않는다(밖으로 밀리면 손이 닿지 않아 매복이 끝나지 않았다) */
+  if(lock&&!bossOn&&f.k!=='nomeba'&&f.x>lock.lo-90&&f.x<lock.hi+90)f.x=clamp(f.x,lock.lo+f.w/2+2,lock.hi-f.w/2-2);
   if(f.y>H+20){f.dead=true;if(f.k!=='nomeba'){killNote(f);gainXP(f.elite?22:9);addGold((f.elite?5:1)+Math.floor(DL()/3));nums.push({x:clamp(f.x,camX+20,camX+W-20),y:GY-20,v:`+${f.elite?22:9} XP`,t:50,c:'#7dd3ff'})}continue}
   if(f.k!=='nomeba'){const mn=mins.find(m=>m.team==='p'&&!m.dead&&hit(body(f),body(m)));if(mn){if(!(mn.inv>0)){hurt(mn,f.dmg,f.x,f);mn.inv=30}}else if(hit(body(f),body(player)))hurt(player,f.dmg,f.x,f)}}
  /* 몰려도 완전히 겹치지 않게 조금씩 벌어진다 */
@@ -966,7 +970,7 @@ let kpTok=null,kpGap=0;
 const kpCount=()=>DL()>=20?3:DL()>=10?2:DL()>=4?1:0;
 function kpPick(n){const ids=Object.keys(KP).filter(id=>KP[id].side===side),out=[];while(out.length<n&&ids.length)out.push(ids.splice(R()*ids.length|0,1)[0]);return out}
 function mkKeeper(id,x,sc){const D=KP[id],f=mkFoe(D.k,x,sc);f.kp=id;f.max=Math.round(f.max*10);f.hp=f.max;f.dmg*=1.69;f.w=Math.round(f.w*2.5);f.h=Math.round(f.h*2.5);f.act=true;f.ax=x;f.ph='idle';f.pt=60;f.alt=0;f.shield=id==='sentinel';if(D.k==='flyer')f.y=GY-95;return f}
-function spawnKeepers(z){const n=kpCount(),sc=GROW(.22,.01)*sectUp(Math.max(0,sects.findIndex(q=>q.x===z.x))),ids=kpPick(n);z.live=[];
+function spawnKeepers(z){const n=kpCount(),sc=FSC()*sectUp(Math.max(0,sects.findIndex(q=>q.x===z.x))),ids=kpPick(n);z.live=[];
  ids.forEach((id,i)=>{const f=mkKeeper(id,z.x+W-70-i*56,sc);f.zone=z;f.pt=50+i*80;f.face=-1;foes.push(f);z.live.push(f);burst(f.x,f.y-f.h/2,'#f2c14e',16);ring(f.x,f.y-f.h/2,'#f2c14e',30,18)});
  for(let i=0;i<n*2;i++){const k=['walker','shooter','flyer'][i%3],f=mkFoe(k,z.x+(i%2?W-26-(i>>1)*16:26+(i>>1)*16),sc);if(k==='flyer')f.y=GY-90;f.act=true;foes.push(f);z.live.push(f);burst(f.x,f.y-8,'#ffffff',8)}
  sectTag={t:150,s:n>1?`왕관지기 ${n}`:'왕관지기',d:ids.map(id=>KP[id].n).join(' · ')};sfx(130,.5,'square',.05,120)}
@@ -1198,9 +1202,9 @@ function talkNext(){if(!talk)return;playBGM(side);const s=talk.lines[talk.i];if(
 /* W-4 큰 무리: 난이도 루프 10부터 3루프마다 한 웨이브 +1(최대 14). 화면에 16마리를 넘기면 나머지는 기다렸다 나온다 */
 const bigExtra=()=>DL()>=10?Math.floor((DL()-10)/3)+1:0,ONSCR=16;
 const zoneAlive=z=>foes.filter(f=>!f.dead&&!f.sleep&&f.act&&f.k!=='nomeba'&&f.x>z.x-30&&f.x<z.x+W+30).length;
-function spawnWave(z){const sc=GROW(.22,.01)*sectUp(Math.max(0,sects.findIndex(q=>q.x===z.x)));let ks=[...z.waves[z.w]];const ex=bigExtra();for(let i=0;i<ex;i++)ks.push(['walker','shooter','flyer'][i%3]);ks=ks.slice(0,14);z.live=[];z.q=ks.map((k,i)=>({k,i,sc}));spawnQ(z)}
+function spawnWave(z){const sc=FSC()*sectUp(Math.max(0,sects.findIndex(q=>q.x===z.x)));let ks=[...z.waves[z.w]];const ex=bigExtra();for(let i=0;i<ex;i++)ks.push(['walker','shooter','flyer'][i%3]);ks=ks.slice(0,14);z.live=[];z.q=ks.map((k,i)=>({k,i,sc}));spawnQ(z)}
 function spawnQ(z){while(z.q&&z.q.length&&zoneAlive(z)<ONSCR){const {k,i,sc}=z.q.shift();const f=mkFoe(k,z.x+(i%2?W-24-(i>>1)*14:24+(i>>1)*14),sc);if(k==='flyer')f.y=GY-90;f.act=true;if(DL()>=3&&i===0)elite(f);foes.push(f);burst(f.x,f.y-8,'#ffffff',8);z.live.push(f)}}
-function spawnMid(z){dexAdd('h',GIRL[role]);playBGM('boss');const k=GIRL[role],d=CH[k],sc=GROW(.3,.012);
+function spawnMid(z){dexAdd('h',GIRL[role]);playBGM('boss');const k=GIRL[role],d=CH[k],sc=GROW(.3,.012)*DEEPM();
  mid=mkActor(k,{...d.base,hp:Math.round(d.base.hp*sc),atk:+(d.base.atk*sc).toFixed(1)},1.25,'b');mid.x=z.x+W-50;mid.face=-1;mid.intro=80;mid.wind=10;
  banner={t:160,a:d.name,b:`${d.title} · 중간 보스`,boss:1};sfx(330,.4,'triangle',.05,-100)}
 function stepZones(){for(const z of zones){
@@ -1217,8 +1221,8 @@ function openFork(d){const x=d.x;burst(x,GY-20,FORK[d.k].c,20);ring(x,GY-16,FORK
  if(d.k==='chest')items.push({x,y:GY,vy:0,fix:1,chest:1});
  else if(d.k==='forge'){smith=mkSmith(x)}
  else if(d.k==='shrine'){shrines.push({x,used:0})}
- else if(DL()>=6){const id=kpPick(1)[0],f=mkKeeper(id,x+44,GROW(.22,.01));f.face=-1;foes.push(f);burst(f.x,f.y-f.h/2,'#f2c14e',16);sectTag={t:140,s:'왕관지기가 지킨다',d:KP[id].n}}
- else{const k=['walker','shooter','walker'][R()*3|0],sc=GROW(.22,.01),f=mkFoe(k,x+30,sc);elite(f);f.act=true;f.big=1;f.ax=x+30;foes.push(f);burst(f.x,f.y-8,'#ffffff',10)}}
+ else if(DL()>=6){const id=kpPick(1)[0],f=mkKeeper(id,x+44,FSC());f.face=-1;foes.push(f);burst(f.x,f.y-f.h/2,'#f2c14e',16);sectTag={t:140,s:'왕관지기가 지킨다',d:KP[id].n}}
+ else{const k=['walker','shooter','walker'][R()*3|0],sc=FSC(),f=mkFoe(k,x+30,sc);elite(f);f.act=true;f.big=1;f.ax=x+30;foes.push(f);burst(f.x,f.y-8,'#ffffff',10)}}
 function drawForks(){for(const f of forks){if(f.done)continue;for(const d of f.doors){const x=Math.round(d.x),c=FORK[d.k].c;g.fillStyle='#1a1026';g.fillRect(x-9,GY-30,18,30);g.fillStyle='#4a3a5a';g.fillRect(x-11,GY-32,22,3);g.fillRect(x-11,GY-30,3,30);g.fillRect(x+8,GY-30,3,30);
   g.globalCompositeOperation='lighter';glow(x,GY-15,12+Math.sin(t*.1)*2,c,.45);g.globalCompositeOperation='source-over';g.fillStyle=c;g.fillRect(x-1,GY-20,2,8);
   txt(FORK[d.k].n,x,GY-44,c,9,'center');if(mode==='play'&&Math.abs(player.x-d.x)<12)txt('↓ 들어가기',x,GY-56-((t>>3)%2),'#ffe28a',9,'center')}}}

@@ -15,7 +15,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ART = os.path.join(ROOT, 'art')
 MAN = os.path.join(ART, 'manifest.json')
 
-PT = re.compile(r'^pt_(hero_helm|lord_mask|hero_face|lord_face|mira|iris|vesper|nenia|alba|bella|nomeba|nmeba)_(base|smile|shock|grim)\.(webp|png)$')
+PT = re.compile(r'^pt_(hero_helm|lord_mask|hero_face|lord_face|mira|iris|vesper|nenia|alba|bella|nomeba|nmeba)_(base|smile|shock|grim|s[1-9]\d?)\.(webp|png)$')
 CG = re.compile(r'^cg_(010|020|040|050|070|080a|080b|090|100_dusk|100_lamps|100_sleep)\.(webp|png|jpg|jpeg)$')
 MOB = re.compile(r'^(abyss|realm)_(walker|flyer|shooter)_a([2-9]|10)\.(png|webp)$')
 COS = re.compile(r'^(hero|lord)_c([2-9])\.(webp|png)$')
@@ -107,7 +107,10 @@ def check(name, man):
     m = PT.match(name)
     if m:
         key, emo = m.group(1), m.group(2)
-        if emo not in EXPR[key].split():
+        if emo.startswith('s') and emo[1:].isdigit():
+            if key not in ('mira', 'iris', 'vesper', 'nenia', 'alba', 'bella'):
+                why.append(f'만남 그림(_sN)은 문턱지기 여섯만 가진다')
+        elif emo not in EXPR[key].split():
             why.append(f'{key}에는 {emo} 표정이 없다(있는 것: {EXPR[key]})')
         a = alpha_of(im)
         if a is None or not corners_clear(a.convert('L')):

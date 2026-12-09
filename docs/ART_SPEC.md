@@ -14,6 +14,7 @@
 | 무엇 | 자리 | 한 줄의 모양 |
 |---|---|---|
 | 초상 | `portraits` | `"hero_helm_base": "pt_hero_helm_base.webp"` |
+| 문턱지기 만남 그림 | `portraits` | `"mira_s1": "pt_mira_s1.webp"` (적힌 것만 풀에 든다. `s7`, `s8`을 더 넣으면 풀이 늘어난다) |
 | 장면 그림 | `cg` | `"cg_050": "cg_050.webp"` |
 | 막별 졸개 | `sprites` | `"realm_walker_a2": {"src": "realm_walker_a2.png", "grid": [4, 1]}` (동작과 키는 기본 졸개를 따른다) |
 | 차림 시트 | `sprites` | `"hero_c2": {"src": "hero_c2.webp", "grid": [6, 7]}` (녹스는 `[6, 8]`. 동작과 키는 원래 시트를 따른다) |
@@ -43,13 +44,17 @@
 | 왕좌 | throne.webp 185×288 | — | 96 |
 | 왕좌 장면 | cut_throne.webp 1152×648 | — | — |
 
-## 3. 새 그림 (G-7. 모두 79장)
+## 3. 새 그림 (G-7·G-14. 모두 115장)
 
-**우선순위 1 (20장, 이것만 있어도 확 달라진다)**
-- 기본 초상 10장: `pt_hero_helm_base`, `pt_lord_mask_base`, `pt_mira_base`, `pt_iris_base`, `pt_vesper_base`, `pt_nenia_base`, `pt_alba_base`, `pt_bella_base`, `pt_nomeba_base`, `pt_nmeba_base` — 1024×1536 투명, 무릎 위 반신, 오른쪽을 본다.
-- 문턱지기 진짜 시트 4장: `vesper.webp`, `nenia.webp`, `alba.webp`, `bella.webp` — 1536×1024, 6칸×7줄.
+**우선순위 1 (20장, G-14로 고침: 미소녀의 그림이 가장 먼저)**
+- 문턱지기 여섯의 기본 초상 6장: `pt_mira_base`, `pt_iris_base`, `pt_vesper_base`, `pt_nenia_base`, `pt_alba_base`, `pt_bella_base` — 1024×1536 투명, 무릎 위, 오른쪽을 본다.
+- 여섯의 만남 그림 하나와 둘 12장: `pt_{이름}_s1`, `pt_{이름}_s2`.
 - 장면 그림 2장: `cg_050`, `cg_100_dusk` — 1536×1024(가운데 16:9를 쓴다).
-- 2·3막 걷는 졸개 4장: `abyss_walker_a2`, `realm_walker_a2`, `abyss_walker_a3`, `realm_walker_a3` — 투명, 4장 가로 띠.
+- 그림체 문단과 여섯 장의 모습, 프롬프트는 프로젝트 문서 G-14.
+
+**우선순위 2로 내린 것(예전 1)**: 루멘·녹스·형제의 기본 초상(`pt_hero_helm_base`, `pt_lord_mask_base`, `pt_nomeba_base`, `pt_nmeba_base`), 문턱지기 진짜 시트 4장, 2·3막 걷는 졸개 4장.
+
+**만남 그림** (G-14, 모두 36장): `pt_{mira|iris|vesper|nenia|alba|bella}_s{1~6}` — 1024×1536 투명, 무릎 위, 한 그림에 한 사람. 하나·둘·셋은 처음부터, 넷은 5번째 만남부터, 다섯은 8번째(전언) 만남에서, 여섯은 동행이 된 뒤. 없으면 기본 초상, 그것도 없으면 큰 도트.
 
 **우선순위 2 (22장)**: 맨얼굴 기본 초상 `pt_hero_face_base`·`pt_lord_face_base`, 투구·가면의 굳은 표정 `pt_hero_helm_grim`·`pt_lord_mask_grim`, 미라·아이리스 표정 6장(`_smile`·`_shock`·`_grim`), 벗은 차림 시트 `hero_c2`·`lord_c2`, 장면 그림 `cg_010`·`cg_020`·`cg_040`·`cg_070`·`cg_090`, 4·5막 걷는 졸개 4장, 금 간 하늘 `bg_crack`(1944×648 투명).
 

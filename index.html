@@ -114,7 +114,7 @@ body.touch .tc.off{visibility:hidden}
 .tc button{position:absolute;pointer-events:auto;font:inherit;color:#fff;border:0;border-radius:50%;background:rgba(44,29,66,calc(var(--o) + .1));box-shadow:0 0 0 2px rgba(242,193,78,var(--o));touch-action:none;-webkit-tap-highlight-color:transparent;padding:0;display:flex;align-items:center;justify-content:center}
 .tc button span{pointer-events:none;opacity:calc(var(--o) + .35)}
 .tc button.on{background:rgba(242,193,78,.55);box-shadow:0 0 0 3px #fff}
-.tc .mz{position:absolute;left:0;bottom:0;width:35vw;height:60%;pointer-events:auto;touch-action:none}
+.tc .mz{position:absolute;left:0;bottom:0;width:45vw;height:100%;pointer-events:auto;touch-action:none}
 .tc .joy{position:absolute;display:none;width:calc(96px*var(--s));height:calc(96px*var(--s));margin:calc(-48px*var(--s)) 0 0 calc(-48px*var(--s));border-radius:50%;border:2px solid rgba(255,255,255,calc(var(--o)*.6));align-items:center;justify-content:space-between;padding:0 8px;color:rgba(255,255,255,var(--o));font-style:normal;pointer-events:none}
 .tc .joy.on{display:flex}.tc .joy i{font-style:normal;font-size:14px}.tc .joy i.hi{color:#ffe28a}.tc .joy b{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:rgba(242,193,78,.55)}
 .tc .fx{display:none;bottom:calc(14px + env(safe-area-inset-bottom));width:calc(76px*var(--s));height:calc(76px*var(--s));font-size:22px}
@@ -137,7 +137,7 @@ body.touch .tc.off{visibility:hidden}
 .tc .rc .atk{display:flex}
 .tc .tr{position:absolute;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));width:40px;height:88px;pointer-events:none}
 .tc .tr button{position:absolute;right:0;width:40px;height:40px;border-radius:10px;font-size:11px;opacity:.6}.tc .tr button.hid{display:none}.tc .md{width:68px;height:32px;border-radius:16px;font-size:11px;opacity:.75;background:rgba(31,111,58,.92);box-shadow:0 0 0 2px #7dffb0}.tc.manual .md{background:rgba(110,80,20,.92);box-shadow:0 0 0 2px #ffd75e}.tc .md.hid{display:none}.tc .md.on{opacity:1}.tc .tr button[data-t=b]{top:0}.tc .tr button[data-t=p]{top:48px}
-.tc .mz::before{content:'◀ 밀어서 이동 ▶';position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);width:calc(110px*var(--s));height:calc(110px*var(--s));border-radius:50%;border:2px dashed rgba(255,255,255,calc(var(--o)*.35));color:rgba(255,255,255,calc(var(--o)*.6));font-size:11px;display:flex;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+.tc .mz::before{content:'◀ 밀어서 이동 ▶';position:absolute;left:50%;top:73%;transform:translate(-50%,-50%);width:calc(110px*var(--s));height:calc(110px*var(--s));border-radius:50%;border:2px dashed rgba(255,255,255,calc(var(--o)*.35));color:rgba(255,255,255,calc(var(--o)*.6));font-size:11px;display:flex;align-items:center;justify-content:center;text-align:center;pointer-events:none}
 .tc .mz.act::before,.tc.fixed .mz::before{display:none}
 .tc .rot{display:none;position:absolute;left:0;right:0;text-align:center;color:#c9b8dc;font-size:13px;pointer-events:none}
 .tc.lefty .mz{left:auto;right:0}.tc.lefty .fx[data-t=l]{left:auto;right:calc(14px + env(safe-area-inset-right) + 86px*var(--s))}.tc.lefty .fx[data-t=r]{left:auto;right:calc(14px + env(safe-area-inset-right))}
@@ -166,6 +166,7 @@ body.touch .tc.off{visibility:hidden}
 <div class="keys"><span><kbd>← →</kbd>이동</span><span><kbd>Space</kbd>점프(용사는 2단)</span><span><kbd>Z</kbd>공격</span><span><kbd>C</kbd><kbd>V</kbd><kbd>F</kbd><kbd>X</kbd>스킬 칸 1~4</span><span><kbd>Shift</kbd>대시</span><span><kbd>↓</kbd>+점프 발판 내려가기 · 마왕은 공중 ↓+공격 = 내려찍기</span><span><kbd>B</kbd>장비</span><span><kbd>P</kbd>일시정지</span><span><kbd>M</kbd>음악</span><span><kbd>T</kbd>자동 공격 ↔ 수동 공격</span></div>
 
 <script>
+const BUILD={v:40,at:'12월 10일 04:36'};
 {
 const W=384,H=216,GY=184,ARENA=384,RS=3;
 const cv=document.getElementById('cv'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
@@ -444,7 +445,7 @@ const TC={el:null,ptr:new Map(),joy:null};
 function tSave(){try{localStorage.setItem(TKEY,JSON.stringify(tset))}catch(e){}tApply()}
 const TSZ={s:.85,m:1,l:1.15,xl:1.3};
 // M-4 배치표: [버튼, 오른쪽에서, 아래에서, 지름] (배율 1, 화면 오른쪽 아래 구석 기준 중심 좌표)
-function tSpec(){const man=true;return[['j',60,60,88],[man?'a':'h',154,52,72],...(man?[['h',240,52,72]]:[]),['s',107,137,64],['v',163,193,64],['f',51,193,64],['x',107,249,64],['act',man?240:200,man?132:120,60]]}
+function tSpec(){return[['j',60,60,88],['h',160,60,88],['a',252,52,72],['s',107,137,64],['v',163,193,64],['f',51,193,64],['x',107,249,64],['act',246,134,60]]}
 const TG={k:1,btn:[],W:0,H:0,sa:[0,0,0,0]};
 function tSafe(){let pr=document.getElementById('saprobe');if(!pr){pr=document.createElement('div');pr.id='saprobe';pr.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';document.body.appendChild(pr)}const c=getComputedStyle(pr);return[c.paddingTop,c.paddingRight,c.paddingBottom,c.paddingLeft].map(v=>parseFloat(v)||0)}
 function tLayout(){const el=TC.el;if(!el||!document.body.classList.contains('touch'))return;const W=innerWidth,H=innerHeight,land=W>H,sa=tSafe(),[st,sr,sb,sl]=sa;
@@ -457,8 +458,8 @@ function tLayout(){const el=TC.el;if(!el||!document.body.classList.contains('tou
  // 버튼 묶음이 받는 영역(각 원 + 여유 14px, 그리고 점프 오른쪽·아래 끝까지)
  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of TG.btn){x0=Math.min(x0,q.cx-q.r-14*k);x1=Math.max(x1,q.cx+q.r+14*k);y0=Math.min(y0,q.cy-q.r-14*k)}
  if(tset.lefty)x0=0;else x1=W;y1=H;const rz=rc.querySelector('.rz');Object.assign(rz.style,{left:x0+'px',top:y0+'px',width:(x1-x0)+'px',height:(y1-y0)+'px'});TG.box=[x0,y0,x1,y1];
- // 이동 패드: 가로는 왼쪽 35% × 아래 60%, 세로는 왼쪽 절반 × 버튼 영역 전체
- const mz=el.querySelector('.mz'),top4=Math.min(...TG.btn.filter(q=>q.t!=='act').map(q=>q.cy-q.r));mz.style.height=land?'60%':(H-top4)+'px';
+ // 이동 패드(B2): 가로는 왼쪽 45% × 전체 높이, 세로는 왼쪽 절반 × 게임 화면 아래 전부. 안내 동그라미만 작게 보인다
+ const fr0=document.getElementById('frame').getBoundingClientRect(),mz=el.querySelector('.mz'),top4=Math.min(...TG.btn.filter(q=>q.t!=='act').map(q=>q.cy-q.r));mz.style.height=land?'100%':Math.max(H-top4,H-fr0.bottom-4)+'px';
  // 가방·일시정지: 가로는 오른쪽 위, 세로는 게임 화면 바로 밑
  const tr=el.querySelector('.tr'),rot=el.querySelector('.rot'),fr=document.getElementById('frame').getBoundingClientRect();
  if(land){tr.style.top='';}else{tr.style.top=(fr.bottom+8)+'px';rot.style.top=(fr.bottom+62)+'px';rot.style.bottom='auto'}
@@ -1628,7 +1629,7 @@ function title0(){SURV=null;DAILY=null;FRIEND=null;ctlOpen=null;mode='title';pla
  ${pendingRemote?`<div class="row"><button data-a="cloudload">계정 저장 불러오기 · 루프 ${pendingRemote.cycle}</button></div>`:''}
  ${acMsg?`<p class="ok">${esc(acMsg)}</p>`:''}
  ${isTouch()?'<p class="small">휴대폰을 가로로 돌리면 양쪽 엄지로 할 수 있어요.</p>':''}
- <p class="small">${S.best?`최고 기록: 루프 ${S.best} 클리어 · `:''}${!hosted()?'진행은 이 브라우저에 자동 저장돼요':acct?'클리어할 때마다 계정에 저장돼요':'지금은 이 브라우저에만 저장돼요'}</p></div>`;acMsg='';
+ <p class="small ver">버전 ${BUILD.v} · ${BUILD.at} 업데이트</p><p class="small">${S.best?`최고 기록: 루프 ${S.best} 클리어 · `:''}${!hosted()?'진행은 이 브라우저에 자동 저장돼요':acct?'클리어할 때마다 계정에 저장돼요':'지금은 이 브라우저에만 저장돼요'}</p></div>`;acMsg='';
  const b=ov.querySelector('[data-primary]');if(b)b.focus({preventScroll:true})}
 const SKL=[['s','C'],['v','V'],['f','F'],['x','X']];
 const fsOk=()=>!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);

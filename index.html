@@ -38,7 +38,7 @@ body{margin:0;background:radial-gradient(ellipse at 50% 0%,#2a1840 0%,var(--bg) 
 .ov button.alt{background:#3a2752;color:#efe6f7;box-shadow:0 4px 0 #1a1026,0 0 0 2px #000}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
 .ov .card{display:flex;flex-direction:column;gap:6px;align-items:center;padding:14px 8px;background:#2c1d42;color:#fff;box-shadow:0 4px 0 #120a1c,0 0 0 2px var(--gold)}
-.card b{color:var(--gold);font-weight:400}.card span{font-size:13px;color:#d8cbe6}
+.card b{color:var(--gold);font-weight:400}.card .fl{font-size:12px;color:#a996c0;line-height:1.35}.card span{font-size:13px;color:#d8cbe6}
 .swap{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;margin-top:10px}
 .sc{background:#2c1d42;padding:10px;border:2px solid var(--line);text-align:left;font-size:13px}
 .sc h3{margin:0 0 4px;font-weight:400;font-size:15px}.sc small{color:#a996c0}
@@ -217,6 +217,14 @@ function mkFoe(k,x,sc){const f={k,x,y:GY,ax:x,vx:0,vy:0,face:-1,t:rnd()*100|0,co
 
 const SN={abyss:{intro:'심연의 입구',plat:'무너진 다리',hazard:'가시 회랑',tower:'첨탑 오르기',amb:'저주받은 광장',rest:'잊힌 제단',mid:'마녀의 정원',run:'마왕성 앞'},
  realm:{intro:'왕국 외곽',plat:'수로 다리',hazard:'함정 밭',tower:'감시탑',amb:'광장 검문소',rest:'성당 샘터',mid:'성궁수의 뜰',run:'왕성 앞'}};
+const SD={abyss:{intro:'낮과 밤의 경계선. 여기서부터 그림자가 발밑이 아니라 머리 위로 진다.',plat:'옛날 왕국으로 이어지던 다리. 하루가 쪼개질 때 가운데가 끊겼다.',hazard:'자라지 못한 정원수가 가시만 남아 굳은 복도.',tower:'녹스가 해를 찾아 쌓다 만 탑. 꼭대기에는 아무것도 없다.',amb:'한때 야시장이 서던 곳. 손님은 없고 응어리만 모인다.',rest:'쪼개지기 전의 제단. 밤 한가운데인데 여기만 미지근하다.',mid:'미라가 가꾸는, 심연에서 유일하게 꽃이 피는 곳. 황혼빛이 돈다.',run:'문이 열려 있다. 녹스는 문을 잠근 적이 없다.'},
+ realm:{intro:'밀이 익은 채 멈춘 밭. 벨 사람이 지쳐서 아무도 베지 않는다.',plat:'무너진 다리의 반대쪽 끝. 왕국에서는 수로로 고쳐 쓴다.',hazard:'마왕을 막으려 판 함정. 판 사람들도 위치를 잊었다.',tower:'밤이 오는지 지켜보는 탑. 파수꾼은 한 번도 교대하지 못했다.',amb:'눈 밑이 꺼진 병사들이 선 채로 버틴다.',rest:'쪼개지기 전의 샘. 낮 한가운데인데 여기만 서늘하다.',mid:'아이리스의 수련장. 과녁마다 새벽빛 화살 자국이 있다.',run:'옥좌의 방으로 가는 길. 왕은 오래전부터 보이지 않는다.'}};
+const DEATH_LINES=['하루가 처음으로 되감긴다.','왕좌는 기다린다. 늘 그랬듯이.','괜찮다. 저쪽의 너도 여러 번 쓰러졌다.'];
+const SWAP_LINES=['눈을 뜨니, 손이 달랐다.','방금 벤 얼굴이 거울에 있다.','왕좌가 뒤집힌다. 너도 뒤집힌다.'];
+const HAB_LINES={hero:{atk:'…베고, 또 벤다. 네가 그랬다.',skill:'멀리서 끝내려 했지. 나도 그러겠다.',jump:'넌 늘 뛰고 봤다.',dash:'피하는 건 네가 가르쳤다.'},
+ lord:{atk:'쉬지 않고 휘두르더구나. 짐도 그리하마.',skill:'구슬 뒤에 숨는 버릇, 네게서 배웠다.',jump:'발이 땅에 붙어 있질 않더구나.',dash:'도망치는 솜씨가 일품이었지. 돌려주마.'}};
+const pickOne=a=>a[R()*a.length|0];
+function habQuote(k){const h=S.hab[k];if(!h||!HAB_LINES[k])return'';const ks=['atk','skill','jump','dash'],tot=ks.reduce((a,x)=>a+h[x],0);if(tot<=4)return'';let top=ks[0];for(const x of ks)if(h[x]>h[top])top=x;return HAB_LINES[k][top]}
 function elite(f){f.elite=1;f.max*=2.5;f.hp=f.max;f.dmg*=1.3;f.w=Math.round(f.w*1.4);f.h=Math.round(f.h*1.4)}
 const groundAt=(x,y)=>solids.some(s=>x>=s.x&&x<=s.x+s.w&&Math.abs(s.y-y)<2);
 function buildStage(){
@@ -256,14 +264,14 @@ function startCycle(){
 
 /* ---------- 강화 ---------- */
 const UP=[
- {n:'강철 심장',d:'최대 체력 +20%',f:s=>{s.hp=Math.round(s.hp*1.2)}},
- {n:'날 선 의지',d:'공격력 +18%',f:s=>{s.atk=+(s.atk*1.18).toFixed(1)}},
- {n:'질풍',d:'이동 속도 +10%',f:s=>{s.spd=+(s.spd*1.1).toFixed(2)}},
- {n:'도약',d:'점프력 +6%',f:s=>{s.jmp=+(s.jmp*1.06).toFixed(2)}},
- {n:'집중',d:'스킬 쿨타임 -15%',f:s=>{s.cd=Math.max(24,Math.round(s.cd*.85))}},
- {n:'피의 계약',d:'준 피해의 4% 흡혈',f:s=>{s.ls=+(s.ls+.04).toFixed(2)}}];
+ {n:'강철 심장',fl:'반쪽짜리 심장이 한 박자 더 뛴다.',d:'최대 체력 +20%',f:s=>{s.hp=Math.round(s.hp*1.2)}},
+ {n:'날 선 의지',fl:'벨 이유를 기억해 냈다. 맞는 기억인지는 모른다.',d:'공격력 +18%',f:s=>{s.atk=+(s.atk*1.18).toFixed(1)}},
+ {n:'질풍',fl:'전에도 달려 본 길이다.',d:'이동 속도 +10%',f:s=>{s.spd=+(s.spd*1.1).toFixed(2)}},
+ {n:'도약',fl:'하늘이 조금 낮아진 것 같다.',d:'점프력 +6%',f:s=>{s.jmp=+(s.jmp*1.06).toFixed(2)}},
+ {n:'집중',fl:'같은 주문을 천 번 외운 혀.',d:'스킬 쿨타임 -15%',f:s=>{s.cd=Math.max(24,Math.round(s.cd*.85))}},
+ {n:'피의 계약',fl:'남의 하루를 조금 빌려 온다.',d:'준 피해의 4% 흡혈',f:s=>{s.ls=+(s.ls+.04).toFixed(2)}}];
 function offerUpgrade(title,sub){mode='lvl';const pool=UP.map((_,i)=>i);choices=[];while(choices.length<3)choices.push(pool.splice(R()*pool.length|0,1)[0]);
- ov.innerHTML=`<div class="box"><h2>${title}</h2><p>${sub} (1·2·3)</p><div class="cards">${choices.map((i,n)=>`<button class="card" data-c="${n}"><b>${n+1}. ${UP[i].n}</b><span>${UP[i].d}</span></button>`).join('')}</div></div>`;
+ ov.innerHTML=`<div class="box"><h2>${title}</h2><p>${sub} (1·2·3)</p><div class="cards">${choices.map((i,n)=>`<button class="card" data-c="${n}"><b>${n+1}. ${UP[i].n}</b><span>${UP[i].d}</span><small class="fl">${UP[i].fl}</small></button>`).join('')}</div></div>`;
  const b=ov.querySelector('button');if(b)b.focus({preventScroll:true})}
 function refresh(){const p=player,r=p.hp/p.max;p.st=eff(p.bs,run.eq);p.max=p.st.hp;p.hp=Math.max(1,Math.min(p.max,Math.round(r*p.max)))}
 function pick(n){if(mode!=='lvl'||choices[n]==null)return;const st=player.bs;UP[choices[n]].f(st);refresh();player.hp=Math.min(player.max,player.hp+player.max*.3);sfx(660,.12,'triangle',.05,400);
@@ -371,7 +379,7 @@ function startBoss(){
  const bk=OPP[role],bq=(S.inv[bk]||{}).eq||{},bs=eff(S.stats[bk],bq),sc=1+.08*(S.cycle-1);
  const st={...bs,hp:Math.round(bs.hp*2.2*sc),atk:+(bs.atk*.8*sc).toFixed(1),spd:bs.spd*.85,jmp:bs.jmp*1.05,cd:Math.round(bs.cd*1.4),ls:0};
  boss=mkActor(bk,st,1.5,'b');boss.x=L+ARENA-60;boss.face=-1;boss.intro=100;boss.wind=bk==='hero'?12:8;
- banner={t:180,a:`${CH[bk].name}  Lv.${bs.lv}`,b:(S.cycle===1?'모든 것의 시작, 첫 번째 보스':`루프 ${S.cycle-1}의 당신이 남긴 힘 그대로`)+(SLOTK.some(k=>bq[k])?' · 당신의 장비 착용':''),boss:1};
+ banner={t:180,a:`${CH[bk].name}  Lv.${bs.lv}`,b:(S.cycle===1?'모든 것의 시작, 첫 번째 보스':`루프 ${S.cycle-1}의 당신이 남긴 힘 그대로`)+(SLOTK.some(k=>bq[k])?' · 당신의 장비 착용':''),q:habQuote(bk),boss:1};
  sfx(110,.6,'sawtooth',.06,-50);shake=10;
 }
 function bossAI(b){
@@ -449,12 +457,12 @@ function stepAlly(){if(!ally)return;const a=ally;a.t++;if(a.cast>0)a.cast--;
    shots.push({x:a.x+a.face*6,y:a.y-12,vx:dx/m*3.6,vy:dy/m*3.6,r:3,dm:player.st.atk*.45,team:'p',life:80,kind:a.k==='mira'?'star':'arrow',hit:new Set()});sfx(a.k==='mira'?1100:700,.06,'triangle',.025,-300)}else a.cool=12}}
 function fallPit(){const p=player,dm=Math.round(p.max*.15);p.x=p.sx;p.y=p.sy-1;p.vx=p.vy=0;p.on=null;p.inv=60;p.hp-=dm;nums.push({x:p.x,y:p.y-30,v:dm,t:40,c:'#ff5470'});shake=6;sfx(140,.3,'sawtooth',.05,-80);if(p.hp<=0){p.hp=0;die()}}
 function die(){mode='dead';save();sfx(220,.6,'sawtooth',.06,-180);
- ov.innerHTML=`<div class="box"><h2>쓰러졌다</h2><p>${CH[role].name}의 여정은 여기까지… 루프 ${S.cycle}을 처음부터 다시 도전합니다.</p><p class="small">이번 루프에서 얻은 레벨은 사라지고, 루프 시작 때의 능력치로 돌아갑니다.</p><div class="row"><button data-a="start" data-primary>다시 도전</button><button class="alt" data-a="title">타이틀로</button></div></div>`}
+ ov.innerHTML=`<div class="box"><h2>쓰러졌다</h2><p class="tag">${pickOne(DEATH_LINES)}</p><p>${CH[role].name}의 여정은 여기까지… 루프 ${S.cycle}을 처음부터 다시 도전합니다.</p><p class="small">이번 루프에서 얻은 레벨은 사라지고, 루프 시작 때의 능력치로 돌아갑니다.</p><div class="row"><button data-a="start" data-primary>다시 도전</button><button class="alt" data-a="title">타이틀로</button></div></div>`}
 const statCard=(k,st,label,eq)=>`<div class="sc"><small>${label}</small><h3 style="color:${CH[k].col}">${CH[k].name} · Lv.${st.lv}</h3><small>${CH[k].title}</small><dl><dt>체력</dt><dd>${st.hp}</dd><dt>공격력</dt><dd>${st.atk}</dd><dt>속도</dt><dd>${(+st.spd).toFixed(2)}</dd><dt>점프</dt><dd>${(+st.jmp).toFixed(2)}</dd><dt>스킬 쿨</dt><dd>${(st.cd/60).toFixed(1)}초</dd><dt>흡혈</dt><dd>${Math.round(st.ls*100)}%</dd></dl>${eqLine(eq)}</div>`;
 function habitLine(k){const h=S.hab[k],tot=h.atk+h.skill+h.jump+h.dash,p=v=>Math.round(v/tot*100)+'%';return`공격 ${p(h.atk)} · 스킬 ${p(h.skill)} · 점프 ${p(h.jump)} · 대시 ${p(h.dash)}`}
 function doSwap(){
  const prev=role;S.stats[prev]={...player.bs};S.inv[prev]=JSON.parse(JSON.stringify(run));S.role=OPP[prev];S.best=Math.max(S.best,S.cycle);S.cycle++;save();mode='swap';
- ov.innerHTML=`<div class="box"><h2>역전!</h2><p class="tag">왕좌가 뒤집힌다. 이제 당신은 <b style="color:${CH[S.role].col}">${CH[S.role].name}</b>.</p>
+ ov.innerHTML=`<div class="box"><h2>역전!</h2><p class="tag">${pickOne(SWAP_LINES)}</p><p>이제 당신은 <b style="color:${CH[S.role].col}">${CH[S.role].name}</b>.</p>
  <div class="swap">${statCard(prev,S.stats[prev],'방금까지의 당신 → 다음 보스',S.inv[prev].eq)}<div class="arrow">⇄</div>${statCard(S.role,S.stats[S.role],'쓰러뜨린 보스 → 당신의 새 몸',S.inv[S.role].eq)}</div>
  <p class="small">다음 보스는 당신이 ${CH[prev].name}(으)로 보인 습관을 따라 싸웁니다: ${habitLine(prev)}</p>
  <div class="row"><button data-a="start" data-primary>루프 ${S.cycle} 시작</button></div></div>`;
@@ -504,7 +512,7 @@ function update(){
  camX+=((lock?lock.lo:clamp(player.x-W*.4,0,L+ARENA-W))-camX)*.12;
  if(!bossOn&&player.x>L+70)startBoss();
  let si=-1;for(let i=0;i<sects.length;i++)if(player.x>=sects[i].x)si=i;
- if(si!==curSect){curSect=si;if(si>0&&!bossOn)sectTag={t:110,s:`${si+1}구간 · ${sects[si].name}`}}
+ if(si!==curSect){curSect=si;if(si>0&&!bossOn)sectTag={t:170,s:`${si+1}구간 · ${sects[si].name}`,d:SD[side][sects[si].k]||''}}
  if(banner&&banner.t>0)banner.t--;if(sectTag&&sectTag.t>0)sectTag.t--;
 }
 function tick(){t++;
@@ -663,7 +671,7 @@ function hud(){
  const sk=(x,lbl,v,key)=>{g.fillStyle='#000';g.fillRect(x-1,29,14,14);g.fillStyle=v>0?'#2a1a33':'#5a2a10';g.fillRect(x,30,12,12);if(v>0){g.fillStyle='#00000099';g.fillRect(x,30,12,Math.round(12*v))}txt(key,x+3,31,v>0?'#888':'#f2c14e',9)};
  sk(6,'스킬',p.cd/st.cd,'C');sk(22,'대시',p.dcd/(p.d.dash==='roll'?40:55),'»');SLOTK.forEach((sl,i)=>{const it=run.eq[sl],x=42+i*14;g.fillStyle='#000';g.fillRect(x-1,29,14,14);g.fillStyle='#2a1a33';g.fillRect(x,30,12,12);if(it){g.fillStyle=RAR[it.r].c;g.fillRect(x,41,12,1);drawIcon(it,x+6,36,.75)}});txt('B',86,31,'#a996c0',9);
  txt(`루프 ${S.cycle}`,W-6,5,'#f2c14e',11,'right');txt(role==='hero'?'용사 차례':'마왕 차례',W-6,19,'#d8cbe6',9,'right');
- if(sectTag&&sectTag.t>0&&!(banner&&banner.t>0)){g.globalAlpha=Math.min(1,sectTag.t/20);txt(sectTag.s,W/2,34,'#f2c14e',9,'center');g.globalAlpha=1}
+ if(sectTag&&sectTag.t>0&&!(banner&&banner.t>0)){g.globalAlpha=Math.min(1,sectTag.t/20);txt(sectTag.s,W/2,34,'#f2c14e',9,'center');if(sectTag.d)wrap(sectTag.d,W-40).slice(0,2).forEach((l,i)=>txt(l,W/2,47+i*11,'#d8cbe6',9,'center'));g.globalAlpha=1}
  if(!bossOn){const w=120,x=W/2-w/2;g.fillStyle='#00000088';g.fillRect(x,8,w,2);for(const z of zones){g.fillStyle=z.k==='mid'?'#ff9ab0':'#f2c14e';g.fillRect(x+Math.round(w*z.x/L),7,2,4)}g.fillStyle='#ffffff';g.fillRect(x+Math.round(w*clamp(p.x/L,0,1))-1,6,3,6);g.fillStyle='#ff5470';g.fillRect(x+w-2,5,4,8)}
  const BB=mid&&mid.hp>0?mid:bossOn&&boss&&boss.hp>0?boss:null;if(BB){const w=260,x=W/2-w/2;txt(`${CH[BB.k].name} · ${CH[BB.k].title}`,x,H-26,CH[BB.k].col);bar(x,H-14,w,6,BB.hp/BB.max,BB.hp<BB.max*.5?'#ff3d6e':CH[BB.k].col)}
 }
@@ -680,7 +688,7 @@ function render(){
  g.restore();
  const IB=mid&&mid.intro>0?mid:bossOn&&boss&&boss.intro>0?boss:null;if(IB){const k=Math.min(1,(100-IB.intro)/20);g.fillStyle='#000';g.fillRect(0,0,W,Math.round(18*k));g.fillRect(0,H-Math.round(18*k),W,18)}
  hud();
- if(banner&&banner.t>0){const a=Math.min(1,banner.t/30,(180-banner.t)/20);g.globalAlpha=clamp(a,0,1);g.fillStyle='#000000aa';g.fillRect(0,H/2-30,W,46);txt(banner.a,W/2,H/2-25,banner.boss?'#ff5470':'#f2c14e',14,'center');txt(banner.b,W/2,H/2-2,'#efe6f7',9,'center');g.globalAlpha=1}
+ if(banner&&banner.t>0){const a=Math.min(1,banner.t/30,(180-banner.t)/20);g.globalAlpha=clamp(a,0,1);g.fillStyle='#000000aa';g.fillRect(0,H/2-30,W,banner.q?60:46);if(banner.q)txt(`“${banner.q}”`,W/2,H/2+12,banner.boss?'#ffb3c1':'#efe6f7',9,'center');txt(banner.a,W/2,H/2-25,banner.boss?'#ff5470':'#f2c14e',14,'center');txt(banner.b,W/2,H/2-2,'#efe6f7',9,'center');g.globalAlpha=1}
  if(mode==='ko'&&ko&&ko.who===boss)txt('역전!',W/2,60,'#f2c14e',14,'center');
  if(mode==='talk'&&talk){const bx=8,by=H-66,bw=W-16,bh=58,k=talk.k,line=talk.lines[talk.i];g.fillStyle='#000';g.fillRect(bx-1,by-1,bw+2,bh+2);g.fillStyle='#1f1430';g.fillRect(bx,by,bw,bh);g.fillStyle='#f2c14e';g.fillRect(bx,by,bw,1);g.fillRect(bx,by+bh-1,bw,1);
   g.fillStyle='#2c1d42';g.fillRect(bx+4,by+4,50,50);g.save();g.beginPath();g.rect(bx+4,by+4,50,50);g.clip();if(ART.sprites[k]){g.translate(bx+29,by+70);g.scale(1.5,1.5)}else{g.translate(bx+29,by+76);g.scale(2.6,2.6)}{const fk={t,ground:true,vx:0,atk:0,cast:0,slam:0,wind:0,face:1,d:CH[k],h:CH[k].h};if(!sheet(k,fk,'idle'))drawChar(k,fk)}g.restore();

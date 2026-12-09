@@ -534,7 +534,7 @@ function buildStage(){
  if(nom){const cs=sects.filter(z=>z.k==='intro'||z.k==='rest'||z.k==='run'),z=cs[R()*cs.length|0];const f=mkFoe('nomeba',z.x+(z.k==='intro'?280:z.k==='rest'?40:100),sc);foes.push(f)}
 }
 function startCycle(){SURV=null;
- role=S.role;side=SIDE[role];playBGM(side);buildStage();shots=[];parts=[];nums=[];
+ role=S.role;padMode();side=SIDE[role];playBGM(side);buildStage();shots=[];parts=[];nums=[];
  run=JSON.parse(JSON.stringify(S.inv[role]||{bag:[],eq:{}}));revUsed=0;gold=S.gold||0;G0=gold;earned=0;cp=null;dailyEnsure();dexAdd('h',role);for(const q of [...run.bag,...Object.values(run.eq)])if(q)dexAdd('i',`${q.k}_${q.slot}_${q.r}`);player=mkActor(role,pbuf(eff(S.stats[role],run.eq)),1,'p');player.bs={...S.stats[role]};player.x=40;
  fx=[];wobble=0;boss=null;bossOn=false;mid=null;ally=null;lock=null;ko=null;talk=null;sectTag=null;curSect=-1;camX=0;shake=0;hitstop=0;pendingLv=0;
  for(const b of document.querySelectorAll('#pad [data-k]'))b.classList.toggle('lock',(b.dataset.k in UNL)&&!unl(player,b.dataset.k));
@@ -549,7 +549,7 @@ function startCycle(){SURV=null;
    판 안에서 오른 레벨, 습관, 장비는 본편에 남지 않는다. 골드는 본편처럼 번 것의 절반이 남는다. */
 let SURV=null;
 const survOk=()=>S.best>=1||S.cycle>1;
-function startSurv(){role=S.role;side=SIDE[role];playBGM(side);
+function startSurv(){role=S.role;padMode();side=SIDE[role];playBGM(side);
  solids=[{x:-200,y:GY,w:W+400,h:40}];foes=[];items=[];spikes=[];zones=[];shrines=[];sects=[];forks=[];smith=null;L=99999;shots=[];parts=[];nums=[];
  run=JSON.parse(JSON.stringify(S.inv[role]||{bag:[],eq:{}}));revUsed=0;gold=S.gold||0;G0=gold;earned=0;cp=null;dailyEnsure();
  player=mkActor(role,pbuf(eff(S.stats[role],run.eq)),1,'p');player.bs={...S.stats[role]};player.x=W/2;player.sx=W/2;
@@ -976,12 +976,14 @@ function drawCut(){if(!cut)return;cut.t++;const A=(ART.bg.cut||[])[0];g.fillStyl
  if(cut.c>=l.length&&t%40<26)txt('▼',W-22,H-18,'#f2c14e',9)}
 /* ---------- v1.9 쉬운 손: 조작 모드, 자동 공격, 자동 스킬 (기획서 3장) ---------- */
 const CKEY='throneSwap.ctrl',AKEY2='throneSwap.auto';
-let ctrl=(()=>{try{return localStorage.getItem(CKEY)}catch(e){return null}})();
+/* 조작 모드는 용사·마왕이 따로 기억한다: {hero:'easy'|'manual', lord:...}. 예전 저장값(문자열 하나)은 둘 다에 적용 */
+let ctrl=(()=>{try{const v=localStorage.getItem(CKEY);if(!v)return null;if(v==='easy'||v==='manual')return{hero:v,lord:v};const o=JSON.parse(v);return{hero:o.hero==='manual'?'manual':'easy',lord:o.lord==='manual'?'manual':'easy'}}catch(e){return null}})();
+const curR=()=>mode==='title'||!player?S.role:role;
 let autoSk=(()=>{try{const o=JSON.parse(localStorage.getItem(AKEY2)||'{}');return{s:o.s!==0,v:o.v!==0,f:o.f!==0,x:o.x!==0}}catch(e){return{s:true,v:true,f:true,x:true}}})();
-const easy=()=>ctrl!=='manual';
-function setCtrl(c){ctrl=c;try{localStorage.setItem(CKEY,c)}catch(e){}padMode();tApply()}
+const easy=(who=curR())=>!ctrl||ctrl[who]!=='manual';
+function setCtrl(c,who=curR()){if(!ctrl)ctrl={hero:c,lord:c};ctrl[who]=c;try{localStorage.setItem(CKEY,JSON.stringify(ctrl))}catch(e){}padMode();tApply()}
 /* 게임 중 바로 바꾸기: 화면의 자동/수동 버튼, PC는 T */
-function toggleCtrl(){setCtrl(easy()?'manual':'easy');if(player){player.aa=0;nums.push({x:player.x,y:player.y-player.h-18,v:easy()?'자동 공격 · 자동 스킬':'수동 공격 · 직접 조작',t:70,c:easy()?'#7dffb0':'#ffd75e'})}sfx(easy()?740:520,.08,'square',.03,200)}
+function toggleCtrl(){setCtrl(easy()?'manual':'easy');if(player){player.aa=0;nums.push({x:player.x,y:player.y-player.h-18,v:`${CH[role].name.split(' ')[1]}: `+(easy()?'자동 공격 · 자동 스킬':'수동 공격 · 직접 조작'),t:70,c:easy()?'#7dffb0':'#ffd75e'})}sfx(easy()?740:520,.08,'square',.03,200)}
 function setAuto(k,v){autoSk[k]=v;try{localStorage.setItem(AKEY2,JSON.stringify({s:+autoSk.s,v:+autoSk.v,f:+autoSk.f,x:+autoSk.x}))}catch(e){}}
 /* 자동 대상: 노메바(직접 때려야 싸움이 시작된다, 4장)와 느메바(적이 아니다, 12장)는 빼고 */
 /* 잠긴 방(매복·중간 보스·보스) 안에서는 방 안의 적만 노린다 */
@@ -1040,7 +1042,8 @@ const fsOk=()=>!!(document.documentElement.requestFullscreen||document.documentE
 function goFull(){const d=document.documentElement;try{const r=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);const lock=()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}};if(r&&r.then)r.then(lock).catch(()=>{});else lock()}catch(e){}}
 const TOPT=[['size','버튼 크기',[['s','작게'],['m','보통'],['l','크게'],['xl','아주 크게']]],['lefty','왼손잡이',[[0,'끔'],[1,'켬']]],['move','이동 방식',[['pad','미는 패드'],['fixed','고정 버튼']]],['op','버튼 진하기',[['l','연하게'],['n','보통']]]];
 function touchHtml(){if(!isTouch())return'';return TOPT.map(([k,n,o])=>`<div class="row"><span class="small">${n}</span>${o.map(([v,l])=>`<button class="${String(tset[k])===String(v)?'':'alt'} sw" data-ts="${k}:${v}">${l}</button>`).join('')}</div>`).join('')}
-function ctrlHtml(){const p=player;return`<div class="ctl"><div class="row"><span class="small">조작</span><button class="${easy()?'':'alt'}" data-ctrl="easy">쉬운 조작</button><button class="${easy()?'alt':''}" data-ctrl="manual">직접 조작</button></div>
+function ctrlHtml(){const p=player,me=curR(),o=OPP[me],nm=k=>CH[k].name.split(' ')[1];return`<div class="ctl"><div class="row"><span class="small">${nm(me)} 조작</span><button class="${easy()?'':'alt'}" data-ctrl="easy">쉬운 조작</button><button class="${easy()?'alt':''}" data-ctrl="manual">직접 조작</button></div>
+ <div class="row"><span class="small">${nm(o)} 조작 (따로 기억)</span><button class="${easy(o)?'':'alt'} sw" data-ctrlo="easy">쉬운 조작</button><button class="${easy(o)?'alt':''} sw" data-ctrlo="manual">직접 조작</button></div>
  ${easy()?`<div class="row"><span class="small">자동 스킬</span>${SKL.map(([k,key])=>{const nm=p?CH[p.k][SKN[k]]:key,lock=p&&!unl(p,k);return`<button class="${autoSk[k]?'':'alt'} sw" data-auto="${k}" ${lock?'disabled':''}>${key} ${lock?'잠김':nm} · ${autoSk[k]?'자동':'직접'}</button>`}).join('')}</div>`:''}${touchHtml()}</div>`}
 function pauseMenu(){ov.innerHTML=`<div class="box"><h2>일시정지</h2><p>${SURV?`무한 매복 · 웨이브 ${SURV.w}`:`루프 ${S.cycle}`} · ${CH[role].name} Lv.${player.st.lv}</p>${ctrlHtml()}<div class="row"><button data-a="resume" data-primary>계속하기</button><button class="alt" data-a="inv-open">가방</button><button class="alt" data-a="music">${musicOff?'음악 켜기':'음악 끄기'} (M)</button>${fsOk()&&isTouch()?'<button class="alt" data-a="full">전체 화면</button>':''}${SURV?'<button class="alt" data-a="surv-quit">그만두기 · 기록 남기기</button>':'<button class="alt" data-a="title">타이틀로</button>'}</div></div>`}
 function togglePause(){if(mode==='play'){mode='pause';pauseMenu()}else if(mode==='pause'){mode='play';ov.innerHTML=''}}
@@ -1053,6 +1056,7 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.rbx!=null){const k=b.dataset.rbx,v=RBX[k];if(!S.rb.x[k]&&S.rb.pts>=v.c){S.rb.pts-=v.c;S.rb.x[k]=1;S.rb.on[k]=1;save();achCheck();sfx(988,.15,'triangle',.05,300)}return rbPanel()}
  if(b.dataset.rbxo!=null){const k=b.dataset.rbxo;S.rb.on[k]=S.rb.on[k]?0:1;save();sfx(600,.06,'square',.03,0);return rbPanel()}
  if(b.dataset.rbt!=null){const k=b.dataset.rbt,c=S.rb.t[k]+1;if(S.rb.pts>=c&&S.rb.t[k]<RBT[k].max){S.rb.pts-=c;S.rb.t[k]++;save();achCheck();sfx(784,.12,'triangle',.05,300)}return rbPanel()}
+ if(b.dataset.ctrlo!=null){setCtrl(b.dataset.ctrlo,OPP[curR()]);return mode==='inv'?invPanel():mode==='pause'?pauseMenu():null}
  if(b.dataset.ctrl!=null){setCtrl(b.dataset.ctrl);if(player)player.aa=0;if(ctrlAsk){ctrlAsk=0;startCycle();return}return mode==='inv'?invPanel():mode==='pause'?pauseMenu():null}
  if(b.dataset.ts!=null){const [k,v]=b.dataset.ts.split(':');tset[k]=k==='lefty'?+v:v;tSave();return mode==='inv'?invPanel():pauseMenu()}
  if(b.dataset.auto!=null){const k=b.dataset.auto;setAuto(k,!autoSk[k]);return mode==='inv'?invPanel():pauseMenu()}

@@ -1,1 +1,585 @@
-{"sprites":{"hero":{"src":"hero.webp","fw":168,"fh":108,"size":36,"anims":{"idle":[0,4,5],"run":[1,6,12],"attack":[2,4,14],"jump":[3,2,4],"dash":[4,4,16],"skill":[5,2,8],"hurt":[6,2,8]}},"lord":{"src":"lord.webp","fw":216,"fh":138,"size":46,"anims":{"idle":[0,4,5],"run":[1,6,9],"attack":[2,4,10],"jump":[3,1,4],"slam":[4,1,4],"dash":[5,4,14],"skill":[6,2,7],"hurt":[7,2,8]}},"mira":{"src":"mira.webp","fw":168,"fh":114,"size":38,"anims":{"idle":[0,4,5],"run":[1,6,12],"attack":[2,4,12],"jump":[3,2,4],"dash":[4,2,12],"skill":[5,2,7],"hurt":[6,2,8]}},"iris":{"src":"iris.webp","fw":168,"fh":102,"size":34,"anims":{"idle":[0,4,5],"run":[1,6,12],"attack":[2,4,14],"jump":[3,2,4],"dash":[4,4,16],"skill":[5,2,7],"hurt":[6,2,8]}},"nomeba":{"src":"nomeba.webp","fw":192,"fh":108,"size":36,"anims":{"idle":[0,4,4],"run":[1,6,9],"attack":[2,4,10],"hiccup":[3,2,4],"dash":[4,4,10],"skill":[5,2,6],"hurt":[6,2,8]}},"abyss_walker":{"src":"abyss_walker.png","fw":72,"fh":60,"size":20,"anims":{"idle":[0,4,6],"run":[0,4,8]}},"abyss_flyer":{"src":"abyss_flyer.png","fw":84,"fh":54,"size":18,"anims":{"idle":[0,4,10],"run":[0,4,12]}},"abyss_shooter":{"src":"abyss_shooter.png","fw":78,"fh":72,"size":24,"anims":{"idle":[0,4,4],"run":[0,4,6]}},"realm_walker":{"src":"realm_walker.png","fw":78,"fh":72,"size":24,"anims":{"idle":[0,4,6],"run":[0,4,8]}},"realm_flyer":{"src":"realm_flyer.png","fw":90,"fh":54,"size":18,"anims":{"idle":[0,4,10],"run":[0,4,12]}},"realm_shooter":{"src":"realm_shooter.png","fw":90,"fh":72,"size":24,"anims":{"idle":[0,4,4],"run":[0,4,6]}},"icons":{"src":"icons.png","fw":48,"fh":48,"cols":6,"anims":{}},"nmeba":{"src":"nmeba.webp","fw":192,"fh":108,"size":36,"anims":{"hammer":[0,4,7],"idle":[1,4,4],"ok":[2,1,1,0],"sorry":[2,1,1,1]}},"throne":{"src":"throne.webp","fw":185,"fh":288,"size":96,"anims":{}}},"bg":{"abyss":["bg_abyss_far.webp","bg_abyss_mid.webp","bg_abyss_near.webp"],"realm":["bg_realm_far.webp","bg_realm_mid.webp","bg_realm_near.webp"],"cut":["cut_throne.webp"]},"tiles":{"abyss":{"ground":"tile_abyss_ground.webp","plat":"tile_abyss_plat.webp"},"realm":{"ground":"tile_realm_ground.webp","plat":"tile_realm_plat.webp"}}}
+{
+ "sprites": {
+  "hero": {
+   "src": "hero.webp",
+   "fw": 168,
+   "fh": 108,
+   "size": 36,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     5
+    ],
+    "run": [
+     1,
+     6,
+     12
+    ],
+    "attack": [
+     2,
+     4,
+     14
+    ],
+    "jump": [
+     3,
+     2,
+     4
+    ],
+    "dash": [
+     4,
+     4,
+     16
+    ],
+    "skill": [
+     5,
+     2,
+     8
+    ],
+    "hurt": [
+     6,
+     2,
+     8
+    ]
+   }
+  },
+  "lord": {
+   "src": "lord.webp",
+   "fw": 216,
+   "fh": 138,
+   "size": 46,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     5
+    ],
+    "run": [
+     1,
+     6,
+     9
+    ],
+    "attack": [
+     2,
+     4,
+     10
+    ],
+    "jump": [
+     3,
+     1,
+     4
+    ],
+    "slam": [
+     4,
+     1,
+     4
+    ],
+    "dash": [
+     5,
+     4,
+     14
+    ],
+    "skill": [
+     6,
+     2,
+     7
+    ],
+    "hurt": [
+     7,
+     2,
+     8
+    ]
+   }
+  },
+  "mira": {
+   "src": "mira.webp",
+   "fw": 168,
+   "fh": 114,
+   "size": 38,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     5
+    ],
+    "run": [
+     1,
+     6,
+     12
+    ],
+    "attack": [
+     2,
+     4,
+     12
+    ],
+    "jump": [
+     3,
+     2,
+     4
+    ],
+    "dash": [
+     4,
+     2,
+     12
+    ],
+    "skill": [
+     5,
+     2,
+     7
+    ],
+    "hurt": [
+     6,
+     2,
+     8
+    ]
+   }
+  },
+  "iris": {
+   "src": "iris.webp",
+   "fw": 168,
+   "fh": 102,
+   "size": 34,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     5
+    ],
+    "run": [
+     1,
+     6,
+     12
+    ],
+    "attack": [
+     2,
+     4,
+     14
+    ],
+    "jump": [
+     3,
+     2,
+     4
+    ],
+    "dash": [
+     4,
+     4,
+     16
+    ],
+    "skill": [
+     5,
+     2,
+     7
+    ],
+    "hurt": [
+     6,
+     2,
+     8
+    ]
+   }
+  },
+  "nomeba": {
+   "src": "nomeba.webp",
+   "fw": 192,
+   "fh": 108,
+   "size": 36,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     4
+    ],
+    "run": [
+     1,
+     6,
+     9
+    ],
+    "attack": [
+     2,
+     4,
+     10
+    ],
+    "hiccup": [
+     3,
+     2,
+     4
+    ],
+    "dash": [
+     4,
+     4,
+     10
+    ],
+    "skill": [
+     5,
+     2,
+     6
+    ],
+    "hurt": [
+     6,
+     2,
+     8
+    ]
+   }
+  },
+  "abyss_walker": {
+   "src": "abyss_walker.png",
+   "fw": 72,
+   "fh": 60,
+   "size": 20,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     6
+    ],
+    "run": [
+     0,
+     4,
+     8
+    ]
+   }
+  },
+  "abyss_flyer": {
+   "src": "abyss_flyer.png",
+   "fw": 84,
+   "fh": 54,
+   "size": 18,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     10
+    ],
+    "run": [
+     0,
+     4,
+     12
+    ]
+   }
+  },
+  "abyss_shooter": {
+   "src": "abyss_shooter.png",
+   "fw": 78,
+   "fh": 72,
+   "size": 24,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     4
+    ],
+    "run": [
+     0,
+     4,
+     6
+    ]
+   }
+  },
+  "realm_walker": {
+   "src": "realm_walker.png",
+   "fw": 78,
+   "fh": 72,
+   "size": 24,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     6
+    ],
+    "run": [
+     0,
+     4,
+     8
+    ]
+   }
+  },
+  "realm_flyer": {
+   "src": "realm_flyer.png",
+   "fw": 90,
+   "fh": 54,
+   "size": 18,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     10
+    ],
+    "run": [
+     0,
+     4,
+     12
+    ]
+   }
+  },
+  "realm_shooter": {
+   "src": "realm_shooter.png",
+   "fw": 90,
+   "fh": 72,
+   "size": 24,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     4
+    ],
+    "run": [
+     0,
+     4,
+     6
+    ]
+   }
+  },
+  "icons": {
+   "src": "icons.png",
+   "fw": 48,
+   "fh": 48,
+   "cols": 6,
+   "anims": {}
+  },
+  "nmeba": {
+   "src": "nmeba.webp",
+   "fw": 192,
+   "fh": 108,
+   "size": 36,
+   "anims": {
+    "hammer": [
+     0,
+     4,
+     7
+    ],
+    "idle": [
+     1,
+     4,
+     4
+    ],
+    "ok": [
+     2,
+     1,
+     1,
+     0
+    ],
+    "sorry": [
+     2,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  "throne": {
+   "src": "throne.webp",
+   "fw": 185,
+   "fh": 288,
+   "size": 96,
+   "anims": {}
+  },
+  "vesper": {
+   "src": "vesper.webp",
+   "grid": [
+    6,
+    7
+   ],
+   "size": 38,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     5
+    ],
+    "run": [
+     1,
+     6,
+     12
+    ],
+    "attack": [
+     2,
+     4,
+     12
+    ],
+    "jump": [
+     3,
+     2,
+     4
+    ],
+    "dash": [
+     4,
+     2,
+     12
+    ],
+    "skill": [
+     5,
+     2,
+     7
+    ],
+    "hurt": [
+     6,
+     2,
+     8
+    ]
+   },
+   "note": "임시 그림. 같은 이름 파일(6칸×7줄)로 바꾸면 끝"
+  },
+  "nenia": {
+   "src": "nenia.webp",
+   "grid": [
+    6,
+    7
+   ],
+   "size": 38,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     5
+    ],
+    "run": [
+     1,
+     6,
+     12
+    ],
+    "attack": [
+     2,
+     4,
+     12
+    ],
+    "jump": [
+     3,
+     2,
+     4
+    ],
+    "dash": [
+     4,
+     2,
+     12
+    ],
+    "skill": [
+     5,
+     2,
+     7
+    ],
+    "hurt": [
+     6,
+     2,
+     8
+    ]
+   },
+   "note": "임시 그림. 같은 이름 파일(6칸×7줄)로 바꾸면 끝"
+  },
+  "alba": {
+   "src": "alba.webp",
+   "grid": [
+    6,
+    7
+   ],
+   "size": 34,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     5
+    ],
+    "run": [
+     1,
+     6,
+     12
+    ],
+    "attack": [
+     2,
+     4,
+     14
+    ],
+    "jump": [
+     3,
+     2,
+     4
+    ],
+    "dash": [
+     4,
+     4,
+     16
+    ],
+    "skill": [
+     5,
+     2,
+     7
+    ],
+    "hurt": [
+     6,
+     2,
+     8
+    ]
+   },
+   "note": "임시 그림. 같은 이름 파일(6칸×7줄)로 바꾸면 끝"
+  },
+  "bella": {
+   "src": "bella.webp",
+   "grid": [
+    6,
+    7
+   ],
+   "size": 34,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     5
+    ],
+    "run": [
+     1,
+     6,
+     12
+    ],
+    "attack": [
+     2,
+     4,
+     14
+    ],
+    "jump": [
+     3,
+     2,
+     4
+    ],
+    "dash": [
+     4,
+     4,
+     16
+    ],
+    "skill": [
+     5,
+     2,
+     7
+    ],
+    "hurt": [
+     6,
+     2,
+     8
+    ]
+   },
+   "note": "임시 그림. 같은 이름 파일(6칸×7줄)로 바꾸면 끝"
+  }
+ },
+ "bg": {
+  "abyss": [
+   "bg_abyss_far.webp",
+   "bg_abyss_mid.webp",
+   "bg_abyss_near.webp"
+  ],
+  "realm": [
+   "bg_realm_far.webp",
+   "bg_realm_mid.webp",
+   "bg_realm_near.webp"
+  ],
+  "cut": [
+   "cut_throne.webp"
+  ]
+ },
+ "tiles": {
+  "abyss": {
+   "ground": "tile_abyss_ground.webp",
+   "plat": "tile_abyss_plat.webp"
+  },
+  "realm": {
+   "ground": "tile_realm_ground.webp",
+   "plat": "tile_realm_plat.webp"
+  }
+ }
+}

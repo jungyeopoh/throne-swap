@@ -22,7 +22,8 @@ body{margin:0;background:radial-gradient(ellipse at 50% 0%,#2a1840 0%,var(--bg) 
 .top p{margin:0;color:#c9b8dc;font-size:14px}
 .frame{position:relative;width:min(calc(100% - 24px),1152px,calc((100vh - 170px)*16/9));aspect-ratio:16/9;margin:0 auto;border:4px solid var(--gold);box-shadow:0 0 0 4px #000,0 0 0 8px #3a2752,0 18px 50px #000a;background:#000}
 .frame canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
-.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:3%;background:#0b0612b0;overflow:auto}
+.ov{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;padding:3%;background:#0b0612b0;overflow:auto}
+.ov>.box{margin:auto}
 .ov:empty{display:none}
 .box{background:var(--panel);border:3px solid var(--gold);box-shadow:0 0 0 3px #000,6px 6px 0 #000;padding:clamp(12px,2.4vw,26px);max-width:760px;width:100%;text-align:center}
 .box h2{margin:0 0 6px;font:400 clamp(22px,4vw,40px)/1.05 Galmuri14,Galmuri11,sans-serif;color:var(--gold);text-shadow:3px 3px 0 #5a2a10}
@@ -55,6 +56,14 @@ body{margin:0;background:radial-gradient(ellipse at 50% 0%,#2a1840 0%,var(--bg) 
 .bagh{margin:12px 0 4px;font-weight:400;font-size:15px;color:#f2c14e;text-align:left}.bag{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .bi{display:flex;gap:6px;align-items:stretch}.bi .item{flex:1}.ov .drop{min-height:auto;padding:4px 8px;font-size:12px;background:#3a2752;color:#d8cbe6;box-shadow:0 2px 0 #120a1c,0 0 0 2px #4a3468}
 .it{display:flex;flex-direction:column;gap:2px;min-width:0}.ic{display:block;flex:none;width:32px;height:32px;background:url(art/icons.png) 0 0/192px 128px no-repeat;image-rendering:pixelated}.ic.none{background:#1a1026}
+.smith{max-width:860px;border-color:#ff9a3d}.smh{display:flex;gap:12px;align-items:center;text-align:left}.frame .smh canvas{position:static;inset:auto;flex:none;width:192px;height:108px;image-rendering:pixelated;background:#1a1026;box-shadow:0 0 0 2px #4a3468}
+.smith h2{color:#ff9a3d;margin:0 0 4px}.say{margin:2px 0;color:#efe6f7}.say.sub{color:#ffcf9a}.kang{color:#ffb347;font-size:20px;letter-spacing:2px}.amber{color:#ffb347;font-weight:400}.odds{font-size:12px;color:#ffcf9a}.dn{color:#ff8fa3;font-style:normal}
+.fx-up{animation:fxu .7s}.fx-down{animation:fxd .7s}.fx-brk{animation:fxb .5s}
+@keyframes fxu{0%{box-shadow:0 0 0 3px #000,0 0 40px #ffd75e}}@keyframes fxd{0%{filter:grayscale(.8)}}@keyframes fxb{20%{transform:translate(-8px,3px)}40%{transform:translate(7px,-3px)}60%{transform:translate(-5px,2px)}80%{transform:translate(3px,-1px)}}
+@media(max-width:600px){.frame .smh canvas{width:128px;height:72px}}
+@media(max-height:520px){.smh{gap:8px}.frame .smh canvas{width:96px;height:54px}.smith h2{font-size:18px;margin:0}.smith .say{font-size:13px}.smith .item{min-height:48px}.smith .bag{grid-template-columns:1fr}}
+.fl{font-size:11px;color:#9d8bb4;font-style:normal;line-height:1.35}
+.glow{text-shadow:0 0 4px var(--gc),0 0 9px var(--gc);animation:gl 1.8s ease-in-out infinite}@keyframes gl{50%{text-shadow:0 0 2px var(--gc),0 0 4px var(--gc)}}
 .item em{font-style:normal}.item .up{color:#7dffb0}.item .dn{color:#ff9ab0}
 @media(max-width:600px){.slots,.bag{grid-template-columns:1fr}}
 @media(max-width:700px){.rules{display:none}.box{padding:10px}.box h2{font-size:22px}.loop{margin:6px 0;font-size:14px}.box p{margin:4px 0;font-size:13px}.row{margin-top:8px}.ov button{min-height:40px;padding:6px 12px;font-size:14px}}
@@ -118,24 +127,45 @@ function mkItem(slot,r,k){const m=RAR[r].m*(1+.08*(S.cycle-1)),it={slot,r,k};
  return it}
 function cleanItem(o){if(!o||typeof o!=='object'||!SLN[o.slot])return null;const n=(v,hi)=>{v=Number(v);return isFinite(v)&&v>0?Math.min(hi,v):0};
  const it={slot:o.slot,r:Math.max(0,Math.min(3,Math.round(Number(o.r)||0))),k:o.k==='lord'?'lord':'hero'};
- for(const [f,hi] of [['atk',500],['hp',5000],['def',.35],['spd',2],['cdr',.45],['ls',.25],['jmp',3]]){const v=n(o[f],hi);if(v)it[f]=v}return it}
-const iname=it=>INAME[it.k][it.slot][it.r];
-function idesc(it){const p=[];if(it.atk)p.push(`공격력 +${it.atk}`);if(it.hp)p.push(`체력 +${it.hp}`);if(it.def)p.push(`받는 피해 -${Math.round(it.def*100)}%`);if(it.spd)p.push(`속도 +${it.spd}`);if(it.cdr)p.push(`스킬 쿨 -${Math.round(it.cdr*100)}%`);if(it.ls)p.push(`흡혈 +${(it.ls*100).toFixed(1)}%`);if(it.jmp)p.push(`점프 +${it.jmp}`);return p.join(' · ')}
-const score=it=>it?(it.atk||0)*3+(it.hp||0)*.4+(it.def||0)*100+(it.spd||0)*60+(it.cdr||0)*80+(it.ls||0)*200+(it.jmp||0)*20:0;
-function eff(bs,eq){const st={...bs,def:0};for(const it of Object.values(eq||{})){if(!it)continue;st.atk=+(st.atk+(it.atk||0)).toFixed(1);st.hp+=it.hp||0;st.def+=it.def||0;st.spd=+(st.spd+(it.spd||0)).toFixed(2);st.jmp=+(st.jmp+(it.jmp||0)).toFixed(2);st.cd=Math.max(20,Math.round(st.cd*(1-(it.cdr||0))));st.ls=+(st.ls+(it.ls||0)).toFixed(3)}st.def=Math.min(.6,st.def);return st}
+ for(const [f,hi] of [['atk',500],['hp',5000],['def',.35],['spd',2],['cdr',.45],['ls',.25],['jmp',3]]){const v=n(o[f],hi);if(v)it[f]=v}
+ const u=Math.round(n(o.up,UPMAX));if(u)it.up=u;return it}
+/* 8장 일반 장비 설정 문구 (설명 밑 작은 글씨) */
+const ILORE={hero:{w:['누구의 훈련이었는지는 기억나지 않는다.','잠 못 드는 대장간에서 나왔다. 날이 지쳐 있다.','해만 비춰 본 검. 달을 보면 운다는 말이 있다.','새벽빛이 스민 검. 누가 스몄는지는 뜰의 궁수만 안다.'],
+  a:['방랑에는 이 정도면 된다.','창병들이 벗지 못하는 것과 같은 것.','입은 채로 잠들 수 있다면 좋을 텐데.','그림자가 지지 않는 갑옷. 그게 조금 무섭다.'],
+  r:['밀밭에서 주웠다. 주인은 찾으러 오지 않았다.','전령매의 깃털 하나.','샘터에 걸려 있던 것. 알이 하나 모자란다.','찍을 왕이 없는 인장.']},
+ lord:{w:['벨 것이 자라지 않아 녹슬었다.','휘두르면 그림자가 한 박자 늦게 따라온다.','누구의 것인지 묻지 않는 게 예의다.','수확할 날을 기다리다 무기가 되었다.'],
+  a:['찢은 건 가시 회랑이다.','가볍다. 그게 서글프다.','정원의 마녀가 두고 간 것과 같은 천.','어깨가 무거운 건 옷 때문이 아니다.'],
+  r:['물지 않는다. 지쳤다.','남의 하루가 한 방울.','야시장의 마지막 손님이 걸고 있었다.','쓰면 왕좌가 이쪽을 본다.']}};
+const ilore=it=>ILORE[it.k][it.slot][it.r];
+/* 15장 강화: +1마다 기본값의 8%, 장비별 기존 상한은 그대로 */
+const UPMAX=10,UPR=.08,ICAP={def:.35,cdr:.45,ls:.25},IDP={atk:1,hp:0,def:2,spd:2,cdr:2,ls:3,jmp:2};
+function ist(it){if(!it)return it;const u=1+UPR*(it.up||0),o={};for(const f in IDP)if(it[f]){let v=it[f]*u;if(ICAP[f])v=Math.min(ICAP[f],v);o[f]=+v.toFixed(IDP[f])}return o}
+const iname=it=>(it.up?`+${it.up} `:'')+INAME[it.k][it.slot][it.r];
+const inH=it=>`<b class="${(it.up||0)>=7?'glow':''}" style="color:${RAR[it.r].c};--gc:${RAR[it.r].c}">${iname(it)}</b>`;
+function idesc(it){it=ist(it);const p=[];if(it.atk)p.push(`공격력 +${it.atk}`);if(it.hp)p.push(`체력 +${it.hp}`);if(it.def)p.push(`받는 피해 -${Math.round(it.def*100)}%`);if(it.spd)p.push(`속도 +${it.spd}`);if(it.cdr)p.push(`스킬 쿨 -${Math.round(it.cdr*100)}%`);if(it.ls)p.push(`흡혈 +${(it.ls*100).toFixed(1)}%`);if(it.jmp)p.push(`점프 +${it.jmp}`);return p.join(' · ')}
+const score=it=>(it=ist(it))?(it.atk||0)*3+(it.hp||0)*.4+(it.def||0)*100+(it.spd||0)*60+(it.cdr||0)*80+(it.ls||0)*200+(it.jmp||0)*20:0;
+function eff(bs,eq){const st={...bs,def:0};for(let it of Object.values(eq||{})){if(!it)continue;it=ist(it);st.atk=+(st.atk+(it.atk||0)).toFixed(1);st.hp+=it.hp||0;st.def+=it.def||0;st.spd=+(st.spd+(it.spd||0)).toFixed(2);st.jmp=+(st.jmp+(it.jmp||0)).toFixed(2);st.cd=Math.max(20,Math.round(st.cd*(1-(it.cdr||0))));st.ls=+(st.ls+(it.ls||0)).toFixed(3)}st.def=Math.min(.6,st.def);return st}
 function rollR(bonus=0){const x=R(),c=S.cycle;return Math.min(3,(x<.04+.01*c?3:x<.16+.015*c?2:x<.45?1:0)+bonus)}
-const eqLine=eq=>{const its=SLOTK.map(k=>(eq||{})[k]).filter(Boolean);return`<p class="small">장비: ${its.length?its.map(it=>`<span style="color:${RAR[it.r].c}">${iname(it)}</span>`).join(', '):'없음'}</p>`};
+const eqLine=eq=>{const its=SLOTK.map(k=>(eq||{})[k]).filter(Boolean);return`<p class="small">장비: ${its.length?its.map(inH).join(', '):'없음'}</p>`};
 const NOMEBA={meet:'어이. 딸꾹. 길 막지 말고 돌아가. …아니다, 어차피 돌아오겠지.',loop:n=>`이번이 ${n}번째야. 내 가슴이 그러더라고.`,hit:'때리지 마! 술 쏟아져!',hic:'딸꾹.'};
+/* 11장 느메바 대사 (이 대사들만 쓴다) */
+const NMEBA={first:'…음. 쇠 냄새. 내놔 봐.',again:'처음 보는 얼굴인데… 손이 널 안다.',pre:'서두르지… 마라. 쇠가 놀란다.',up:['…됐다.','한 번에 맞았군. 오랜만이다.'],down:['…빗나갔다. 미안하다.','쇠가 겁을 먹었어.'],
+ brk:'…또 이러는군. 그날처럼.',give:'가져가. 이거라도.',max:'…끝까지 갔다. 끝이라는 게, 아직 있긴 하구나.',done:'오늘은 여기까지. 팔이 아니라… 쇠가 지쳤다.',empty:'빈손이군. …나도 그렇다.',hit:'…그건 두드릴 게 아니다.',smell:'…형 냄새가 나는군. 아직도 마시나, 그 인간.'};
+/* 15-3 확률표 [성공, 하락, 파괴] (지금 수치 +0~+9) */
+const SMITH_ODDS=[[1,0,0],[.9,.1,0],[.8,.2,0],[.7,.3,0],[.6,.35,.05],[.5,.4,.1],[.4,.45,.15],[.3,.5,.2],[.25,.5,.25],[.2,.5,.3]];
+const SMITH_CHANCE=.35,SMITH_USES=3;
+/* 15-5 가격표: 재화가 생기면 채운다 (null = 무료). [+0~+3, +4~+6, +7~+9]. 재화를 넣으면 SMITH_USES 제한을 없앤다 */
+const SMITH_PRICE=[null,null,null],smithPrice=up=>SMITH_PRICE[up<=3?0:up<=6?1:2]??0;
 const OPP={hero:'lord',lord:'hero'},SIDE={hero:'abyss',lord:'realm'};
 
 /* ---------- 저장 ---------- */
 const KEY='throneSwap.v1';
-const fresh=()=>({cycle:1,role:'hero',best:0,stats:{hero:{...CH.hero.base},lord:{...CH.lord.base}},hab:{hero:{atk:1,skill:1,jump:1,dash:1},lord:{atk:1,skill:1,jump:1,dash:1}},met:{mira:0,iris:0},inv:{hero:{bag:[],eq:{}},lord:{bag:[],eq:{}}}});
+const fresh=()=>({cycle:1,role:'hero',best:0,stats:{hero:{...CH.hero.base},lord:{...CH.lord.base}},hab:{hero:{atk:1,skill:1,jump:1,dash:1},lord:{atk:1,skill:1,jump:1,dash:1}},met:{mira:0,iris:0,nmeba:0},smell:0,inv:{hero:{bag:[],eq:{}},lord:{bag:[],eq:{}}}});
 function clean(o){if(!o||typeof o!=='object')return null;const f=fresh(),n=(v,d,lo,hi)=>{v=Number(v);return isFinite(v)?Math.min(hi,Math.max(lo,v)):d};
  f.cycle=Math.round(n(o.cycle,1,1,99999));f.role=o.role==='lord'?'lord':'hero';f.best=Math.round(n(o.best,0,0,99999));f.upd=n(o.upd,0,0,1e15);
  for(const k of['hero','lord']){const b=CH[k].base,q=(o.stats||{})[k]||{};f.stats[k]={lv:Math.round(n(q.lv,1,1,9999)),xp:n(q.xp,0,0,1e7),hp:Math.round(n(q.hp,b.hp,1,1e6)),atk:+n(q.atk,b.atk,1,1e5).toFixed(1),spd:+n(q.spd,b.spd,.5,8).toFixed(2),jmp:+n(q.jmp,b.jmp,2,12).toFixed(2),cd:Math.round(n(q.cd,b.cd,24,600)),ls:+n(q.ls,0,0,1).toFixed(2),u1:Math.round(n(q.u1,0,0,1)),u2:Math.round(n(q.u2,0,0,1))};
   for(const a of['atk','skill','jump','dash'])f.hab[k][a]=n(((o.hab||{})[k]||{})[a],1,0,1e9)}
- for(const k of['mira','iris'])f.met[k]=Math.round(n((o.met||{})[k],0,0,1e6));
+ f.smell=o.smell?1:0;for(const k of['mira','iris','nmeba'])f.met[k]=Math.round(n((o.met||{})[k],0,0,1e6));
  for(const k of['hero','lord']){const q=((o.inv||{})[k])||{};f.inv[k].bag=(Array.isArray(q.bag)?q.bag:[]).map(cleanItem).filter(Boolean).slice(0,BAGN);for(const sl of['w','a','r']){const it=cleanItem((q.eq||{})[sl]);if(it&&it.slot===sl)f.inv[k].eq[sl]=it}}return f}
 let S=fresh();
 try{const t=clean(JSON.parse(localStorage.getItem(KEY)));if(t)S=t}catch(e){}
@@ -207,7 +237,7 @@ const ART={sprites:{},bg:{}};
 
 /* ---------- 상태 ---------- */
 let mode='title',role='hero',side='abyss',L=2000,solids=[],foes=[],shots=[],parts=[],nums=[],items=[],spikes=[],zones=[],shrines=[],sects=[],player=null,boss=null,mid=null,ally=null,lock=null,ko=null,talk=null,sectTag=null,curSect=-1;
-let fx=[],wobble=0,run={bag:[],eq:{}},typed='',nomebaNext=false,camX=0,shake=0,hitstop=0,bossOn=false,banner=null,t=0,pendingLv=0,choices=[],FL=false;
+let smith=null,fx=[],wobble=0,run={bag:[],eq:{}},typed='',nomebaNext=false,camX=0,shake=0,hitstop=0,bossOn=false,banner=null,t=0,pendingLv=0,choices=[],FL=false;
 
 function mkActor(k,st,s,team){const d=CH[k];return{k,d,st,s,team,x:0,y:GY,vx:0,vy:0,face:1,ground:true,jl:d.jumps,hp:st.hp,max:st.hp,atk:0,acool:0,cd:0,dcd:0,dash:0,inv:0,hurt:0,cast:0,slam:0,drop:0,flash:0,t:0,hit:null,intro:0,w:d.w*s,h:d.h*s,wind:0,on:null,sx:40,sy:GY,cd2:0,slash:0,hit2:null}}
 function mkFoe(k,x,sc){const f={k,x,y:GY,ax:x,vx:0,vy:0,face:-1,t:rnd()*100|0,cool:60+rnd()*60|0,act:false,hurt:0,flash:0,dead:false,drop:0,sw:0,sx:0,sy:0,w:14,h:12};
@@ -229,7 +259,9 @@ function elite(f){f.elite=1;f.max*=2.5;f.hp=f.max;f.dmg*=1.3;f.w=Math.round(f.w*
 const groundAt=(x,y)=>solids.some(s=>x>=s.x&&x<=s.x+s.w&&Math.abs(s.y-y)<2);
 function buildStage(){
  const c=S.cycle,sc=1+.22*(c-1);seed=c*9301+(role==='hero'?7:13);
- solids=[];foes=[];items=[];spikes=[];zones=[];shrines=[];sects=[];
+ solids=[];foes=[];items=[];spikes=[];zones=[];shrines=[];sects=[];smith=null;
+ /* 노메바와 느메바는 같은 루프에 나오지 않는다(12장). 노메바 18%(루프 2+)를 먼저 정하고, 느메바가 루프마다 정확히 35%가 되도록 나머지에서 뽑는다 */
+ let nom=false,nmb=false;if(nomebaNext){nom=true;nomebaNext=false}else if(c>=2&&R()<.18)nom=true;else if(R()<(c>=2?SMITH_CHANCE/.82:SMITH_CHANCE))nmb=true;
  let x=0;const nm=SN[side];
  const gr=(a,b)=>solids.push({x:a,y:GY,w:b-a,h:40}),pl=(a,y,w)=>solids.push({x:a,y,w,h:6,one:1}),sp=(a,w)=>spikes.push({x:a,y:GY-6,w,h:6});
  const fo=(k,a,y)=>{const f=mkFoe(k,a,sc);if(y!=null)f.y=y;if(c>=3&&rnd()<Math.min(.35,.1*(c-2)))elite(f);foes.push(f)};
@@ -244,14 +276,14 @@ function buildStage(){
    fo('shooter',x0+230,GY-82);items.push({x:x0+206,y:GY-82,vy:0,fix:1});if(c>=2)fo('flyer',x0+300,GY-110);return 420},
   amb:x0=>{gr(x0,x0+W);const w=[['walker','walker','flyer'],['shooter','walker','flyer','walker']];if(c>=2)w.push(['walker','walker','shooter','flyer','flyer']);zones.push({k:'amb',x:x0,st:0,waves:w,w:0,live:[]});return W},
   mid:x0=>{gr(x0,x0+W);zones.push({k:'mid',x:x0,st:0});return W},
-  rest:x0=>{gr(x0,x0+220);shrines.push({x:x0+90,used:0});items.push({x:x0+170,y:GY,vy:0,fix:1,chest:1});return 220},
+  rest:x0=>{const ex=nmb?90:0;gr(x0,x0+220+ex);shrines.push({x:x0+90,used:0});items.push({x:x0+170,y:GY,vy:0,fix:1,chest:1});if(nmb)smith=mkSmith(x0+262);return 220+ex},
   run:x0=>{gr(x0,x0+200);fo('walker',x0+120);if(c>2)fo('shooter',x0+170);return 200}};
  const pool=['plat','hazard','tower'],n=2+Math.min(c,4),mids=[];
  for(let i=0;i<n;i++){let k=pool[rnd()*3|0];if(k===mids[i-1])k=pool[(pool.indexOf(k)+1)%3];mids.push(k)}
  const h=Math.ceil(n/2),order=['intro',...mids.slice(0,h),'amb','mid','rest',...mids.slice(h)];if(c>=2)order.push('amb');order.push('run');
  for(const k of order){sects.push({x,name:nm[k],k});x+=SEG[k](x)}
  L=x;gr(L,L+ARENA+120);
- if(nomebaNext||(c>=2&&R()<.18)){nomebaNext=false;const cs=sects.filter(z=>z.k==='intro'||z.k==='rest'||z.k==='run'),z=cs[R()*cs.length|0];const f=mkFoe('nomeba',z.x+(z.k==='intro'?280:z.k==='rest'?40:100),sc);foes.push(f)}
+ if(nom){const cs=sects.filter(z=>z.k==='intro'||z.k==='rest'||z.k==='run'),z=cs[R()*cs.length|0];const f=mkFoe('nomeba',z.x+(z.k==='intro'?280:z.k==='rest'?40:100),sc);foes.push(f)}
 }
 function startCycle(){
  role=S.role;side=SIDE[role];buildStage();shots=[];parts=[];nums=[];
@@ -373,7 +405,7 @@ function stepFoes(){
     else shots.push({x:f.x,y:f.y-12,vx:sgn(dx)*2.6,vy:-(1+adx/220),r:3,dm:f.dmg,team:'e',life:160,kind:'arrow',grav:1,hit:new Set()});sfx(500,.05,'square',.02,-200)}}
   if(f.y>H+20){f.dead=true;continue}
   if(f.k!=='nomeba'&&hit(body(f),body(player)))hurt(player,f.dmg,f.x,null)}
- for(const it of items){if(!it.fix){it.vy=Math.min(it.vy+.2,4);it.y=Math.min(GY,it.y+it.vy)}if(it.cd>0){it.cd--;continue}if(Math.abs(it.x-player.x)<10&&Math.abs(it.y-player.y)<20){if(it.chest){it.got=1;burst(it.x,it.y-6,'#ffe28a',14);sfx(520,.2,'triangle',.05,500);dropItem(it.x,it.y-8,1);continue}if(it.eq){grab(it);continue}it.got=1;if(it.bottle){player.hp=Math.min(player.max,player.hp+player.max*.3);wobble=180;sfx(330,.4,'sine',.05,-120);nums.push({x:player.x,y:player.y-30,v:'노메바의 술병',t:60,c:'#7dffb0'});sectTag={t:150,s:'노메바의 술병',d:'한 모금에 한 루프씩 잊는다나.'};continue}player.hp=Math.min(player.max,player.hp+player.max*.2);sfx(780,.15,'triangle',.05,300);nums.push({x:player.x,y:player.y-30,v:'심장 조각',t:40,c:'#7dffb0'})}}
+ for(const it of items){if(!it.fix){it.vy=Math.min(it.vy+.2,4);it.y=Math.min(GY,it.y+it.vy)}if(it.cd>0){it.cd--;continue}if(Math.abs(it.x-player.x)<10&&Math.abs(it.y-player.y)<20){if(it.chest){it.got=1;burst(it.x,it.y-6,'#ffe28a',14);sfx(520,.2,'triangle',.05,500);dropItem(it.x,it.y-8,1);continue}if(it.eq){grab(it);continue}it.got=1;if(it.bottle){player.hp=Math.min(player.max,player.hp+player.max*.3);wobble=180;S.smell=1;save();sfx(330,.4,'sine',.05,-120);nums.push({x:player.x,y:player.y-30,v:'노메바의 술병',t:60,c:'#7dffb0'});sectTag={t:150,s:'노메바의 술병',d:'한 모금에 한 루프씩 잊는다나.'};continue}player.hp=Math.min(player.max,player.hp+player.max*.2);sfx(780,.15,'triangle',.05,300);nums.push({x:player.x,y:player.y-30,v:'심장 조각',t:40,c:'#7dffb0'})}}
  items=items.filter(i=>!i.got);
 }
 const TRAIL={meteor:'#ff5470',wave:'#ffe9a0',orb:'#b06bff',moon:'#ffe28a',arrow:'#cfe8ff',star:'#ffe28a',beam:'#7df9ff',fire:'#ff9a3d'};
@@ -441,6 +473,65 @@ function stepNomeba(f,dx,adx){
  if(f.trip<=0&&f.atkT<=0)f.face=dx>0?1:-1;else f.face=f.trip>0?f.dir:f.face;
  f.vy=Math.min(f.vy+.3,7);moveBody(f,false)}
 function nomebaDown(o){gainXP(60);burst(o.x,o.y-16,'#7df9ff',18);sfx(160,.6,'triangle',.05,-60);o.talk=0;items.push({x:o.x+10,y:o.y-10,vy:-2.4,bottle:1,cd:20});sectTag={t:160,s:'노메바가 드러누워 코를 곤다.'}}
+/* ---------- 대장장이 느메바 (15장) ---------- */
+function mkSmith(x){return{x,y:GY,w:14,h:28,t:0,face:-1,uses:SMITH_USES,seen:0,opened:0,bless:0,bub:'',talk:0,pose:'',poseT:0,swing:null,busy:0,line:'',sub:'',fx:''}}
+const smithBody=m=>({x:m.x-8,y:m.y-28,w:16,h:28});
+const smithNear=()=>smith&&Math.abs(player.x-smith.x)<24&&Math.abs(player.y-smith.y)<8;
+function stepSmith(){const m=smith;if(!m)return;m.t++;if(m.talk>0)m.talk--;if(m.poseT>0&&--m.poseT===0)m.pose='';
+ const dx=player.x-m.x,adx=Math.abs(dx);if(!m.busy)m.face=dx<0?-1:1;
+ /* 멀리서부터 깡… 깡… */
+ if(m.uses>0&&!m.pose){const fi=Math.floor(m.t*7/60)%4;if(fi===2&&m.lastF!==2&&adx<340){const v=.035*Math.max(.15,1-adx/340);sfx(1320,.07,'square',v,-700);setTimeout(()=>sfx(2200,.04,'triangle',v*.6,-900),40);
+   for(let i=0;i<4;i++)parts.push({x:m.x+m.face*13,y:GY-9,vx:m.face*(.3+R())+(R()-.5),vy:-.6-R()*1.4,t:12+R()*8|0,c:R()<.5?'#ffb347':'#ffe28a',s:1,glow:1});
+   if(adx>60&&(m.clk=(m.clk||0)+1)%2)nums.push({x:m.x+m.face*10,y:GY-34,v:'깡…',t:36,c:'#c9b8a0'})}m.lastF=fi}
+ if(!m.seen&&adx<90){m.seen=1;const sm=S.smell&&S.cycle>=8;say(m,sm?NMEBA.smell:S.met.nmeba>0?NMEBA.again:NMEBA.first);S.met.nmeba++;save()}
+ /* 적이 아니다: 맞지 않는다. 망치로 툭 받아 낸다 (12장) */
+ const sb=smithBody(m);let parry=false;
+ if(player.atk>0&&player.hit&&player.hit!==m.swing&&hit(atkBox(player),sb)){m.swing=player.hit;parry=true}
+ for(const q of shots)if(q.team==='p'&&q.kind!=='meteor'&&q.life>0&&q.x>sb.x&&q.x<sb.x+sb.w&&q.y>sb.y&&q.y<sb.y+sb.h){q.life=0;parry=true}
+ if(parry){sfx(1500,.06,'square',.04,-900);for(let i=0;i<6;i++)parts.push({x:m.x+m.face*6,y:m.y-16,vx:(R()-.5)*2.4,vy:-R()*2,t:12,c:'#ffd27a',s:1,glow:1});if(!m.saidHit){m.saidHit=1;say(m,NMEBA.hit)}}
+ if(smithNear()&&player.ground&&P.d&&!bossOn&&m.uses>0)openSmith()}
+function smithItems(){const L=[];for(const sl of SLOTK)if(run.eq[sl])L.push({w:'e',k:sl,it:run.eq[sl]});run.bag.forEach((it,i)=>L.push({w:'b',k:i,it}));return L}
+function openSmith(){const m=smith;mode='smith';audioInit();if(!m.opened){m.opened=1;m.bless=S.smell?1:0}
+ m.line=m.uses<=0?NMEBA.done:smithItems().length?(m.line||(m.talk>0&&m.bub?m.bub:NMEBA.pre)):NMEBA.empty;m.sub='';m.fx='';ov.innerHTML='';ov.scrollTop=0;smithPanel()}
+function closeSmith(){if(!smith||smith.busy)return;mode='play';ov.innerHTML=''}
+function odds(up,bless){if(up>=UPMAX)return'최고 강화';const [a,b,c]=SMITH_ODDS[up],pc=v=>Math.round(v*100)+'%';
+ return`+${up+1} 도전 · 성공 ${pc(a)}`+(b+(bless?c:0)?` · 하락 ${pc(b+(bless?c:0))}`:'')+(c&&!bless?` · <em class="dn">파괴 ${pc(c)}</em>`:'')}
+function smithPanel(){const m=smith,L=smithItems(),sy=ov.scrollTop,cost=v=>{const p=smithPrice(v);return p?`${p}`:'무료'};
+ ov.innerHTML=`<div class="box smith ${m.fx}"><div class="smh"><canvas id="smc" width="192" height="108"></canvas><div class="smt"><h2>느메바</h2><p class="say">“${m.line}”</p>${m.sub?`<p class="say sub">“${m.sub}”</p>`:''}</div></div>
+ <p class="small">망치질 <b class="${m.uses?'':'dn'}">${m.uses}/${SMITH_USES}</b> 남음 · 비용 ${cost(0)} · 성공 +1, 하락 -1, 파괴 시 한 등급 낮은 +0 장비를 대신 받아요 · +1마다 능력치 +8% (최대 +10)${m.bless?' · <b class="amber">술병의 가호</b>: 이번 방문 동안 부서지지 않아요':''}</p>
+ <div class="bag">${L.length?L.map(({w,k,it})=>{const dis=m.busy||m.uses<=0||(it.up||0)>=UPMAX;return`<button class="item" data-sm="${w}:${k}" ${dis?'disabled':''}>${icHtml(it)}<div class="it"><small>${w==='e'?'착용 중':'가방'} · ${SLN[it.slot]} · ${RAR[it.r].n}</small>${inH(it)}<span>${idesc(it)}</span><span class="odds">${odds(it.up||0,m.bless)}</span></div></button>`}).join(''):'<p class="small">강화할 장비가 없어요.</p>'}</div>
+ <div class="row"><button data-a="smith-close" data-primary ${m.busy?'disabled':''}>닫기</button></div></div>`;ov.scrollTop=sy}
+function hammer(id){const m=smith;if(!m||m.busy||m.uses<=0)return;const [w,k]=id.split(':'),it=w==='e'?run.eq[k]:run.bag[+k];if(!it||(it.up||0)>=UPMAX)return;
+ m.busy=1;m.pose='hammer';m.line=NMEBA.pre;m.sub='';m.fx='';smithPanel();const st=ov.querySelector('.say');
+ const beat=(txt,f,v)=>{if(mode!=='smith')return;if(st)st.innerHTML=`<span class="kang">${txt}</span>`;sfx(f,.09,'square',v,-800);setTimeout(()=>sfx(f*1.7,.05,'triangle',v*.6,-900),40)};
+ setTimeout(()=>beat('깡,',1250,.04),250);setTimeout(()=>beat('깡, 깡,',1250,.04),700);setTimeout(()=>beat('깡, 깡, …깡!',1600,.06),1500);
+ setTimeout(()=>{const up=it.up||0,[a,b]=SMITH_ODDS[up],x=R(),res=x<a?'up':(x<a+b||m.bless)?'down':'break';
+  if(m.bless&&S.smell){S.smell=0;save()}
+  m.uses--;m.busy=0;m.poseT=150;const sx=m.x+m.face*13;
+  if(res==='up'){it.up=up+1;m.pose='ok';m.line=it.up>=UPMAX?NMEBA.max:pickOne(NMEBA.up);m.fx='fx-up';
+   for(let i=0;i<26;i++){const an=R()*6.28,v=1+R()*2.4;parts.push({x:sx,y:GY-10,vx:Math.cos(an)*v,vy:Math.sin(an)*v-1.2,t:24+R()*14|0,c:R()<.5?'#ffd75e':'#fff3b0',s:1,glow:1})}ring(sx,GY-10,'#ffd75e',22,18);
+   [784,988,1319].forEach((f,i)=>setTimeout(()=>sfx(f,.16,'triangle',.05,0),i*90))}
+  else if(res==='down'){it.up=up-1;if(!it.up)delete it.up;m.pose='sorry';m.line=pickOne(NMEBA.down);m.fx='fx-down';
+   for(let i=0;i<16;i++)parts.push({x:sx+(R()-.5)*10,y:GY-8-R()*6,vx:(R()-.5)*.5,vy:-.3-R()*.7,t:40+R()*20|0,c:R()<.5?'#8a8a94':'#b8b8c0',s:2});sfx(220,.35,'sawtooth',.04,-120)}
+  else{const nu=mkItem(it.slot,Math.max(0,it.r-1),it.k);if(w==='e')run.eq[k]=nu;else run.bag[+k]=nu;m.pose='sorry';m.line=NMEBA.brk;m.sub=NMEBA.give+` (${iname(nu)})`;m.fx='fx-brk';shake=14;
+   for(let i=0;i<12;i++)parts.push({x:sx,y:GY-10,vx:(R()-.5)*3,vy:-R()*2.5,t:26,c:'#9aa0a8',s:2});
+   sfx(2600,.05,'square',.06,-2200);setTimeout(()=>sfx(1900,.08,'sawtooth',.05,-1500),60);setTimeout(()=>sfx(140,.45,'sawtooth',.06,-90),130)}
+  m.res=res;refresh();smithPanel();if(m.uses<=0){const n=ov.querySelector('.smt');if(n)n.insertAdjacentHTML('beforeend',`<p class="say sub">“${NMEBA.done}”</p>`)}
+ },1800)}
+function drawNmeba(m){const tt=m.t,sw=Math.floor(tt*7/60)%4;
+ px('#3a2a22',-4,-2,4,2);px('#3a2a22',1,-2,4,2);px('#4a4a52',-4,-11,8,9);px('#f2f2ee',-5,-20,10,10);px('#5a3a22',-4,-19,8,12);
+ px('#7a3a12',-2,-18,4,4);px(t%30<15?'#ffb347':'#ff8a2a',-1,-17,2,2);px('#f0c8a0',-3,-27,7,7);px('#2a2a2a',-4,-29,8,3);px('#2a2a2a',-4,-27,1,3);px('#1a1a1a',1,-25,2,1);
+ if(m.uses>0&&!m.pose){px('#3a3a44',9,-5,9,5);px('#55555f',8,-7,11,2);const hy=sw<2?-26+sw*8:-8;px('#7a5230',5,hy+2,2,8);px('#8a8a94',3,hy,6,4)}else{px('#55555f',-11,-22,6,9);px('#7a5230',3,-26,2,10);px('#8a8a94',1,-29,6,4)}}
+function drawSmith(){const m=smith;if(!m)return;shadow(m.x,GY,16);g.save();g.translate(Math.round(m.x),Math.round(m.y));g.scale(m.face,1);
+ const st=m.pose==='ok'?'ok':m.pose==='sorry'?'sorry':m.busy||(m.uses>0&&!m.pose)?'hammer':'idle',fk={t:m.t};if(!sheet('nmeba',fk,st))drawNmeba(m);g.restore();
+ const tx=Math.round(m.x),ty=Math.round(m.y-m.h-16);txt('느메바',tx,ty,'#ff9a3d',9,'center');
+ if(mode==='play'&&smithNear()&&m.uses>0)txt('↓ 강화',tx,ty-12-((t>>3)%2),'#ffe28a',9,'center');
+ else if(m.talk>0&&m.bub)bubble(m.bub,m.x,ty-4)}
+function bubble(s,x,by0){g.font='9px Galmuri9,monospace';const w=Math.ceil(g.measureText(s).width)+8,bx=Math.round(clamp(x-w/2,camX+2,camX+W-w-2)),by=Math.round(by0-14);g.fillStyle='#000';g.fillRect(bx-1,by-1,w+2,15);g.fillStyle='#fffbe8';g.fillRect(bx,by,w,13);g.fillRect(Math.round(x)-2,by+13,4,3);g.fillStyle='#2a1a33';g.textAlign='left';g.textBaseline='top';g.fillText(s,bx+4,by+2)}
+function drawSmithPortrait(){const c=document.getElementById('smc');if(!c||!smith)return;const x=c.getContext('2d'),A=ART.sprites.nmeba,m=smith;x.clearRect(0,0,192,108);x.imageSmoothingEnabled=false;
+ const st=m.pose==='ok'?'ok':m.pose==='sorry'?'sorry':m.busy?'hammer':m.uses>0?'hammer':'idle';
+ if(A){const an=A.anims[st]||A.anims.idle,fi=(an[3]||0)+Math.floor(t*(m.busy?11:an[2])/60)%an[1];x.drawImage(A.im,fi*A.fw,an[0]*A.fh,A.fw,A.fh,0,0,192,108)}
+ else{x.fillStyle='#ff9a3d';x.font='14px Galmuri11,monospace';x.textAlign='center';x.fillText(m.busy?'깡…':'느메바',96,60)}}
 const nomState=f=>f.atkT>0?'attack':f.beamT>0?'skill':f.trip>0?'dash':f.hic>0?'hiccup':f.hurt>0?'hurt':Math.abs(f.vx)>.2?'run':'idle';
 function drawNomeba(f){const tt=f.t,o=Math.round(Math.sin(tt*.2)*1.5);g.rotate(Math.sin(tt*.05)*.08);
  px('#3a2a22',-4+o,-2,4,2);px('#3a2a22',1-o,-2,4,2);px('#6a6a72',-4,-11,8,9);px('#f2f2ee',-5,-20,10,10);px('#c23b3b',-1,-19,2,7);px('#c23b3b',0,-13,2,2);
@@ -451,11 +542,11 @@ function drawIcon(it,cx,cy,sc){const A=ART.sprites.icons;if(A){const i=(it.k==='
  const c=RAR[it.r].c;g.fillStyle=c;if(it.slot==='w'){g.fillRect(cx-1,cy-6,2,9);g.fillRect(cx-3,cy+2,6,1);g.fillRect(cx-1,cy+3,2,2)}else if(it.slot==='a'){g.fillRect(cx-4,cy-4,8,7);g.fillStyle='#00000055';g.fillRect(cx-1,cy-4,2,7)}else{g.strokeStyle=c;g.lineWidth=1.5;g.beginPath();g.arc(cx,cy,3.5,0,7);g.stroke()}}
 const icHtml=it=>{const i=(it.k==='lord'?12:0)+SLOTK.indexOf(it.slot)*4+it.r;return`<i class="ic" style="background-position:-${(i%6)*32}px -${Math.floor(i/6)*32}px"></i>`};
 function invPanel(){const bag=run.bag,eq=run.eq,st=player.st;
- const slot=sl=>{const it=eq[sl];return`<button class="slot" data-uneq="${sl}" ${it?'':'disabled'}>${it?icHtml(it):'<i class="ic none"></i>'}<div class="it"><small>${SLN[sl]}${it?' · '+RAR[it.r].n:''}</small>${it?`<b style="color:${RAR[it.r].c}">${iname(it)}</b><span>${idesc(it)}</span>`:'<span>비어 있음</span>'}</div></button>`};
+ const slot=sl=>{const it=eq[sl];return`<button class="slot" data-uneq="${sl}" ${it?'':'disabled'}>${it?icHtml(it):'<i class="ic none"></i>'}<div class="it"><small>${SLN[sl]}${it?' · '+RAR[it.r].n:''}</small>${it?`${inH(it)}<span>${idesc(it)}</span><i class="fl">${ilore(it)}</i>`:'<span>비어 있음</span>'}</div></button>`};
  ov.innerHTML=`<div class="box inv"><h2>가방</h2><p class="small">아이템을 누르면 장착, 장착한 칸을 누르면 해제돼요. 장비는 ${CH[role].name} 전용이고, 역전되면 보스가 이 장비를 그대로 차고 나옵니다. 루프를 클리어해야 저장돼요.</p>
  <div class="slots">${SLOTK.map(slot).join('')}</div>
- <p class="small">공격력 ${st.atk} · 체력 ${player.max} · 받는 피해 -${Math.round((st.def||0)*100)}% · 속도 ${st.spd} · 스킬 쿨 ${(st.cd/60).toFixed(1)}초 · 흡혈 ${Math.round(st.ls*100)}%</p>
- <h3 class="bagh">가방 ${bag.length}/${BAGN}</h3><div class="bag">${bag.length?bag.map((it,i)=>{const up=score(it)-score(eq[it.slot]);return`<div class="bi"><button class="item" data-eq="${i}">${icHtml(it)}<div class="it"><small>${SLN[it.slot]} · ${RAR[it.r].n}${eq[it.slot]?` <em class="${up>0?'up':up<0?'dn':''}">${up>0?'▲ 더 좋음':up<0?'▼ 지금보다 약함':'= 비슷함'}</em>`:' <em class="up">빈 칸</em>'}</small><b style="color:${RAR[it.r].c}">${iname(it)}</b><span>${idesc(it)}</span></div></button><button class="drop" data-drop="${i}">버리기</button></div>`}).join(''):'<p class="small">아직 주운 장비가 없어요. 적을 쓰러뜨리거나 제단 옆 상자를 열어 보세요.</p>'}</div>
+ <p class="small">공격력 ${st.atk} · 체력 ${player.max} · 받는 피해 -${Math.round((st.def||0)*100)}% · 속도 ${st.spd} · 스킬 쿨 ${(st.cd/60).toFixed(1)}초 · 흡혈 ${Math.round(st.ls*100)}%${S.smell?' · <span class="amber">몸에 술 냄새가 배어 있다</span>':''}</p>
+ <h3 class="bagh">가방 ${bag.length}/${BAGN}</h3><div class="bag">${bag.length?bag.map((it,i)=>{const up=score(it)-score(eq[it.slot]);return`<div class="bi"><button class="item" data-eq="${i}">${icHtml(it)}<div class="it"><small>${SLN[it.slot]} · ${RAR[it.r].n}${eq[it.slot]?` <em class="${up>0?'up':up<0?'dn':''}">${up>0?'▲ 더 좋음':up<0?'▼ 지금보다 약함':'= 비슷함'}</em>`:' <em class="up">빈 칸</em>'}</small>${inH(it)}<span>${idesc(it)}</span><i class="fl">${ilore(it)}</i></div></button><button class="drop" data-drop="${i}">버리기</button></div>`}).join(''):'<p class="small">아직 주운 장비가 없어요. 적을 쓰러뜨리거나 제단 옆 상자를 열어 보세요.</p>'}</div>
  <div class="row"><button data-a="inv-close" data-primary>닫기 (B)</button></div></div>`}
 function toggleInv(){if(mode==='play'||mode==='pause'){mode='inv';invPanel()}else if(mode==='inv'){mode='play';ov.innerHTML=''}}
 function midWin(){mid.hp=0;dropItem(mid.x,mid.y-20,2);mode='ko';ko={who:mid,t:50,after:startTalk};hitstop=0;shots=shots.filter(s=>s.team!=='b');sfx(400,.3,'triangle',.05,300)}
@@ -491,7 +582,7 @@ function doSwap(){
 function title(){mode='title';
  ov.innerHTML=`<div class="box"><h2>역전의 왕좌</h2><p class="tag">보스를 쓰러뜨리면, 당신이 보스가 된다.</p>
  <div class="loop"><span class="h">용사 루멘</span><i>⇄</i><span class="l">마왕 녹스</span></div>
- <ul class="rules"><li>스테이지의 졸개를 처치해 레벨을 올리고 강화를 고르세요.</li><li>끝에서 기다리는 보스를 쓰러뜨리면 능력치가 저장되고 두 캐릭터의 역할이 뒤바뀝니다.</li><li>적이 떨어뜨린 무기·방어구·장신구를 주워 <b>B</b>(가방)로 장착하세요. 역전되면 보스가 당신이 입혀 둔 장비를 그대로 차고 나옵니다.</li><li>스테이지 중간엔 미소녀 중간 보스가 기다립니다. 이기면 그 루프 동안 동료가 되어 함께 싸웁니다.</li><li>다음 보스는 당신이 키운 그 캐릭터 — 당신의 습관까지 흉내 냅니다. 루프는 끝나지 않습니다.</li></ul>
+ <ul class="rules"><li>스테이지의 졸개를 처치해 레벨을 올리고 강화를 고르세요.</li><li>끝에서 기다리는 보스를 쓰러뜨리면 능력치가 저장되고 두 캐릭터의 역할이 뒤바뀝니다.</li><li>적이 떨어뜨린 무기·방어구·장신구를 주워 <b>B</b>(가방)로 장착하세요. 역전되면 보스가 당신이 입혀 둔 장비를 그대로 차고 나옵니다.</li><li>가끔 길가에서 망치질하는 대장장이 <b>느메바</b>를 만나면 <b>↓</b>로 장비를 강화할 수 있어요.</li><li>스테이지 중간엔 미소녀 중간 보스가 기다립니다. 이기면 그 루프 동안 동료가 되어 함께 싸웁니다.</li><li>다음 보스는 당신이 키운 그 캐릭터 — 당신의 습관까지 흉내 냅니다. 루프는 끝나지 않습니다.</li></ul>
  <div class="row"><button data-a="start" data-primary>${S.cycle>1?`이어하기 · 루프 ${S.cycle} (${CH[S.role].name})`:'시작하기'}</button>${S.cycle>1?'<button class="alt" data-a="reset">처음부터</button>':''}</div>
  ${acMsg?`<p class="ok">${esc(acMsg)}</p>`:''}
  <div class="row">${pendingRemote?`<button data-a="cloudload">계정 저장 불러오기 · 루프 ${pendingRemote.cycle}</button>`:''}${!hosted()?'':acct?`<span class="acct">계정 <b>${esc(acct.name)}</b> · ${cloudState==='load'?'불러오는 중…':cloudState==='err'?'저장 실패, 다시 시도 중':DB?'연결됨':'연결 대기'}</span><button class="alt" data-a="logout">로그아웃</button>`:'<button class="alt" data-a="login">아이디로 저장하기 · 다른 컴퓨터에서 이어하기</button>'}</div>
@@ -504,7 +595,8 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.eq!=null&&mode==='inv'){const i=+b.dataset.eq,it=run.bag[i];if(it){const old=run.eq[it.slot];run.eq[it.slot]=it;run.bag.splice(i,1);if(old)run.bag.push(old);refresh();sfx(660,.08,'square',.03,200)}return invPanel()}
  if(b.dataset.uneq!=null&&mode==='inv'){const sl=b.dataset.uneq;if(run.eq[sl]&&run.bag.length<BAGN){run.bag.push(run.eq[sl]);delete run.eq[sl];refresh();sfx(440,.08,'square',.03,-100)}return invPanel()}
  if(b.dataset.drop!=null&&mode==='inv'){run.bag.splice(+b.dataset.drop,1);sfx(200,.1,'square',.03,-100);return invPanel()}
- const a=b.dataset.a;if(a==='inv-close')return toggleInv();if(a==='inv-open')return toggleInv();
+ if(b.dataset.sm!=null&&mode==='smith')return hammer(b.dataset.sm);
+ const a=b.dataset.a;if(a==='smith-close')return closeSmith();if(a==='inv-close')return toggleInv();if(a==='inv-open')return toggleInv();
  if(a==='start')startCycle();else if(a==='title')title();else if(a==='resume')togglePause();
  else if(a==='reset'){if(b.dataset.sure){S=fresh();pendingRemote=null;save();title()}else{b.dataset.sure=1;b.textContent='정말 초기화할까요?'}}
  else if(a==='login')loginPanel();else if(a==='login-go')doLogin(false);else if(a==='create-go')doLogin(true);
@@ -526,7 +618,7 @@ function update(){
  if(player.inv<=0)for(const z of spikes)if(hit(body(player),z)){hurt(player,10*(1+.15*(S.cycle-1)),player.x-player.face*4,null,1.5);player.vy=-4.2;break}
  if(mode!=='play')return;
  for(const sh of shrines)if(!sh.used&&Math.abs(sh.x-player.x)<14&&player.y>GY-4){sh.used=1;player.hp=player.max;burst(sh.x,GY-14,'#7dffb0',20);sfx(660,.3,'triangle',.05,600);nums.push({x:sh.x,y:GY-34,v:'완전 회복',t:60,c:'#7dffb0'})}
- if(!bossOn){stepFoes();stepZones()}if(mode!=='play')return;
+ if(!bossOn){stepFoes();stepZones();stepSmith()}if(mode!=='play')return;
  for(const b of[boss,mid])if(b&&b.hp>0&&mode==='play'){stepActor(b,bossAI(b));if(b.intro<=0&&hit(body(b),body(player)))hurt(player,b.st.atk*.5,b.x,null)}
  if(mode!=='play')return;
  stepAlly();stepShots();stepParts();
@@ -543,6 +635,7 @@ function tick(){t++;
  if(mode==='lvl')for(const n of['1','2','3'])if(P[n])pick(+n-1);
  if(mode==='play')update();
  else if(mode==='ko'){ko.t--;stepParts();const w=ko.who;if(ko.t%8===0)burst(w.x+(R()-.5)*30,w.y-10-R()*w.h,R()<.5?'#fff3b0':CH[w.k].col,10);if(ko.t<=0){const f=ko.after;ko=null;f()}}
+ else if(mode==='smith'){stepParts();if(smith){smith.t++;if(smith.poseT>0&&!smith.busy&&--smith.poseT===0)smith.pose=''}if(P.p||P.b)closeSmith()}
  else if(mode==='talk'){stepParts();if(talk){talk.c=Math.min(talk.lines[talk.i].length,talk.c+.7);if(P.a||P.e||P.j)talkNext()}}
  if(shake>0){shake*=.85;if(shake<.3)shake=0}
  for(const k in P)P[k]=0;
@@ -577,7 +670,7 @@ function drawBG(cam){
 const px=(c,x,y,w,h)=>{g.fillStyle=FL?'#ffffff':c;g.fillRect(x,y,w,h)};
 function shadow(x,y,w){g.fillStyle='#00000055';g.fillRect(Math.round(x-w/2),y,Math.round(w),2)}
 function sheet(key,a,state){const A=ART.sprites[key];if(!A)return false;const an=A.anims[state]||(state==='slam'?A.anims.jump:0)||A.anims.idle;if(!an)return false;
- const fi=(Math.floor(a.t*(an[2]||8)/60))%an[1],sc=(A.size||a.h)/A.fh;g.drawImage(A.im,fi*A.fw,an[0]*A.fh,A.fw,A.fh,-A.fw*sc/2,-A.fh*sc,A.fw*sc,A.fh*sc);return true}
+ const fi=(an[3]||0)+(Math.floor(a.t*(an[2]||8)/60))%an[1],sc=(A.size||a.h)/A.fh;g.drawImage(A.im,fi*A.fw,an[0]*A.fh,A.fw,A.fh,-A.fw*sc/2,-A.fh*sc,A.fw*sc,A.fh*sc);return true}
 function stateOf(a){return a.slash>0?'dash':a.slam?'slam':a.atk>0?'attack':a.cast>0?'skill':a.dash>0?'dash':a.hurt>0?'hurt':!a.ground?'jump':Math.abs(a.vx)>.3?'run':'idle'}
 function drawActor(a){
  if(a.inv>0&&a.team==='p'&&a.hurt<=0&&t%6<3)return;
@@ -707,7 +800,7 @@ function render(){
  const sx=shake?Math.round((R()-.5)*shake):0,sy=shake?Math.round((R()-.5)*shake):0;
  if(wobble>0){const k=Math.min(1,wobble/30);g.translate(W/2,H/2);g.rotate(Math.sin(t*.12)*.035*k);g.translate(-W/2+Math.sin(t*.07)*4*k,-H/2)}
  drawBG(camX);g.save();g.translate(Math.round(-camX)+sx,sy);drawWorld();
- for(const f of foes)if(!f.dead&&f.act)drawFoe(f);
+ for(const f of foes)if(!f.dead&&f.act)drawFoe(f);if(smith)drawSmith();
  for(const b of[mid,boss]){if(!b)continue;const dy=ko&&ko.who===b;if(b.hp>0||dy&&ko.t>20){if(dy)g.globalAlpha=ko.t%6<3?1:.4;drawActor(b);g.globalAlpha=1}}
  if(ally)drawActor(ally);drawActor(player);for(const s of shots)drawShot(s);
  for(const q of parts){if(q.glow){g.globalCompositeOperation='lighter';g.globalAlpha=Math.min(1,q.t/10);g.fillStyle=q.c;g.fillRect(q.x-.5,q.y-.5,1.2,1.2);g.globalAlpha=1;g.globalCompositeOperation='source-over'}else{g.fillStyle=q.c;g.fillRect(Math.round(q.x),Math.round(q.y),q.s,q.s)}}
@@ -715,7 +808,7 @@ function render(){
  for(const n of nums)txt(String(n.v),Math.round(n.x),Math.round(n.y),n.c,9,'center');
  g.restore();
  const IB=mid&&mid.intro>0?mid:bossOn&&boss&&boss.intro>0?boss:null;if(IB){const k=Math.min(1,(100-IB.intro)/20);g.fillStyle='#000';g.fillRect(0,0,W,Math.round(18*k));g.fillRect(0,H-Math.round(18*k),W,18)}
- hud();
+ hud();if(mode==='smith')drawSmithPortrait();
  if(banner&&banner.t>0){const a=Math.min(1,banner.t/30,(180-banner.t)/20);g.globalAlpha=clamp(a,0,1);g.fillStyle='#000000aa';g.fillRect(0,H/2-30,W,banner.q?60:46);if(banner.q)txt(`“${banner.q}”`,W/2,H/2+12,banner.boss?'#ffb3c1':'#efe6f7',9,'center');txt(banner.a,W/2,H/2-25,banner.boss?'#ff5470':'#f2c14e',14,'center');txt(banner.b,W/2,H/2-2,'#efe6f7',9,'center');g.globalAlpha=1}
  if(mode==='ko'&&ko&&ko.who===boss)txt('역전!',W/2,60,'#f2c14e',14,'center');
  if(mode==='talk'&&talk){const bx=8,by=H-66,bw=W-16,bh=58,k=talk.k,line=talk.lines[talk.i];g.fillStyle='#000';g.fillRect(bx-1,by-1,bw+2,bh+2);g.fillStyle='#1f1430';g.fillRect(bx,by,bw,bh);g.fillStyle='#f2c14e';g.fillRect(bx,by,bw,1);g.fillRect(bx,by+bh-1,bw,1);

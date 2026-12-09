@@ -16,6 +16,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:radial-gradient(ellipse at 50% 0%,#2a1840 0%,var(--bg) 60%);color:var(--ink);font:15px/1.5 Galmuri11,"Galmuri9",system-ui,sans-serif;min-height:100vh;overflow-x:clip}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.tkrow{gap:14px;flex-wrap:wrap}.tkrow button{min-width:150px;min-height:52px;line-height:1.3}
 </style></head><body>
 <style>
 .top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;max-width:1152px;margin:0 auto;padding:16px 16px 10px}
@@ -166,7 +167,7 @@ body.touch .tc.off{visibility:hidden}
 <div class="keys"><span><kbd>← →</kbd>이동</span><span><kbd>Space</kbd>점프(용사는 2단)</span><span><kbd>Z</kbd>공격</span><span><kbd>C</kbd><kbd>V</kbd><kbd>F</kbd><kbd>X</kbd>스킬 칸 1~4</span><span><kbd>Shift</kbd>대시</span><span><kbd>↓</kbd>+점프 발판 내려가기 · 마왕은 공중 ↓+공격 = 내려찍기</span><span><kbd>B</kbd>장비</span><span><kbd>P</kbd>일시정지</span><span><kbd>M</kbd>음악</span><span><kbd>T</kbd>자동 공격 ↔ 수동 공격</span></div>
 
 <script>
-const BUILD={v:41,at:'12월 10일 04:37'};
+const BUILD={v:42,at:'12월 10일 04:38'};
 {
 const W=384,H=216,GY=184,ARENA=384,RS=3;
 const cv=document.getElementById('cv'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
@@ -353,7 +354,7 @@ const KEY='throneSwap.v1';
 const BASE={hero:['blade','breath','noon','sun'],lord:['orb','inhale','moon','grip']};
 const SKALL={hero:['blade','noon','sun','breath','spear','mirror','steps','dial','sword2','pillar'],lord:['orb','moon','grip','inhale','scythe','thorn','eclipse','gate','servant','night']};
 const skNew=w=>({slot:{s:BASE[w][0]},lv:{[BASE[w][0]]:1}});
-const fresh=()=>({cycle:1,role:'hero',best:0,stats:{hero:{...CH.hero.base},lord:{...CH.lord.base}},hab:{hero:{atk:1,skill:1,jump:1,dash:1},lord:{atk:1,skill:1,jump:1,dash:1}},met:{mira:0,iris:0,nmeba:0,vesper:0,nenia:0,alba:0,bella:0},lm:{hero:'',lord:''},idleT:0,idleG:0,bagX:0,ach:[],daily:null,cnt:{kill:0,elite:0,mid:0,boss:0,gold:0,sell:0,fok:0,dq:0,cp:0,idle:0,nom:0},dex:{f:[],i:[],c:[],h:[],g:[],s:[]},smell:0,dc:1,gold:0,rb:{n:0,pts:0,last:0,t:{atk:0,hp:0,gold:0,xp:0,smith:0},x:{jump:0,echo:0,rev:0,chain:0},on:{jump:1,echo:1,rev:1,chain:1}},st:{f1:0,f2:0,f3:0,am:0,ai:0,flower:0,arrow:0,end:0,ending:0,av:0,an:0,aa:0,ab:0,match:0,score:0,wick:0,bell:0},inv:{hero:{bag:[],eq:{}},lord:{bag:[],eq:{}}},surv:{hero:{w:0,k:0,t:0},lord:{w:0,k:0,t:0},n:0},fb:{d:'',n:0,today:[],all:[]},lf:{c:0,n:0},cx:{},dmax:0,sk:{hero:skNew('hero'),lord:skNew('lord')},skx:{unl:{hero:[],lord:[]},star:{hero:{},lord:{}},tip:0,t5:1}});
+const fresh=()=>({cycle:1,role:'hero',best:0,stats:{hero:{...CH.hero.base},lord:{...CH.lord.base}},hab:{hero:{atk:1,skill:1,jump:1,dash:1},lord:{atk:1,skill:1,jump:1,dash:1}},met:{mira:0,iris:0,nmeba:0,vesper:0,nenia:0,alba:0,bella:0},lm:{hero:'',lord:''},idleT:0,idleG:0,bagX:0,ach:[],daily:null,cnt:{kill:0,elite:0,mid:0,boss:0,gold:0,sell:0,fok:0,dq:0,cp:0,idle:0,nom:0},dex:{f:[],i:[],c:[],h:[],g:[],s:[]},smell:0,dc:1,gold:0,rb:{n:0,pts:0,last:0,t:{atk:0,hp:0,gold:0,xp:0,smith:0},x:{jump:0,echo:0,rev:0,chain:0},on:{jump:1,echo:1,rev:1,chain:1}},st:{f1:0,f2:0,f3:0,am:0,ai:0,flower:0,arrow:0,end:0,ending:0,av:0,an:0,aa:0,ab:0,match:0,score:0,wick:0,bell:0},inv:{hero:{bag:[],eq:{}},lord:{bag:[],eq:{}}},surv:{hero:{w:0,k:0,t:0},lord:{w:0,k:0,t:0},n:0},fb:{d:'',n:0,today:[],all:[]},lf:{c:0,n:0},cx:{},dmax:0,comp:{hero:'',lord:''},thr:{n10:0,n20:0,n30:0},sk:{hero:skNew('hero'),lord:skNew('lord')},skx:{unl:{hero:[],lord:[]},star:{hero:{},lord:{}},tip:0,t5:1}});
 function clean(o){if(!o||typeof o!=='object')return null;const f=fresh(),n=(v,d,lo,hi)=>{v=Number(v);return isFinite(v)?Math.min(hi,Math.max(lo,v)):d};
  f.cycle=Math.round(n(o.cycle,1,1,99999));f.role=o.role==='lord'?'lord':'hero';f.best=Math.round(n(o.best,0,0,99999));f.upd=n(o.upd,0,0,1e15);
  for(const k of['hero','lord']){const b=CH[k].base,q=(o.stats||{})[k]||{};f.stats[k]={lv:Math.round(n(q.lv,1,1,9999)),xp:n(q.xp,0,0,1e7),hp:Math.round(n(q.hp,b.hp,1,1e6)),atk:+n(q.atk,b.atk,1,1e5).toFixed(1),spd:+n(q.spd,b.spd,.5,8).toFixed(2),jmp:+n(q.jmp,b.jmp,2,12).toFixed(2),cd:Math.round(n(q.cd,b.cd,24,600)),ls:+n(q.ls,0,0,1).toFixed(2),u1:Math.round(n(q.u1,0,0,1)),u2:Math.round(n(q.u2,0,0,1)),u3:Math.round(n(q.u3,0,0,1)),u4:Math.round(n(q.u4,0,0,1)),df:+n(q.df,0,0,.6).toFixed(2),fc:Math.round(n(q.fc,0,0,20))};
@@ -380,6 +381,7 @@ function clean(o){if(!o||typeof o!=='object')return null;const f=fresh(),n=(v,d,
  /* S-6 개정: 처음부터 열려 있던 빛 발자국·밤의 낫을 이미 가진 세이브는 계속 연다 */
  for(const [k,id] of [['hero','steps'],['lord','scythe']])if(f.sk[k].lv[id]&&!f.skx.unl[k].includes(id))f.skx.unl[k].push(id);
  f.dmax=Math.max(f.dc-1,Math.round(n(o.dmax,0,0,99999)));
+ {const q=o.comp||{},TK0={hero:['mira','vesper','nenia'],lord:['iris','alba','bella']};for(const r of['hero','lord'])f.comp[r]=TK0[r].includes(q[r])?q[r]:'';const h=o.thr||{};for(const k of['n10','n20','n30'])f.thr[k]=h[k]?1:0}
  {const q=o.lf||{};f.lf={c:Math.round(n(q.c,0,0,99999)),n:Math.round(n(q.n,0,0,99))}}
  {const q=o.cx||{};for(const id of ['p5','n5','bw3','noheal','swap4','l5','s5','h10','fk','col3','d3','awk'])if(q[id])f.cx[id]=1}
  {const q=o.today;if(q&&typeof q.d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(q.d))f.today={d:q.d,best:Math.round(n(q.best,0,0,1e9)),clr:q.clr?1:0}}
@@ -625,8 +627,11 @@ function startCycle(){SURV=null;FRIEND=null;fxReset();
  fx=[];wobble=0;boss=null;bossOn=false;mid=null;allies=[];lock=null;ko=null;talk=null;sectTag=null;curSect=-1;camX=0;shake=0;hitstop=0;pendingLv=0;
  for(const b of document.querySelectorAll('#pad [data-k]'))b.classList.toggle('lock',(b.dataset.k in UNL)&&!unl(player,b.dataset.k));
  {const nk=Object.keys(UNL).find(k=>UNL[k]===DL()&&DL()>1);newSk=nk?{s:`새 스킬 개봉: ${CH[role][SKN[nk]]} (${SKEY[nk]})`,d:`보스도 이제 「${CH[OPP[role]][SKN[nk]]}」 스킬을 쓴다.`}:null}
+ {const c=compOf(role);if(c)addAlly(c)}
+ for(const n of[10,20])if(thrOn(n)&&!S.thr['n'+n]){S.thr['n'+n]=1;save();toasts.push({t:260,s:`문턱 ${n}을 넘었다 · ${THRN[n][0]}`,d:THRN[n][1]})}
  player.fresh=OPEN_ORDER.some(k=>unl(player,k)&&!player.sk.slot[k]);
- banner={t:170,a:`루프 ${S.cycle}`,b:(role==='hero'?'용사가 되어 밤의 심연 녹티스로':'마왕이 되어 낮의 왕국 루미나로')+(PAST?' · 지나온 길':'')};
+ const thH=(()=>{const d=DL(),T=[10,20,30].find(n=>d>=n-3&&d<n&&(S.dmax||0)<n);return T?`문턱까지 ${T-d}`:''})();
+ banner={t:170,sk:thH||undefined,a:`루프 ${S.cycle}`,b:(role==='hero'?'용사가 되어 밤의 심연 녹티스로':'마왕이 되어 낮의 왕국 루미나로')+(PAST?' · 지나온 길':'')};
  mode='play';ov.innerHTML='';
  if(S.cycle>1)offerUpgrade('역전 보너스','새 몸에 깃든 힘 하나를 고르세요');
 }
@@ -794,7 +799,25 @@ const MIDSD={vesper:'심연에서 불이 켜진 하나뿐인 거리. 끝까지 �
 const TKQ={vesper:'거기 서. 불은 내가 켠다.',nenia:'쉿. 다들 자고 있어.',alba:'불 끄러 왔습니다. …어, 끌 불이 없는 분이네요.',bella:'종지기 벨라! 밤 접근, 타종합니다!'};
 const IGA2=k=>({mira:'가',iris:'가',vesper:'가',nenia:'가',alba:'가',bella:'가'})[k]||'가';
 /* 처음 만나는 순서는 정해져 있다. 다 만난 뒤에는 동행이 아닌 아이 중에서, 바로 전에 만난 아이는 되도록 피해서 */
-function compOf(r){return null}
+/* T-4 문턱: 깬 가장 깊은 난이도 루프(S.dmax)가 기준. 환생해도 남는다 */
+const thrOn=n=>(S.dmax||0)>=n&&!SURV&&!DAILY&&!FRIEND;
+const THRN={10:['동행','문턱을 넘었다. 이제 되감겨도 혼자 걷지 않는다.'],20:['둘이서','문턱이 넓어졌다. 둘이 같이 건넌다.'],30:['둘이 막아선다','문턱에 둘이 서 있다. 둘 다 너를 안다.']};
+const TKJ={mira:'이번엔 처음부터 따라가 줄게. 지루하면 배신인 건 그대로야.',vesper:'교대가 안 오니까 내가 간다. 처음부터.',nenia:'이제 처음부터 같이 갈래. 어차피 깨면 네 옆이야.',iris:'오늘부터는 처음부터 지켜보겠습니다! 처음이 어딘지는 모르겠지만요.',alba:'교대가 안 오니 제가 가겠습니다. 처음부터요.',bella:'정각부터 동행하겠습니다! 루프 시작이 정각입니다!'};
+const TKLV={mira:'흥, 갈아타시겠다? 배신은 내 전문인데.',vesper:'등은 켜 둘게.',nenia:'…응. 자고 있을게.',iris:'다녀오세요! 뜰은 제가 지킬게요.',alba:'퇴근합니다. 내일 봬요. 내일이 오면요.',bella:'대기하겠습니다! 정각에 뵙죠!'};
+function compOf(r){return thrOn(10)&&S.comp&&TKS[r].includes(S.comp[r])?S.comp[r]:null}
+function allySay(k,line,t=220){const a=allies.find(q=>q.k===k);if(a&&line){a.bub=line;a.talk=t}}
+/* 중간 보스를 이긴 뒤: 문턱 10 전에는 그대로, 넘은 뒤에는 동행을 정한다 */
+let tkWin=null;
+function tkAfter(k){const c=compOf(role);
+ if(!thrOn(10)){addAlly(k);return tkDone(k)}
+ if(!c){S.comp[role]=k;save();addAlly(k);allySay(k,TKJ[k]);return tkDone(k,{t:220,s:`${CH[k].nick}${IGA2(k)} 동행이 되었다.`,d:'다음부터 처음부터 함께 간다.'})}
+ tkWin=k;mode='tkc';const opt=[k,c];
+ ov.innerHTML=`<div class="box tkc"><h2>누구와 갈까</h2><p class="small">${thrOn(20)?'고른 아이와 다음 루프를 처음부터 시작한다. 둘 다 이 루프 끝까지는 함께 간다.':'고른 아이가 남은 길을 같이 가고, 다음부터 동행이 된다.'}</p><div class="row tkrow">${opt.map((q,i)=>`<button data-tk="${q}"${i?' class="alt"':''}><b>${CH[q].nick}와 ${i?'계속 간다':'간다'}</b><br><small>${CH[q].nick} · ${TKSK[q]}</small></button>`).join('')}</div><p class="small">숫자 1·2로도 고를 수 있어요.</p></div>`}
+function tkPick(q){const k=tkWin,c=S.comp[role];if(!k||mode!=='tkc')return;tkWin=null;ov.innerHTML='';const both=thrOn(20);S.comp[role]=q;save();let tag=null;
+ if(q===k){addAlly(k);if(!both){const a=allies.find(x=>x.k===c);if(a){a.bub=TKLV[c];a.talk=150;a.leave=150}}allySay(k,TKJ[k]);tag={t:220,s:`${CH[k].nick}${IGA2(k)} 동행이 되었다.`,d:both?`${CH[c].nick}도 이 루프 끝까지 함께 간다.`:'다음부터 처음부터 함께 간다.'}}
+ else{if(both){addAlly(k);tag={t:200,s:`${CH[k].nick}도 이 루프 끝까지 함께 간다.`,d:`다음 루프는 ${CH[c].nick}와 시작한다.`}}else tag={t:200,s:`${CH[k].nick}: “${TKLV[k]}”`,d:`${CH[c].nick}와 계속 간다.`}}
+ tkDone(k,tag)}
+function tkDone(k,tag){for(const z of zones)if(z.k==='mid'){z.st=2;mkFork(z)}lock=null;mode='play';sectTag=tag||{t:170,s:`${CH[k].nick}${IGA2(k)} 동료가 되었다!`,d:TKSK[k]};sfx(880,.3,'triangle',.05,200)}
 function pickMid(){const L=TKS[role],comp=compOf(role),un=L.filter(k=>!(S.met[k]>0)&&k!==comp);if(un.length)return un[0];let pool=L.filter(k=>k!==comp);const last=S.lm&&S.lm[role];if(pool.length>1&&last)pool=pool.filter(k=>k!==last);return pool[R()*pool.length|0]}
 /* 큰 기술은 한 번에 한 명만(문턱 30에서 둘이 겹치지 않게) */
 let tkTok=null;const tkFree=b=>!tkTok||tkTok===b||tkTok.hp<=0||!bossList().includes(tkTok);
@@ -820,22 +843,22 @@ function tkAI(b){const I={};if(b.intro>0){b.intro--;return I}
   if(ph==='air'){if(b.ground&&b.vy>=0){tkSlam(b);if(b.n2){b.n2=0;b.vy=-4.2;b.ground=false;return I}b.ph='rest';b.pt=48}return I}
   if(ph==='rest'){if(b.pt<=0)done();return I}
   face();if(b.atk>0)return I;
-  if(b.cb<=0&&adx<200&&tkFree(b)){b.ph='btel';b.pt=36;b.cb=300;tkTok=b;b.bub='기상—!';b.talk=50;sfx(700,.2,'triangle',.04,200);return I}
-  if(adx<30&&b.acool<=0){I.ap=1;return I}
+  if(b.cb<=0&&adx<200&&tkFree(b)){b.ph='btel';b.pt=36;b.cb=340;tkTok=b;b.bub='기상—!';b.talk=50;sfx(700,.2,'triangle',.04,200);return I}
+  if(adx<30&&b.acool<=0&&b.ca<=0){I.ap=1;b.ca=50;return I}
   go(20);return I}
  if(k==='alba'){b.tp=(b.tp||0)-1;
   if(ph==='dtel'){if(b.pt<=0){tkDark(b);b.ph='rest';b.pt=42}return I}
   if(ph==='rest'){if(b.pt<=0)done();return I}
   face();if(b.atk>0)return I;
-  if(b.cb<=0&&adx<220&&tkFree(b)){b.ph='dtel';b.pt=30;b.cb=260;tkTok=b;return I}
+  if(b.cb<=0&&adx<220&&tkFree(b)){b.ph='dtel';b.pt=30;b.cb=300;tkTok=b;return I}
   if(b.dcd<=0&&b.tp<=0&&(adx>160||adx<22)){if(adx<22)b.face=-b.face;I.dp=1;b.tp=170;if(half&&tkFree(b))b.cb=Math.min(b.cb,1);return I}
   if(adx<34&&b.acool<=0&&b.ca<=0){I.ap=1;b.ca=60;return I}
   go(28);return I}
  return I}
 function tkLamp(b,x){marks.push({x,y:GY,t:180,own:b,team:'e',dm:dmgOf(b)*.3,w:44,st:['burn',300],lamp:1});ring(x,GY-8,'#ff9a3d',22,14);sfx(400,.2,'triangle',.04,-200)}
 function tkNotes(b,n){for(let i=0;i<n;i++)shots.push({x:b.x+b.face*(8-i*20),y:b.y-16-(b.hov||0),vx:b.face*2,vy:0,r:4,dm:dmgOf(b)*.6,team:'b',life:220,kind:'note',wob:1,ph:i*1.3,hit:new Set(),onhit:o=>addSt(o,'daze',180,b)});sfx(587,.25,'triangle',.04,120)}
-function tkSlam(b){shake=Math.max(shake,6);burst(b.x,GY-2,'#f0c060',14);sfx(120,.3,'sawtooth',.06,-40);for(const dir of[-1,1])shots.push({x:b.x+dir*10,y:GY-6,vx:dir*3,vy:0,r:6,dm:dmgOf(b)*.9,team:'b',life:70,kind:'bwave',pierce:1,hit:new Set(),onhit:o=>addSt(o,'bind',48,b)})}
-function tkDark(b){const p=player,vol={w:0};for(let i=0;i<3;i++){const tx=p.x+(i-1)*34,T=50;shots.push({x:b.x+b.face*6,y:b.y-16,vx:(tx-b.x)/T,vy:-3,r:4,dm:dmgOf(b)*.45,team:'b',life:140,kind:'dark',grav:1,hit:new Set(),onhit:o=>{if(!vol.w){vol.w=1;addSt(o,'wither',1,b)}}})}sfx(240,.2,'sine',.04,-100)}
+function tkSlam(b){shake=Math.max(shake,6);burst(b.x,GY-2,'#f0c060',14);sfx(120,.3,'sawtooth',.06,-40);for(const dir of[-1,1])shots.push({x:b.x+dir*10,y:GY-6,vx:dir*3,vy:0,r:6,dm:dmgOf(b)*.7,team:'b',life:70,kind:'bwave',pierce:1,hit:new Set(),onhit:o=>addSt(o,'bind',48,b)})}
+function tkDark(b){const p=player,vol={w:0};for(let i=0;i<3;i++){const tx=p.x+(i-1)*34,T=50;shots.push({x:b.x+b.face*6,y:b.y-16,vx:(tx-b.x)/T,vy:-3,r:4,dm:dmgOf(b)*.35,team:'b',life:140,kind:'dark',grav:1,hit:new Set(),onhit:o=>{if(!vol.w){vol.w=1;addSt(o,'wither',1,b)}}})}sfx(240,.2,'sine',.04,-100)}
 function drawTk(b){const ph=b.ph,x=Math.round(b.x),y=Math.round(b.y-(b.hov||0)),h=b.h,f=b.face;g.save();
  if(ph==='ttel'){const k=1-b.pt/24;g.globalCompositeOperation='lighter';glow(x+f*30,y-20,4+k*8,'#ffb060',.5+k*.4);g.globalCompositeOperation='source-over'}
  else if(ph==='ltel'){g.globalCompositeOperation='lighter';glow(x+f*22,GY-6,10,'#ff9a3d',.5);g.globalCompositeOperation='source-over';txt('!',x,y-h-22,'#ffd27a',11,'center')}
@@ -1446,8 +1469,7 @@ function midWin(){marks=marks.filter(q=>q.own!==mid);tkTok=null;S.cnt.mid++;dq('
 function startTalk(){const k=mid.k;mid=null;mode='talk';const lines=[...LINES[k][S.met[k]>0?1:0]],ak=AFFK[k],stg=ak?S.st[ak]:99,nx=AFF[k]&&AFF[k][AFFN[stg]]?AFFN[stg]:0,cnt=S.met[k]+1;
  if(nx&&(cnt>=nx||(nx===12&&S.cycle>=12&&stg===3))){lines.push(AFF[k][nx]);talk={k,lines,i:0,c:0,aff:nx}}else talk={k,lines,i:0,c:0}}
 function talkNext(){if(!talk)return;playBGM(side);const s=talk.lines[talk.i];if(talk.c<s.length){talk.c=s.length;return}talk.i++;talk.c=0;
- if(talk.i>=talk.lines.length){const k=talk.k,af=talk.aff;talk=null;S.met[k]++;if(af){S.st[AFFK[k]]++;const G=GIFT[k];if(af===8&&G&&!S.st[G[0]]){S.st[G[0]]=1;newSk={s:G[3],d:G[2]}}}save();skUnlock('잊었던 재주가 돌아왔다');addAlly(k);
-  for(const z of zones)if(z.k==='mid'){z.st=2;mkFork(z)}lock=null;mode='play';sectTag={t:170,s:`${CH[k].nick}${IGA2(k)} 동료가 되었다!`,d:TKSK[k]};sfx(880,.3,'triangle',.05,200)}}
+ if(talk.i>=talk.lines.length){const k=talk.k,af=talk.aff;talk=null;S.met[k]++;if(af){S.st[AFFK[k]]++;const G=GIFT[k];if(af===8&&G&&!S.st[G[0]]){S.st[G[0]]=1;newSk={s:G[3],d:G[2]}}}save();skUnlock('잊었던 재주가 돌아왔다');tkAfter(k)}}
 /* W-4 큰 무리: 난이도 루프 10부터 3루프마다 한 웨이브 +1(최대 14). 화면에 16마리를 넘기면 나머지는 기다렸다 나온다 */
 const bigExtra=()=>DL()>=10?Math.floor((DL()-10)/3)+1:0,ONSCR=16;
 const zoneAlive=z=>foes.filter(f=>!f.dead&&!f.sleep&&f.act&&f.k!=='nomeba'&&f.x>z.x-30&&f.x<z.x+W+30).length;
@@ -1478,8 +1500,8 @@ function drawForks(){for(const f of forks){if(f.done)continue;for(const d of f.d
 /* T장: 동료 여럿. 역할마다 재주 하나(쏜다·표식·몬다). 동료가 건 상태는 플레이어가 건 것으로 친다 */
 const ALLYCD={mark:180,herd:360};
 function addAlly(k,x){if(!CH[k]||allies.some(a=>a.k===k||PAIR[a.k]===k)||(mid&&PAIR[mid.k]===k))return null;const a=mkActor(k,{...CH[k].base},.9,'p');a.x=x!=null?x:player.x-20*(allies.length+1)*player.face;a.y=player.y;a.cool=30;a.lineT=300;a.ab=TKR[k]==='herd'?150:60;allies.push(a);return a}
-function stepAllies(){allies.forEach((a,i)=>stepAlly1(a,i))}
-function stepAlly1(a,i){a.t++;if(a.cast>0)a.cast--;if(a.lineT>0&&--a.lineT===0){a.bub=loopLine(a.k);a.talk=200}if(a.talk>0)a.talk--;
+function stepAllies(){allies.forEach((a,i)=>stepAlly1(a,i));if(allies.some(a=>a.gone))allies=allies.filter(a=>!a.gone)}
+function stepAlly1(a,i){if(a.leave>0){a.t++;if(a.talk>0)a.talk--;a.vx=0;if(--a.leave<=0)a.gone=1;return}a.t++;if(a.cast>0)a.cast--;if(a.lineT>0&&--a.lineT===0){a.bub=loopLine(a.k);a.talk=200}if(a.talk>0)a.talk--;
  const fl=a.k==='mira'||a.k==='nenia',tx=player.x-player.face*22*(i+1),ty=player.y-(fl?12:0)+Math.sin(a.t*.07+i*1.7)*2;a.vx=(tx-a.x)*.08;a.x+=a.vx;a.y+=(ty-a.y)*.12;a.ground=!fl;
  if(Math.abs(a.vx)<.3)a.face=player.face;
  const rl=TKR[a.k]||'shoot';
@@ -1506,11 +1528,11 @@ function die(again){if(SURV&&!again)return survOver(0);if(DAILY&&!again)return d
  <div class="row"><button class="alt" data-a="title">타이틀로</button></div></div>`}
 const statCard=(k,st,label,eq)=>`<div class="sc"><small>${label}</small><h3 style="color:${CH[k].col}">${CH[k].name} · Lv.${st.lv}</h3><small>${CH[k].title}</small><dl><dt>체력</dt><dd>${st.hp}</dd><dt>공격력</dt><dd>${st.atk}</dd><dt>속도</dt><dd>${(+st.spd).toFixed(2)}</dd><dt>점프</dt><dd>${(+st.jmp).toFixed(2)}</dd><dt>스킬 쿨</dt><dd>${(st.cd/60).toFixed(1)}초</dd><dt>흡혈</dt><dd>${Math.round(st.ls*100)}%</dd></dl>${eqLine(eq)}</div>`;
 function habitLine(k){const h=S.hab[k],tot=h.atk+h.skill+h.jump+h.dash,p=v=>Math.round(v/tot*100)+'%';return`공격 ${p(h.atk)} · 스킬 ${p(h.skill)} · 점프 ${p(h.jump)} · 대시 ${p(h.dash)}`}
-function doSwap(){cxWin();if(!SURV&&!DAILY&&!FRIEND)S.dmax=Math.max(S.dmax||0,DL());playBGM('title');S.cnt.boss++;dq('boss');
+function doSwap(){cxWin();const dm0=S.dmax||0;if(!SURV&&!DAILY&&!FRIEND)S.dmax=Math.max(S.dmax||0,DL());const thX=[10,20].find(n=>dm0<n&&(S.dmax||0)>=n&&!SURV&&!DAILY&&!FRIEND);if(thX)S.thr['n'+thX]=1;playBGM('title');S.cnt.boss++;dq('boss');
  const prev=role;S.stats[prev]={...player.bs};S.sk[prev]={slot:{...player.sk.slot},lv:{...player.sk.lv}};S.inv[prev]=JSON.parse(JSON.stringify(run));S.role=OPP[prev];S.best=Math.max(S.best,S.cycle);S.cycle++;S.dc=DL()+1;S.gold=gold;save();achCheck();mode='swap';
  ov.innerHTML=`<div class="box"><h2>역전!</h2><p class="tag">${pickOne(SWAP_LINES)}</p><p>이제 당신은 <b style="color:${CH[S.role].col}">${CH[S.role].name}</b>.</p>
  <div class="swap">${statCard(prev,S.stats[prev],'방금까지의 당신 → 다음 보스',S.inv[prev].eq)}<div class="arrow">⇄</div>${statCard(S.role,S.stats[S.role],'쓰러뜨린 보스 → 당신의 새 몸',S.inv[S.role].eq)}</div>
- <p class="scout"><b>이번 보스: 지난 루프의 나</b> · ${CH[prev].name} · ${scoutList(prev,S.dc)}</p>
+ ${thX?`<p class="tag amber">문턱 ${thX}을 넘었다 · ${THRN[thX][0]}<br><span class="small">${THRN[thX][1]}</span></p>`:''}<p class="scout"><b>이번 보스: 지난 루프의 나</b> · ${CH[prev].name} · ${scoutList(prev,S.dc)}</p>
  <p class="small">다음 보스는 당신이 ${CH[prev].name}(으)로 보인 습관을 따라 싸웁니다: ${habitLine(prev)}</p>
  <div class="row"><button data-a="start" data-primary>루프 ${S.cycle} 시작</button></div></div>`;
  const b=ov.querySelector('[data-primary]');if(b)b.focus({preventScroll:true})}
@@ -1657,7 +1679,7 @@ function skPanel(from){if(from){skFrom=from;skSel=null}const p=player,w=p.k,scou
  <div class="bag">${SLOTS.map(cell).join('')}</div>
  ${stored.length?`<p class="small">보관 중 (레벨은 기억해요)</p><div class="bag">${stored.map(id=>{const st=skStar(p,id);return`<button class="item" data-skput="${id}" ${skSel?'':'disabled'}><div class="it"><b style="color:${SK[id].col}">${skName(id,st)} Lv.${p.sk.lv[id]}${stars(st)}</b><span>${skDesc(p,id)}</span></div></button>`}).join('')}</div>`:''}
  ${rest.length?`<p class="small">아직 없는 스킬</p><div class="bag">${rest.map(id=>{const st=skStar(p,id),ok=skAvail(w,id);return`<div class="item"><div class="it"><small>${ok?'레벨업 카드로 나와요':'잠김 · '+(SK[id].ut||'')}</small><b>${ok?skName(id,st)+stars(st):'???'}</b>${ok?`<span>${skDesc(p,id,1)}</span>`:''}</div></div>`}).join('')}</div>`:''}
- <div class="row"><button class="alt" data-a="sk-back" data-primary>돌아가기</button></div></div>`}
+ ${allies.length?`<p class="small">${allies.filter(a=>!a.leave).map(a=>`동료: ${CH[a.k].nick} · ${TKSK[a.k]}`).join('<br>')}</p>`:''}<div class="row"><button class="alt" data-a="sk-back" data-primary>돌아가기</button></div></div>`}
 function pauseMenu(){ctlOpen=null;ov.innerHTML=`<div class="box"><h2>일시정지</h2><p>${SURV?`무한 매복 · 웨이브 ${SURV.w}`:FRIEND?'친구 보스':DAILY?'오늘의 루프':`루프 ${S.cycle}`} · ${CH[role].name} Lv.${player.st.lv}</p><div class="row"><button data-a="resume" data-primary>계속하기</button></div><div class="row"><button class="alt" data-a="sk-open">스킬</button><button class="alt" data-a="inv-open">장비</button><button class="alt" data-a="ctl-open">조작</button></div><div class="row">${SURV?'<button class="alt" data-a="surv-quit">그만두기 · 기록 남기기</button>':'<button class="alt" data-a="title">타이틀로</button>'}</div></div>`}
 function togglePause(){if(mode==='play'){mode='pause';pauseMenu()}else if(mode==='pause'){mode='play';ov.innerHTML=''}}
 ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;audioInit();
@@ -1677,6 +1699,7 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.ts!=null){const [k,v]=b.dataset.ts.split(':');tset[k]=k==='lefty'?+v:v;tSave();return reCtl()}
  if(b.dataset.auto!=null){const k=b.dataset.auto;flipAuto(k);return reCtl()}
  if(b.dataset.dq!=null)return claimDQ(+b.dataset.dq);if(b.dataset.tab!=null)return dexPanel(b.dataset.tab);
+ if(b.dataset.tk!=null)return tkPick(b.dataset.tk);
  const a=b.dataset.a;if(a==='full'){goFull();return}if(a==='ch-cut'&&mode==='choice'){ov.innerHTML='';boss.inv=0;return win()}if(a==='ch-spare'&&mode==='choice')return spare();if(a==='idle'){const v=Math.floor(S.idleG||0);if(v>0){S.gold+=v;S.idleG=0;S.cnt.idle++;save();achCheck();acMsg=`네가 없는 동안, 저쪽의 네가 벌어 두었다. (+${v} G)`;sfx(660,.2,'triangle',.05,400)}return title()}
  if(a==='fr-open'){if(frOk())frPanel();return}if(a==='ch-open')return chPanel();if(a==='set-open')return setPanel();if(a==='ctl-open'&&mode==='pause')return ctlPanel();if(a==='ctl-back'&&mode==='pause')return pauseMenu();if(a==='fr-k'){frK=b.dataset.k==='lord'?'lord':'hero';for(const x of ov.querySelectorAll('[data-a=fr-k]'))x.classList.toggle('alt',x.dataset.k!==frK);return}if(a==='fr-copy'||a==='fr-link'){const nk=document.getElementById('frnick'),c=frMake(frK,nk?nk.value:'');copyText(a==='fr-link'?`${GAME_URL}#boss=${c}`:c,document.getElementById('frmsg1'));return}if(a==='fr-go'){const t=document.getElementById('frin'),c=frRead(t?t.value:'');if(!c){const m=document.getElementById('frmsg2');if(m)m.textContent='읽을 수 없는 코드';return}frLast=c;return startFriend(c)}if(a==='fr-ask-go'){const c=frCur;frCur=null;if(c&&!c.bad&&frOk()){frLast=c;return startFriend(c)}return title()}if(a==='fr-later'){frCur=null;return title()}if(a==='fr-again'){if(frLast)return startFriend(frLast);return title()}
  if(a==='dl-start'){if(dlOk())startDaily();return}if(a==='dl-copy'){copyText(dailyText(dLast),document.getElementById('dlmsg'));return}if(a==='surv'){if(survOk())startSurv();return}if(a==='surv-quit'&&SURV&&mode==='pause')return survOver(1);if(a==='sk-open'&&mode==='pause')return skPanel('pause');if(a==='sk-inv'&&mode==='inv')return skPanel('inv');if(a==='sk-back'){tApply();if(skFrom==='dead'){if(cp)cp.sk=cl(player.sk);else{S.sk[role]={slot:{...player.sk.slot},lv:{...player.sk.lv}};save()}return die(1)}return skFrom==='inv'?invPanel():pauseMenu()}if(a==='dead-sk'&&mode==='dead'){player.sk=cp?cl(cp.sk):skFor(role);if(!player.sk.star)player.sk.star=S.skx.star[role];return skPanel('dead')}if(a==='rs-back'&&mode==='lvl')return cardsHtml();if(a==='daily')return dailyPanel();if(a==='dex')return dexPanel();if(a==='dex-back')return title();
@@ -1724,6 +1747,7 @@ function tick(){t++;tTick();
  if(P.b&&(mode==='play'||mode==='inv'))toggleInv();
  if(P.m)toggleMusic();if(P.t&&mode==='play')toggleCtrl();
  if(mode==='lvl')for(const n of['1','2','3'])if(P[n])pick(+n-1);
+ if(mode==='tkc')for(const n of['1','2','3'])if(P[n]){const b=ov.querySelectorAll('[data-tk]')[+n-1];if(b)b.click()}
  if(mode==='play')update();
  else if(mode==='ko'){ko.t--;stepParts();const w=ko.who;if(ko.t%8===0)burst(w.x+(R()-.5)*30,w.y-10-R()*w.h,R()<.5?'#fff3b0':CH[w.k].col,10);if(ko.t<=0){const f=ko.after;ko=null;f()}}
  else if(mode==='smith'){stepParts();if(smith){smith.t++;if(smith.poseT>0&&!smith.busy&&--smith.poseT===0)smith.pose=''}if(P.p||P.b)closeSmith()}
@@ -1912,7 +1936,7 @@ function render(){
  drawBG(camX);g.save();g.translate(Math.round(-camX)+sx,sy);if(throneOn&&bossOn&&ART.sprites.throne){const A=ART.sprites.throne,h=96,w=A.im.width*h/A.im.height;g.globalAlpha=.85;g.drawImage(A.im,L+ARENA/2-w/2+40,GY-h+2,w,h);g.globalAlpha=1}drawWorld();
  drawForks();for(const f of foes)if(!f.dead&&f.act){drawFoe(f);drawSts(f)}if(smith)drawSmith();
  for(const b of[mid,boss]){if(!b)continue;const dy=ko&&ko.who===b;if(b.hp>0||dy&&ko.t>20){if(dy)g.globalAlpha=ko.t%6<3?1:.4;drawActor(b);g.globalAlpha=1;if(b.hp>0){drawGuard(b);drawSts(b);if(b!==boss)drawTk(b)}}}
- for(const a of allies){drawActor(a);if(a.talk>0&&a.bub)bubble(a.bub,a.x,a.y-a.h-10)}drawActor(player);drawGuard(player);drawSts(player);for(const s of shots)drawShot(s);drawFx2();
+ for(const a of allies){if(a.leave)g.globalAlpha=Math.min(1,a.leave/40);drawActor(a);g.globalAlpha=1;if(a.talk>0&&a.bub)bubble(a.bub,a.x,a.y-a.h-10)}drawActor(player);drawGuard(player);drawSts(player);for(const s of shots)drawShot(s);drawFx2();
  for(const q of parts){if(q.glow){g.globalCompositeOperation='lighter';g.globalAlpha=Math.min(1,q.t/10);g.fillStyle=q.c;g.fillRect(q.x-.5,q.y-.5,1.2,1.2);g.globalAlpha=1;g.globalCompositeOperation='source-over'}else{g.fillStyle=q.c;g.fillRect(Math.round(q.x),Math.round(q.y),q.s,q.s)}}
  g.globalCompositeOperation='lighter';for(const f of fx){const k=1-f.t/f.T;g.globalAlpha=f.t/f.T;g.strokeStyle=f.c;g.lineWidth=1.4*(1-k)+.4;g.beginPath();g.arc(f.x,f.y,2+f.max*k,0,7);g.stroke()}g.globalAlpha=1;g.globalCompositeOperation='source-over';
  for(const n of nums)txt(String(n.v),Math.round(n.x),Math.round(n.y),n.c,9,'center');

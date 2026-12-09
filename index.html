@@ -128,9 +128,9 @@ body.touch .tc.off{visibility:hidden}
 .tc .rc .sk.lock span{opacity:.45}.tc .rc .sk.lock::before{content:'🔒';position:absolute;bottom:calc(4px*var(--s));font-size:calc(11px*var(--s));pointer-events:none}
 .tc .rc .sk.auto::after{content:'A';position:absolute;top:calc(2px*var(--s));right:calc(4px*var(--s));width:15px;height:15px;border-radius:50%;background:#1f6f3a;color:#bfffd6;font-size:9px;line-height:15px;text-align:center;pointer-events:none}
 .tc .rc .ctx{display:none;opacity:.8;background:rgba(170,90,20,.95);font-size:calc(12px*var(--s))}.tc .rc .ctx.show{display:flex}
-.tc .rc .atk{display:none}.tc.manual .rc .atk{display:flex}
+.tc .rc .atk{display:flex}
 .tc .tr{position:absolute;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));width:40px;height:88px;pointer-events:none}
-.tc .tr button{position:absolute;right:0;width:40px;height:40px;border-radius:10px;font-size:11px;opacity:.6}.tc .tr button.hid{display:none}.tc .tr button[data-t=b]{top:0}.tc .tr button[data-t=p]{top:48px}
+.tc .tr button{position:absolute;right:0;width:40px;height:40px;border-radius:10px;font-size:11px;opacity:.6}.tc .tr button.hid{display:none}.tc .md{width:68px;height:32px;border-radius:16px;font-size:11px;opacity:.75;background:rgba(31,111,58,.92);box-shadow:0 0 0 2px #7dffb0}.tc.manual .md{background:rgba(110,80,20,.92);box-shadow:0 0 0 2px #ffd75e}.tc .md.hid{display:none}.tc .md.on{opacity:1}.tc .tr button[data-t=b]{top:0}.tc .tr button[data-t=p]{top:48px}
 .tc .mz::before{content:'◀ 밀어서 이동 ▶';position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);width:calc(110px*var(--s));height:calc(110px*var(--s));border-radius:50%;border:2px dashed rgba(255,255,255,calc(var(--o)*.35));color:rgba(255,255,255,calc(var(--o)*.6));font-size:11px;display:flex;align-items:center;justify-content:center;text-align:center;pointer-events:none}
 .tc .mz.act::before,.tc.fixed .mz::before{display:none}
 .tc .rot{display:none;position:absolute;left:0;right:0;text-align:center;color:#c9b8dc;font-size:13px;pointer-events:none}
@@ -154,9 +154,10 @@ body.touch .tc.off{visibility:hidden}
  <div class="rc" id="rc"><div class="rz" id="rz"></div><button class="sk" data-t="s"><em>1</em><span>스킬</span></button><button class="sk" data-t="v"><em>2</em><span>스킬2</span></button><button class="sk" data-t="f"><em>3</em><span>스킬3</span></button><button class="sk" data-t="x"><em>4</em><span>회복</span></button>
   <button class="ctx" data-t="act"><span>강화</span></button><button class="big" data-t="j"><span>점프</span></button><button class="mid dash" data-t="h"><span>대시</span></button><button class="mid atk" data-t="a"><span>공격</span></button></div>
  <div class="tr" id="trc"><button data-t="b"><span>가방</span></button><button data-t="p"><span>Ⅱ</span></button></div>
+ <button data-t="m" class="md"><span>자동 공격</span></button>
  <div class="rot" id="rot">가로로 돌리면 더 크게 볼 수 있어요</div>
 </div>
-<div class="keys"><span><kbd>← →</kbd>이동</span><span><kbd>Space</kbd>점프(용사는 2단)</span><span><kbd>Z</kbd>공격</span><span><kbd>X</kbd>회복 스킬</span><span><kbd>C</kbd><kbd>V</kbd><kbd>F</kbd>스킬</span><span><kbd>Shift</kbd>대시</span><span><kbd>↓</kbd>+점프 발판 내려가기 · 마왕은 공중 ↓+공격 = 내려찍기</span><span><kbd>B</kbd>가방</span><span><kbd>P</kbd>일시정지</span><span><kbd>M</kbd>음악</span><span>쉬운 조작: 공격·스킬은 저절로 (일시정지에서 바꾸기)</span></div>
+<div class="keys"><span><kbd>← →</kbd>이동</span><span><kbd>Space</kbd>점프(용사는 2단)</span><span><kbd>Z</kbd>공격</span><span><kbd>X</kbd>회복 스킬</span><span><kbd>C</kbd><kbd>V</kbd><kbd>F</kbd>스킬</span><span><kbd>Shift</kbd>대시</span><span><kbd>↓</kbd>+점프 발판 내려가기 · 마왕은 공중 ↓+공격 = 내려찍기</span><span><kbd>B</kbd>가방</span><span><kbd>P</kbd>일시정지</span><span><kbd>M</kbd>음악</span><span><kbd>T</kbd>자동 공격 ↔ 수동 공격</span></div>
 
 <script>
 {
@@ -350,7 +351,7 @@ function loginPanel(){ovBack=mode==='pause'?'pause':'title';
 
 /* ---------- 입력 ---------- */
 const K={},P={};
-const MAP={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowDown:'d',KeyS:'d',ArrowUp:'j',KeyW:'j',KeyK:'j',Space:'j',KeyX:'x',KeyZ:'a',KeyJ:'a',KeyC:'s',KeyV:'v',KeyF:'f',KeyM:'m',KeyL:'s',ShiftLeft:'h',ShiftRight:'h',KeyI:'b',KeyB:'b',Tab:'b',Escape:'p',KeyP:'p',Enter:'e',Digit1:'1',Digit2:'2',Digit3:'3'};
+const MAP={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowDown:'d',KeyS:'d',ArrowUp:'j',KeyW:'j',KeyK:'j',Space:'j',KeyX:'x',KeyZ:'a',KeyJ:'a',KeyC:'s',KeyV:'v',KeyF:'f',KeyM:'m',KeyT:'t',KeyL:'s',ShiftLeft:'h',ShiftRight:'h',KeyI:'b',KeyB:'b',Tab:'b',Escape:'p',KeyP:'p',Enter:'e',Digit1:'1',Digit2:'2',Digit3:'3'};
 addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('textarea,input'))return;if(e.key&&e.key.length===1){typed=(typed+e.key.toLowerCase()).slice(-6);if(typed==='nomeba'&&mode==='title'){nomebaNext=true;acMsg='끅… 어디선가 술 냄새가 난다. 이번 루프에 누군가 나타날 것 같다.';title();sfx(200,.4,'sawtooth',.05,-80)}}const k=MAP[e.code];if(!k)return;if(e.target.closest&&e.target.closest('button')&&(k==='e'||k==='j'))return;e.preventDefault();if(!K[k])P[k]=1;K[k]=1;audioInit()});
 addEventListener('keyup',e=>{const k=MAP[e.code];if(k)K[k]=0});
 addEventListener('blur',()=>{for(const k in K)K[k]=0});
@@ -369,7 +370,7 @@ const TC={el:null,ptr:new Map(),joy:null};
 function tSave(){try{localStorage.setItem(TKEY,JSON.stringify(tset))}catch(e){}tApply()}
 const TSZ={s:.85,m:1,l:1.15,xl:1.3};
 // M-4 배치표: [버튼, 오른쪽에서, 아래에서, 지름] (배율 1, 화면 오른쪽 아래 구석 기준 중심 좌표)
-function tSpec(){const man=!easy();return[['j',60,60,88],[man?'a':'h',154,52,72],...(man?[['h',240,52,72]]:[]),['s',107,137,64],['v',163,193,64],['f',51,193,64],['x',107,249,64],['act',man?240:200,man?132:120,60]]}
+function tSpec(){const man=true;return[['j',60,60,88],[man?'a':'h',154,52,72],...(man?[['h',240,52,72]]:[]),['s',107,137,64],['v',163,193,64],['f',51,193,64],['x',107,249,64],['act',man?240:200,man?132:120,60]]}
 const TG={k:1,btn:[],W:0,H:0,sa:[0,0,0,0]};
 function tSafe(){let pr=document.getElementById('saprobe');if(!pr){pr=document.createElement('div');pr.id='saprobe';pr.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';document.body.appendChild(pr)}const c=getComputedStyle(pr);return[c.paddingTop,c.paddingRight,c.paddingBottom,c.paddingLeft].map(v=>parseFloat(v)||0)}
 function tLayout(){const el=TC.el;if(!el||!document.body.classList.contains('touch'))return;const W=innerWidth,H=innerHeight,land=W>H,sa=tSafe(),[st,sr,sb,sl]=sa;
@@ -387,9 +388,11 @@ function tLayout(){const el=TC.el;if(!el||!document.body.classList.contains('tou
  // 가방·일시정지: 가로는 오른쪽 위, 세로는 게임 화면 바로 밑
  const tr=el.querySelector('.tr'),rot=el.querySelector('.rot'),fr=document.getElementById('frame').getBoundingClientRect();
  if(land){tr.style.top='';}else{tr.style.top=(fr.bottom+8)+'px';rot.style.top=(fr.bottom+62)+'px';rot.style.bottom='auto'}
- const bag=tr.querySelector('[data-t=b]');bag.classList.remove('hid');
+ const mdb=el.querySelector('.md');if(land){mdb.style.left=(fr.left+fr.width*300/384-34)+'px';mdb.style.top=(8+st)+'px'}else{mdb.style.left=(W-sr-8-88-8-68)+'px';mdb.style.top=(fr.bottom+12)+'px'}
+ const icons=[...tr.querySelectorAll('button'),mdb].filter(b=>b.dataset.t!=='p');for(const b of icons)b.classList.remove('hid');
  const near=(e)=>{const r=e.getBoundingClientRect();return TG.btn.some(q=>{const dx=Math.max(r.left-q.cx,0,q.cx-r.right),dy=Math.max(r.top-q.cy,0,q.cy-r.bottom);return Math.hypot(dx,dy)-q.r<8})};
- if([...tr.querySelectorAll('button')].some(near))bag.classList.add('hid')}
+ for(const b of icons)if(near(b))b.classList.add('hid');if(near(tr.querySelector('[data-t=p]')))tr.querySelector('[data-t=b]').classList.add('hid');
+ const md=mdb.querySelector('span');if(md)md.textContent=easy()?'자동 공격':'수동 공격'}
 function tApply(){const el=TC.el;if(!el)return;el.style.setProperty('--o',tset.op==='l'?.22:.35);
  el.classList.toggle('lefty',!!tset.lefty);el.classList.toggle('fixed',tset.move==='fixed');el.classList.toggle('manual',!easy());
  for(const b of el.querySelectorAll('.sk')){const k=b.dataset.t;b.classList.toggle('auto',!!(easy()&&autoSk[k]));b.classList.toggle('lock',!!(player&&!unl(player,k)))}
@@ -406,11 +409,11 @@ function tBtn(t){return TG.btn.find(q=>q.t===t)}
 function tFixed(x,y){for(const b of TC.el.querySelectorAll('.fx')){const r=b.getBoundingClientRect(),m=16;if(x>=r.left-m&&x<=r.right+m&&y>=r.top-m&&y<=r.bottom+m)return b.dataset.t}return null}
 const SKT={s:1,v:1,f:1,x:1};
 function tPress(k){audioInit();if(k==='act'){P.d=1;return}if(!K[k])P[k]=1;K[k]=1}
-function tRelease(k){if(k&&k!=='act')K[k]=0}
+function tRelease(k){if(k&&k!=='act'&&k!=='m')K[k]=0}
 function tMoveKeys(q){const l=q.dir<0,r=q.dir>0;K.l=l?1:0;K.r=r?1:0;const d=!!q.down;if(d&&!K.d)P.d=1;K.d=d?1:0}
-function tTr(x,y){for(const b of TC.el.querySelectorAll('.tr button')){if(b.classList.contains('hid'))continue;const r=b.getBoundingClientRect(),m=6;if(x>=r.left-m&&x<=r.right+m&&y>=r.top-m&&y<=r.bottom+m)return b}return null}
+function tTr(x,y){for(const b of TC.el.querySelectorAll('.tr button,.md')){if(b.classList.contains('hid'))continue;const r=b.getBoundingClientRect(),m=6;if(x>=r.left-m&&x<=r.right+m&&y>=r.top-m&&y<=r.bottom+m)return b}return null}
 function tDown(e){if(e.pointerType==='mouse')return;e.preventDefault();const x=e.clientX,y=e.clientY,mz=TC.el.querySelector('.mz').getBoundingClientRect();
- const tb=tTr(x,y);if(tb){const k=tb.dataset.t;TC.ptr.set(e.pointerId,{type:'btn',k,b:tb});tb.classList.add('on');if(k==='p'){if(mode==='play')togglePause()}else tPress(k);return}
+ const tb=tTr(x,y);if(tb){const k=tb.dataset.t;TC.ptr.set(e.pointerId,{type:'btn',k,b:tb});tb.classList.add('on');if(k==='p'){if(mode==='play')togglePause()}else if(k==='m'){audioInit();if(mode==='play')toggleCtrl()}else tPress(k);return}
  const t=tPick(x,y);
  if(t==='none'){TC.ptr.set(e.pointerId,{type:'none'});return}
  if(t){const g=tBtn(t),q={type:'btn',k:t,b:g.b,t0:performance.now(),lf:false,inside:true};TC.ptr.set(e.pointerId,q);g.b.classList.add('on');
@@ -944,6 +947,8 @@ let ctrl=(()=>{try{return localStorage.getItem(CKEY)}catch(e){return null}})();
 let autoSk=(()=>{try{const o=JSON.parse(localStorage.getItem(AKEY2)||'{}');return{s:o.s!==0,v:o.v!==0,f:o.f!==0,x:o.x!==0}}catch(e){return{s:true,v:true,f:true,x:true}}})();
 const easy=()=>ctrl!=='manual';
 function setCtrl(c){ctrl=c;try{localStorage.setItem(CKEY,c)}catch(e){}padMode();tApply()}
+/* 게임 중 바로 바꾸기: 화면의 자동/수동 버튼, PC는 T */
+function toggleCtrl(){setCtrl(easy()?'manual':'easy');if(player){player.aa=0;nums.push({x:player.x,y:player.y-player.h-18,v:easy()?'자동 공격 · 자동 스킬':'수동 공격 · 직접 조작',t:70,c:easy()?'#7dffb0':'#ffd75e'})}sfx(easy()?740:520,.08,'square',.03,200)}
 function setAuto(k,v){autoSk[k]=v;try{localStorage.setItem(AKEY2,JSON.stringify({s:+autoSk.s,v:+autoSk.v,f:+autoSk.f,x:+autoSk.x}))}catch(e){}}
 /* 자동 대상: 노메바(직접 때려야 싸움이 시작된다, 4장)와 느메바(적이 아니다, 12장)는 빼고 */
 /* 잠긴 방(매복·중간 보스·보스) 안에서는 방 안의 적만 노린다 */
@@ -1060,7 +1065,7 @@ function tick(){t++;tTick();
  if(P.p&&(mode==='play'||mode==='pause'))togglePause();
  if(P.e&&mode!=='lvl'&&mode!=='talk'){const b=ov.querySelector('[data-primary]');if(b)b.click()}
  if(P.b&&(mode==='play'||mode==='inv'))toggleInv();
- if(P.m)toggleMusic();
+ if(P.m)toggleMusic();if(P.t&&mode==='play')toggleCtrl();
  if(mode==='lvl')for(const n of['1','2','3'])if(P[n])pick(+n-1);
  if(mode==='play')update();
  else if(mode==='ko'){ko.t--;stepParts();const w=ko.who;if(ko.t%8===0)burst(w.x+(R()-.5)*30,w.y-10-R()*w.h,R()<.5?'#fff3b0':CH[w.k].col,10);if(ko.t<=0){const f=ko.after;ko=null;f()}}

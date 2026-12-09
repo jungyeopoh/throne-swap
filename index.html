@@ -1477,14 +1477,15 @@ function setAuto(k,v){autoSk[k]=v;try{localStorage.setItem(AKEY2,JSON.stringify(
 /* 잠긴 방(매복·중간 보스·보스) 안에서는 방 안의 적만 노린다 */
 const autoFoes=()=>[...foes.filter(f=>!f.dead&&!f.sleep&&f.act&&f.k!=='nomeba'&&(!lock||(f.x>=lock.lo&&f.x<=lock.hi))),...bossList().filter(b=>!(b.mirror>0||b.thorn>0)),...mins.filter(m=>m.team!=='p'&&!m.dead)];
 const nomNear=(x,r,dir)=>foes.some(f=>f.k==='nomeba'&&!f.dead&&!f.sleep&&f.act&&Math.abs(f.x-x)<r&&(!dir||sgn(f.x-x)===dir));
-function autoInput(p,I){if(!easy()||p.hp<=0)return;const L0=autoFoes();if(!L0.length)return;
+function autoInput(p,I){if(!easy()||p.hp<=0)return;const L0=autoFoes(),NB=foes.filter(f=>f.k==='nomeba'&&!f.dead&&!f.sleep&&f.act&&(!lock||(f.x>=lock.lo&&f.x<=lock.hi))),LA=NB.length?[...L0,...NB]:L0;if(!LA.length)return;
  const near=(r,dir)=>L0.filter(o=>Math.abs(o.x-p.x)<r&&Math.abs((o.y-o.h/2)-(p.y-p.h/2))<60&&(!dir||sgn(o.x-p.x)===dir||Math.abs(o.x-p.x)<6));
- let tg=null,bd=1e9;for(const o of L0){const d=Math.abs(o.x-p.x)+Math.abs(o.y-p.y)*.5;if(d<bd){bd=d;tg=o}}
+ let tg=null,bd=1e9;for(const o of LA){const d=Math.abs(o.x-p.x)+Math.abs(o.y-p.y)*.5;if(d<bd){bd=d;tg=o}}
  const moving=I.l||I.r,busy=p.dash>0||p.hurt>0||p.slash>0;
  if(!moving&&!busy&&p.atk<=0&&tg&&bd<170)p.face=tg.x>p.x?1:-1;
  /* 자동 공격: 판정 범위에 적이 있을 때. 마왕 내려찍기는 자동으로 안 나간다 */
  if(!I.ap&&!busy&&p.atk<=0&&p.acool<=0&&!(p.d.slam&&!p.ground)){const b=atkBox(p),sb=smith?smithBody(smith):null;
-  if(L0.some(o=>hit(b,body(o)))&&!foes.some(f=>f.k==='nomeba'&&!f.dead&&f.act&&hit(b,body(f)))&&!(sb&&hit(b,sb))){I.ap=1;p.aa=1}}
+  if(LA.some(o=>hit(b,body(o)))&&!(sb&&hit(b,sb))){I.ap=1;p.aa=1}}
+ if(!L0.length)return;
  /* 자동 스킬: 한 번에 하나, 0.5초 간격 */
  if(p.agap>0){p.agap--;return}if(busy||p.atk>0)return;const fc=p.face,fire=k=>{I[k]=1;p.agap=30};
  const bossy=(boss&&bossOn&&boss.hp>0)||(mid&&mid.hp>0),C={p,near,fc,bossy,I,L0};
@@ -1494,7 +1495,7 @@ function autoInput(p,I){if(!easy()||p.hp<=0)return;const L0=autoFoes();if(!L0.le
  for(const k of ks){const D=SK[slotId(p,k)];if(D.auto&&D.auto(C))return fire(k+'p')}}
 /* ---------- 제단·샘터 체크포인트, 골드 절반 (기획서 3-6, 설정집 16장) ---------- */
 const cl=o=>JSON.parse(JSON.stringify(o));
-function saveCP(sh){if(DAILY)return;try{cp={sk:cl(player.sk),rev:revUsed,x:sh.x,bs:cl(player.bs),run:cl(run),gold,earned,ally:ally?ally.k:null,foes:cl(foes),items:cl(items),zones:zones.map(z=>({...cl({...z,live:[]})})),smith:smith?cl({...smith,swing:null}):null,shrines:cl(shrines),forks:cl(forks),cur:curSect};nums.push({x:sh.x,y:GY-46,v:'이 자리를 기억했다',t:80,c:'#d8cbe6'})}catch(e){cp=null;noteErr(e)}}
+function saveCP(sh){if(DAILY)return;try{cp={sk:cl(player.sk),rev:revUsed,x:sh.x,bs:cl(player.bs),run:cl(run),gold,earned,ally:ally?ally.k:null,foes:cl(foes.filter(f=>!f.dead).map(f=>({...f,zone:null,sts:f.sts?{...f.sts,wsrc:null}:f.sts}))),items:cl(items),zones:zones.map(z=>({...cl({...z,live:[]})})),smith:smith?cl({...smith,swing:null}):null,shrines:cl(shrines),forks:cl(forks),cur:curSect};nums.push({x:sh.x,y:GY-46,v:'이 자리를 기억했다',t:80,c:'#d8cbe6'})}catch(e){cp=null;noteErr(e)}}
 function restoreCP(){if(!cp)return startCycle();fxReset();S.cnt.cp++;achCheck();const c=cp;run=cl(c.run);revUsed=c.rev||0;gold=c.gold;earned=c.earned;
  player=mkActor(role,pbuf(eff(c.bs,run.eq)),1,'p');player.bs=cl(c.bs);player.sk=cl(c.sk);player.x=c.x;player.y=GY;player.sx=c.x;player.sy=GY;
  foes=cl(c.foes);items=cl(c.items);zones=cl(c.zones);smith=c.smith?cl(c.smith):null;shrines=cl(c.shrines);forks=cl(c.forks||[]);curSect=c.cur;

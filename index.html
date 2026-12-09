@@ -168,7 +168,7 @@ body.touch .tc.off{visibility:hidden}
 <div class="keys"><span><kbd>← →</kbd>이동</span><span><kbd>Space</kbd>점프(용사는 2단)</span><span><kbd>Z</kbd>공격</span><span><kbd>C</kbd><kbd>V</kbd><kbd>F</kbd><kbd>X</kbd> 또는 <kbd>1</kbd>~<kbd>4</kbd> 스킬 칸 1~4</span><span><kbd>Shift</kbd>대시</span><span><kbd>↓</kbd>+점프 발판 내려가기 · 마왕은 공중 ↓+공격 = 내려찍기</span><span><kbd>B</kbd>장비</span><span><kbd>P</kbd>일시정지</span><span><kbd>M</kbd>음악</span><span><kbd>T</kbd>자동 공격 ↔ 수동 공격</span></div>
 
 <script>
-const BUILD={v:53,at:'12월 10일 07:24'};
+const BUILD={v:54,at:'12월 10일 07:27'};
 {
 const W=384,H=216,GY=184,ARENA=384,RS=3;
 const cv=document.getElementById('cv'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
@@ -717,7 +717,7 @@ function startSurv(){DAILY=null;FRIEND=null;PAST=false;fxReset();role=S.role;pad
  solids=[{x:-200,y:GY,w:W+400,h:40}];foes=[];items=[];spikes=[];zones=[];shrines=[];sects=[];forks=[];smith=null;L=99999;shots=[];parts=[];nums=[];
  run=JSON.parse(JSON.stringify(S.inv[role]||{bag:[],eq:{}}));revUsed=0;gold=S.gold||0;G0=gold;earned=0;cp=null;dailyEnsure();
  player=mkActor(role,pbuf(eff(S.stats[role],run.eq)),1,'p');player.bs={...S.stats[role]};player.sk=skFor(role);player.x=W/2;player.sx=W/2;
- fx=[];wobble=0;boss=null;bossOn=false;mid=null;mid2=null;midW=[];allies=[];shades=[];mate=null;lock={lo:0,hi:W};ko=null;talk=null;sectTag=null;curSect=-1;camX=0;shake=0;hitstop=0;pendingLv=0;newSk=null;
+ fx=[];wobble=0;boss=null;bossOn=false;mid=null;mid2=null;midW=[];allies=[];shades=[];mate=null;lock={lo:0,hi:W};ko=null;talk=null;sectTag=null;curSect=-1;camX=0;shake=0;hitstop=0;pendingLv=0;newSk=null;cin=null;
  SURV={w:0,cleared:0,live:[],gap:150,t:0,kills:0};S.surv.n++;save();
  banner={t:150,a:'무한 매복',b:`${SN[side].amb} · 끝없이 몰려온다. 얼마나 버틸까.`};mode='play';ov.innerHTML=''}
 function survWave(){const sv=SURV;sv.w++;const n=sv.w,sc=FSC()*(1+.05*(n-1)),pack=n%5===0,cnt=pack?Math.min(6,2+Math.floor(n/5)):Math.min(14,2+n+bigExtra()),kinds=['walker','shooter','walker','flyer'];
@@ -754,7 +754,7 @@ function startDaily(){const D=dayInfo(dayOverride),h=hashStr('throne-'+D.key);SU
  DAILY={day:D,t:0,seed:(h%2147483646)+1,rc:mulberry(h^0x9e3779b9)};role=D.role;side=SIDE[role];padMode();playBGM(side);buildStage();shots=[];parts=[];nums=[];
  run={bag:[],eq:{}};revUsed=0;gold=0;G0=0;earned=0;cp=null;
  player=mkActor(role,{...DSTAT[role]},1,'p');player.bs={...DSTAT[role]};player.sk=dailySk(role);player.sk.star={};player.x=40;
- fxReset();wobble=0;boss=null;bossOn=false;mid=null;mid2=null;midW=[];allies=[];shades=[];mate=null;lock=null;ko=null;talk=null;sectTag=null;curSect=-1;camX=0;shake=0;hitstop=0;pendingLv=0;newSk=null;player.fresh=false;
+ fxReset();wobble=0;boss=null;bossOn=false;mid=null;mid2=null;midW=[];allies=[];shades=[];mate=null;lock=null;ko=null;talk=null;sectTag=null;curSect=-1;camX=0;shake=0;hitstop=0;pendingLv=0;newSk=null;cin=null;player.fresh=false;
  banner={t:170,a:`오늘의 루프 · ${D.m}/${D.d}`,b:'오늘 하루는 누구에게나 같다.'};mode='play';ov.innerHTML=''}
 const fmtT=f=>{const s=Math.floor(f/60);return`${Math.floor(s/60)}분 ${String(s%60).padStart(2,'0')}초`};
 const GAME_URL=/(^|\.)github\.io$/.test(location.hostname)||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?location.href.split('#')[0]:'https://jungyeopoh.github.io/throne-swap/';
@@ -814,7 +814,7 @@ function startFriend(c){DAILY=null;SURV=null;PAST=false;fxReset();role=S.role;si
  solids=[{x:-200,y:GY,w:ARENA+400,h:40}];foes=[];items=[];spikes=[];zones=[];shrines=[];sects=[];forks=[];smith=null;L=0;shots=[];parts=[];nums=[];
  run=JSON.parse(JSON.stringify(S.inv[role]||{bag:[],eq:{}}));revUsed=0;gold=0;G0=0;earned=0;cp=null;
  player=mkActor(role,pbuf(eff(S.stats[role],run.eq)),1,'p');player.bs={...S.stats[role]};player.sk=skFor(role);player.x=70;player.sx=70;
- fx=[];wobble=0;mid=null;mid2=null;midW=[];allies=[];shades=[];mate=null;ko=null;talk=null;sectTag=null;curSect=-1;camX=0;shake=0;hitstop=0;pendingLv=0;newSk=null;throneOn=0;
+ fx=[];wobble=0;mid=null;mid2=null;midW=[];allies=[];shades=[];mate=null;ko=null;talk=null;sectTag=null;curSect=-1;camX=0;shake=0;hitstop=0;pendingLv=0;newSk=null;cin=null;throneOn=0;
  bossOn=true;lock={lo:0,hi:ARENA};const bk=c.k,bs=eff(c.st,c.eq);
  const st={...bs,hp:Math.round(bs.hp*2.2),atk:+(bs.atk*.8).toFixed(1),spd:bs.spd*.85,jmp:bs.jmp*1.05,cd:Math.round(bs.cd*1.4),ls:0};
  boss=mkActor(bk,st,1.5,'b');boss.sk=cl(c.sk);boss.hab={...c.hab};boss.cd3=240;boss.cd4=300;boss.x=ARENA-60;boss.face=-1;boss.intro=100;boss.wind=bk==='hero'?12:8;
@@ -1332,7 +1332,7 @@ function mkKeeper(id,x,sc){const D=KP[id],f=mkFoe(D.k,x,sc);f.kp=id;f.max=Math.r
 function spawnKeepers(z){const n=kpCount(),sc=FSC()*sectUp(Math.max(0,sects.findIndex(q=>q.x===z.x))),ids=kpPick(n);z.live=[];
  ids.forEach((id,i)=>{const f=mkKeeper(id,z.x+W-70-i*56,sc);f.zone=z;f.pt=50+i*80;f.face=-1;foes.push(f);z.live.push(f);burst(f.x,f.y-f.h/2,'#f2c14e',16);ring(f.x,f.y-f.h/2,'#f2c14e',30,18)});
  for(let i=0;i<n*2;i++){const k=['walker','shooter','flyer'][i%3],f=mkFoe(k,z.x+(i%2?W-26-(i>>1)*16:26+(i>>1)*16),sc);if(k==='flyer')f.y=GY-90;f.act=true;foes.push(f);z.live.push(f);burst(f.x,f.y-8,'#ffffff',8)}
- sectTag={t:150,s:n>1?`왕관지기 ${n}`:'왕관지기',d:ids.map(id=>KP[id].n).join(' · ')};sfx(130,.5,'square',.05,120)}
+ cutIn({id:'kp:'+ids.join(),who:ids.slice(0,2).map(id=>({k:KP[id].side+'_'+KP[id].k,mob:1})),name:n>1?`왕관지기 ${n}`:'왕관지기',sub:ids.map(id=>KP[id].n).join(' · '),line:KP[ids[0]].fl,col:'#f2c14e'});sfx(130,.5,'square',.05,120)}
 const kpFree=f=>(!kpTok||kpTok===f||kpTok.dead||kpTok.hp<=0)&&kpGap<=0;
 function kpTake(f){kpTok=f}
 function kpDone(f,rec){if(kpTok===f){kpTok=null;kpGap=30}f.ph='rec';f.pt=rec}
@@ -1423,7 +1423,7 @@ function startThrone(){bossOn=true;playBGM('boss');lock={lo:L,hi:L+ARENA};for(co
  const bk=OPP[role],bq=(S.inv[bk]||{}).eq||{},bs=eff(S.stats[bk],bq),sc=BGROW();
  boss=mkActor('throne',{lv:bs.lv,xp:0,hp:Math.round(bs.hp*2.2*sc*3),atk:+(bs.atk*.8*sc).toFixed(1),spd:0,jmp:0,cd:999,ls:0},1,'b');boss.x=L+ARENA-60;boss.face=-1;boss.intro=110;boss.throne=1;boss.tcd=90;boss.mv=0;
  mate=mkActor(bk,{...bs,ls:0},1,'p');mate.sk=cl(S.sk[bk]);mate.x=player.x+30;mate.y=GY;mate.face=1;mate.mate=1;
- banner={t:200,a:'왕좌',b:'끝을 모르는 의자 · 저쪽의 내가 처음으로 내 편에 선다',q:'나의 낮은 끝나지 않는다.',boss:1};mate.bub=bk==='hero'?'…같이 간다. 이번만은.':'짐도 서겠다. 이번에는 네 옆에.';mate.talk=240;
+ cutIn({id:'throne',who:[{k:'voice'}],name:'왕좌',sub:'끝을 모르는 의자 · 저쪽의 내가 처음으로 내 편에 선다',line:'나의 낮은 끝나지 않는다.',col:'#ffd75e'});mate.bub=bk==='hero'?'…같이 간다. 이번만은.':'짐도 서겠다. 이번에는 네 옆에.';mate.talk=240;
  throneOn=0;sfx(110,.8,'sawtooth',.06,-50);shake=12}
 function mateAI(m){const I={};if(!boss||boss.hp<=0)return I;const T=[boss,...foes.filter(f=>!f.dead&&f.act)].sort((a,b)=>Math.abs(a.x-m.x)-Math.abs(b.x-m.x))[0],dx=T.x-m.x,adx=Math.abs(dx),reach=(m.d.atk.ox+m.d.atk.bw)*m.s*.85+(T===boss?20:0);
  if(m.atk<=0&&m.dash<=0){m.face=dx>0?1:-1;if(adx>reach*.8){if(dx>0)I.r=1;else I.l=1}}if(adx<reach+6&&R()<.12)I.ap=1;
@@ -1451,7 +1451,9 @@ function startBoss(){if(DL()===100&&!DAILY&&!FRIEND&&!SURV)return startThrone();
   if(F.half){const id=player.sk.slot.s;if(id&&SK[id]){boss.half={id,cd:200};if(!boss.sk.lv[id])boss.sk.lv[id]=player.sk.lv[id]||1}}
   if(F.crown){crownOn(boss);boss.crownAt=F.crown>1?[.66,.33]:[.5];if(DL()<=100){sectTag={t:240,s:'왕좌의 목소리',d:`“${THRONEV[(DL()+S.cycle)%THRONEV.length]}”`}}}
   if(F.kp){const id=kpPick(1)[0];if(id){const f=mkKeeper(id,boss.x-60,FSC());f.max=Math.round(f.max*.6);f.hp=f.max;f.face=-1;foes.push(f);burst(f.x,f.y-f.h/2,'#f2c14e',16)}}
-  {const a9=actOf(Math.min(DL(),99));if(a9===9&&DL()<=99)banner.q=bk==='hero'?'거래는 들었다. 대답은 같지?':'짐은 지쳤다. 그러나 너를 지우지는 않겠다.'}}
+  {const a9=actOf(Math.min(DL(),99));if(a9===9&&DL()<=99)banner.q=bk==='hero'?'거래는 들었다. 대답은 같지?':'짐은 지쳤다. 그러나 너를 지우지는 않겠다.'}
+  if(!DAILY){const sm=[];if(shades.length)sm.push('곁에: '+shades.map(q=>CH[q.k].nick+'의 그림자').join(' · '));if(F.horde)sm.push('곁에: '+HORDEN[bk]);if(F.crown)sm.push('머리에: 왕관');if(F.kp)sm.push('곁에: 왕관지기 하나');if(banner.sk)sm.push(banner.sk);
+   cutIn({id:'boss:'+bk,who:[{k:bk,echo:1,glow:bk==='hero'?'#ffd75e':'#c89bff'}],name:`${CH[bk].name}  Lv.${bs.lv}`,sub:`지난 탄의 너 · ${actTxt(DL())}`,line:banner.q||'',small:[sm.join(' · ')],col:CH[bk].col})}}
  sfx(110,.6,'sawtooth',.06,-50);shake=10;
 }
 function bossAI(b){
@@ -1616,7 +1618,7 @@ function spawnMid(z){let k=TKS[role].includes(z.who)?z.who:GIRL[role];if(allies.
  const k2=z.who2&&TKS[role].includes(z.who2)&&z.who2!==k&&!allies.some(a=>a.k===z.who2)?z.who2:null,hm=k2?.65:1;midW=[];
  mid=mkActor(k,{...d.base,hp:Math.round(d.base.hp*sc*hm),atk:+(d.base.atk*sc).toFixed(1)},1.25,'b');mid.x=z.x+W-(k2?80:50);mid.face=-1;mid.intro=80;mid.wind=d.ai?0:10;tkTok=null;mid2=null;
  if(k2){dexAdd('h',k2);const d2=CH[k2];mid2=mkActor(k2,{...d2.base,hp:Math.round(d2.base.hp*sc*hm),atk:+(d2.base.atk*sc).toFixed(1)},1.25,'b');mid2.x=z.x+W-36;mid2.face=-1;mid2.intro=80;mid2.wind=d2.ai?0:10;mid2.cb=150}
- banner=k2?{t:170,a:`${d.nick} · ${CH[k2].nick}`,b:'문턱에 둘이 서 있다 · 중간 보스',boss:1,q:TKQ[k]||TKQ[k2]||''}:{t:160,a:d.name,b:`${d.title} · 중간 보스`,boss:1,q:TKQ[k]||''};sfx(330,.4,'triangle',.05,-100)}
+ if(k2)cutIn({id:'mid:'+k+k2,who:[{k},{k:k2}],name:`${d.nick} · ${CH[k2].nick}`,sub:'문턱에 둘이 서 있다 · 중간 보스',line:TKQ[k]||TKQ[k2]||'',col:d.col});else cutIn({id:'mid:'+k,who:[{k}],name:d.name,sub:`${d.title} · 중간 보스`,line:TKQ[k]||'',col:d.col});sfx(330,.4,'triangle',.05,-100)}
 function stepZones(){for(const z of zones){
  if(z.st===0&&player.x>z.x+70){z.st=1;lock={lo:z.x,hi:z.x+W};if(z.k==='amb'){z.w=0;if(z.kp)spawnKeepers(z);else{spawnWave(z);sectTag={t:110,s:'매복! 모든 적을 처치하세요'};sfx(150,.4,'square',.05,200)}}else spawnMid(z)}
  else if(z.st===1&&z.k==='amb'&&z.q&&z.q.length)spawnQ(z);
@@ -1700,7 +1702,7 @@ function dq(id,n=1){return;/* Z-2: 오늘의 의뢰는 숨김 */if(DAILY||FRIEND
 /* 잔향의 벌이: 마지막 저장 뒤 지난 시간만큼, 최대 8시간 = 그 난이도 루프 한 판 수입의 3배쯤 */
 const loopIncome=()=>62+21*DL()+20*Math.floor(DL()/3),IDLE_H=8,idleFull=()=>Math.round(3*loopIncome()*(1+.15*S.rb.t.gold));
 function idleAccrue(){const now=Date.now();if(!S.best){S.idleT=now;return}const el=now-(S.idleT||now);if(el>0)S.idleG=Math.min(idleFull(),(S.idleG||0)+idleFull()*el/(IDLE_H*3600e3));S.idleT=now}
-function drawToasts(){if(!toasts.length||(banner&&banner.t>0)||(sectTag&&sectTag.t>0)||mode==='talk'||mode==='cut'||ov.firstElementChild)return;const q=toasts[0];q.t--;const a=Math.min(1,q.t/20,(200-q.t)/15);g.globalAlpha=clamp(a,0,1);g.font=TXF(9);const w=Math.max(g.measureText(q.s).width,g.measureText(q.d).width)+14,x=Math.round(W/2-w/2),y=72;
+function drawToasts(){if(!toasts.length||cin||(banner&&banner.t>0)||(sectTag&&sectTag.t>0)||mode==='talk'||mode==='cut'||ov.firstElementChild)return;const q=toasts[0];q.t--;const a=Math.min(1,q.t/20,(200-q.t)/15);g.globalAlpha=clamp(a,0,1);g.font=TXF(9);const w=Math.max(g.measureText(q.s).width,g.measureText(q.d).width)+14,x=Math.round(W/2-w/2),y=72;
  g.fillStyle='#000000d0';g.fillRect(x,y,w,26);g.fillStyle='#7dffb0';g.fillRect(x,y,w,1);txt(q.s,W/2,y+3,'#bfffd6',9,'center');txt(q.d,W/2,y+14,'#d8cbe6',9,'center');g.globalAlpha=1;if(q.t<=0)toasts.shift()}
 function dailyPanel(){dailyEnsure();const D=S.daily,done=D.q.filter(q=>q.c).length;
  ov.innerHTML=`<div class="box inv"><h2>오늘의 의뢰</h2><p class="small">${D.d} · 자정에 바뀌어요 · 하나에 ${dqGold()} G · 셋 다 받으면 환생 포인트 1</p>
@@ -1765,6 +1767,21 @@ function drawDialog(sc){const {cur,right}=sceneSlots(sc),spk=cur.w?whoK(cur.w):n
  if(spk){const nm=ptName(spk),onR=spk!==left;g.font=TXF(11);const nw=Math.round(g.measureText(nm).width)+12,nx=onR?bx+bw-nw-6:bx+6;g.fillStyle='#000';g.fillRect(nx-1,by-14,nw+2,15);g.fillStyle='#2c1d42';g.fillRect(nx,by-13,nw,13);txt(nm,nx+6,by-13,ptCol(spk),11)}
  const s=cur.s,col=cur.w==='voice'?'#ffe7a0':spk?'#efe6f7':'#d8cbe6';if(cur.w==='choice'){const a=.6+.4*Math.sin(t*.15);g.globalAlpha=a;txt('▶ ['+s+']',W/2,by+20,'#ffd75e',12,'center');g.globalAlpha=1}else wrap(s.slice(0,Math.floor(sc.c)),bw-24).slice(0,4).forEach((l,i)=>txt(l,bx+12,by+7+i*12,col,9));
  if(sc.c>=s.length&&t%40<26)txt('▼',bx+bw-12,by+bh-13,'#f2c14e',9)}
+/* ---------- G4 등장 컷인 (기획서 G-3) ----------
+   중간 보스·보스·왕관지기·왕좌가 나오는 순간 띠와 큰 그림. 이번 접속에서 처음이면 1.4초(처음 0.5초는 못 넘김), 그 뒤 0.7초,
+   지름길 판은 0.5초. 누르면 바로 끝. 그동안 세계가 멈춘다(아무도 움직이지 않고 맞지 않는다). 예전 보스·중간 보스 배너 대신 */
+let cin=null,cinTap=0;const cinSeen={};
+function cutIn(o){const first=!cinSeen[o.id],sc=SCUT();cinSeen[o.id]=1;cin={...o,t:0,dur:sc?30:first?84:42,minT:first&&!sc?30:0};banner=null;cinTap=0}
+function cinTick(){const c=cin;c.t++;if(c.t>=c.dur||(c.t>=c.minT&&(cinTap||P.a||P.e||P.j||P.x||P.h)))cin=null;cinTap=0}
+addEventListener('pointerdown',()=>{if(cin)cinTap=1},true);
+function drawCin(){const c=cin;if(!c)return;const k=Math.min(1,c.t/10),e=Math.min(1,(c.dur-c.t)/8),a=Math.max(0,Math.min(k,e)),y0=64,hh=74,col=c.col||'#f2c14e';
+ g.save();g.globalAlpha=a*.55;g.fillStyle='#000';g.fillRect(0,0,W,H);g.globalAlpha=a;
+ const gr=g.createLinearGradient(0,0,W,0);gr.addColorStop(0,'#120a1cf2');gr.addColorStop(.62,'#1c1030e8');gr.addColorStop(1,'#2a1640d8');g.fillStyle=gr;g.fillRect(0,y0,W,hh);
+ g.fillStyle=col;g.fillRect(0,y0,W,2);g.fillRect(0,y0+hh-2,W,2);g.globalAlpha=a*.35;g.fillRect(0,y0+4,W,1);g.fillRect(0,y0+hh-5,W,1);g.globalAlpha=a;
+ g.save();g.beginPath();g.rect(0,y0+2,W,hh-4);g.clip();const ws=c.who||[];
+ ws.forEach((q,i)=>{const cx=W-62-i*74+Math.round((1-k)*140);if(q.k==='voice')ptDraw('voice','base',1,true,{cx,pb:y0+hh+14,ph:150});else ptDraw(q.k,'base',1,true,{cx,pb:y0+hh+(q.mob?8:58),ph:150,echo:!!q.echo,glow:q.glow})});g.restore();
+ const dx=Math.round(-(1-k)*40);txt(c.name,18+dx,y0+10,col,14);if(c.sub)txt(c.sub,18+dx,y0+30,'#efe6f7',9);if(c.line)txt(`“${c.line}”`,18+dx,y0+44,'#d8cbe6',9);(c.small||[]).slice(0,1).forEach((l,i)=>txt(l,18+dx,y0+58+i*9,'#b9a8cf',8));
+ g.restore()}
 /* ---------- G3 이야기 다듬기 (기획서 G-1) ----------
    멈추는 장면은 셋뿐: 문턱 탄의 큰 장면, 문턱지기 첫 만남, 전언 물건을 받을 때. 나머지는 말풍선.
    멈추는 장면은 5줄 안쪽, 한 줄 28자 안쪽. 뜨고 0.4초는 눌러도 안 넘어가고, 오른쪽 위 "건너뛰기 ▶▶"는 장면 전체를 끝낸다 */
@@ -1974,7 +1991,7 @@ function tick(){t++;if(mode!==mLast){mLast=mode;mT=t}tTick();
  if(P.m)toggleMusic();if(P.t&&mode==='play')toggleCtrl();
  if(mode==='lvl'&&t-mT>24)for(const n of['1','2','3'])if(P[n])pick(+n-1);
  if(mode==='tkc'&&t-mT>24)for(const n of['1','2','3'])if(P[n]){const b=ov.querySelectorAll('[data-tk]')[+n-1];if(b)b.click()}
- if(mode==='play'){update();bubTick()}
+ if(mode==='play'){if(cin)cinTick();else{update();bubTick()}}
  else if(mode==='ko'){ko.t--;stepParts();const w=ko.who;if(ko.t%8===0)burst(w.x+(R()-.5)*30,w.y-10-R()*w.h,R()<.5?'#fff3b0':CH[w.k].col,10);if(ko.t<=0){const f=ko.after;ko=null;f()}}
  else if(mode==='smith'){stepParts();if(smith){smith.t++;if(smith.poseT>0&&!smith.busy&&--smith.poseT===0)smith.pose=''}if(P.p||P.b)closeSmith()}
  else if(mode==='cut'){if(cut&&cut.hold){if(++cut.ht>=cut.hold){const f=cut.after;cut=null;f()}}else if(P.p)sceneSkip();else if(P.a||P.e||P.j||P.x)cutNext()}
@@ -2178,7 +2195,7 @@ function render(){
  g.restore();
  if(ECL.t>0){g.fillStyle=`rgba(8,0,24,${.38*Math.min(1,ECL.t/30,(300-ECL.t)/20)})`;g.fillRect(0,0,W,H)}
  const IB=mid&&mid.intro>0?mid:bossOn&&boss&&boss.intro>0?boss:null;if(IB){const k=Math.min(1,(100-IB.intro)/20);g.fillStyle='#000';g.fillRect(0,0,W,Math.round(18*k));g.fillRect(0,H-Math.round(18*k),W,18)}
- hud();drawToasts();if(mode==='smith')drawSmithPortrait();if(mode==='cut'){g.setTransform(RS,0,0,RS,0,0);drawCut();return}
+ hud();drawToasts();drawCin();if(mode==='smith')drawSmithPortrait();if(mode==='cut'){g.setTransform(RS,0,0,RS,0,0);drawCut();return}
  if(banner&&banner.t>0){const a=Math.min(1,banner.t/30,(180-banner.t)/20);g.globalAlpha=clamp(a,0,1);g.fillStyle='#000000aa';g.fillRect(0,H/2-30,W,(banner.q?60:46)+(banner.sk?12:0));if(banner.sk)txt(banner.sk,W/2,H/2+(banner.q?24:12),'#c9b8dc',8,'center');if(banner.q)txt(`“${banner.q}”`,W/2,H/2+12,banner.boss?'#ffb3c1':'#efe6f7',9,'center');txt(banner.a,W/2,H/2-25,banner.boss?'#ff5470':'#f2c14e',14,'center');txt(banner.b,W/2,H/2-2,'#efe6f7',9,'center');g.globalAlpha=1}
  if(scrFl>0){g.fillStyle=`rgba(255,248,214,${(scrFl/12*.5).toFixed(3)})`;g.fillRect(0,0,W,H);scrFl--}
  if(mode==='ko'&&ko&&ko.who===boss)txt('역전!',W/2,60,'#f2c14e',14,'center');

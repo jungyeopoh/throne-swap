@@ -1494,7 +1494,7 @@ function autoInput(p,I){if(!easy()||p.hp<=0)return;const L0=autoFoes();if(!L0.le
  for(const k of ks){const D=SK[slotId(p,k)];if(D.auto&&D.auto(C))return fire(k+'p')}}
 /* ---------- 제단·샘터 체크포인트, 골드 절반 (기획서 3-6, 설정집 16장) ---------- */
 const cl=o=>JSON.parse(JSON.stringify(o));
-function saveCP(sh){if(DAILY)return;cp={sk:cl(player.sk),rev:revUsed,x:sh.x,bs:cl(player.bs),run:cl(run),gold,earned,ally:ally?ally.k:null,foes:cl(foes),items:cl(items),zones:zones.map(z=>({...cl({...z,live:[]})})),smith:smith?cl({...smith,swing:null}):null,shrines:cl(shrines),forks:cl(forks),cur:curSect};nums.push({x:sh.x,y:GY-46,v:'이 자리를 기억했다',t:80,c:'#d8cbe6'})}
+function saveCP(sh){if(DAILY)return;try{cp={sk:cl(player.sk),rev:revUsed,x:sh.x,bs:cl(player.bs),run:cl(run),gold,earned,ally:ally?ally.k:null,foes:cl(foes),items:cl(items),zones:zones.map(z=>({...cl({...z,live:[]})})),smith:smith?cl({...smith,swing:null}):null,shrines:cl(shrines),forks:cl(forks),cur:curSect};nums.push({x:sh.x,y:GY-46,v:'이 자리를 기억했다',t:80,c:'#d8cbe6'})}catch(e){cp=null;noteErr(e)}}
 function restoreCP(){if(!cp)return startCycle();fxReset();S.cnt.cp++;achCheck();const c=cp;run=cl(c.run);revUsed=c.rev||0;gold=c.gold;earned=c.earned;
  player=mkActor(role,pbuf(eff(c.bs,run.eq)),1,'p');player.bs=cl(c.bs);player.sk=cl(c.sk);player.x=c.x;player.y=GY;player.sx=c.x;player.sy=GY;
  foes=cl(c.foes);items=cl(c.items);zones=cl(c.zones);smith=c.smith?cl(c.smith):null;shrines=cl(c.shrines);forks=cl(c.forks||[]);curSect=c.cur;
@@ -1816,7 +1816,9 @@ function render(){
   if(talk.c>=line.length&&t%40<26)txt('▼',bx+bw-12,by+bh-13,'#f2c14e',9)}
 }
 let last=performance.now(),acc=0;
-function frame(now){acc+=Math.min(100,now-last);last=now;while(acc>=1000/60){tick();acc-=1000/60}render();requestAnimationFrame(frame)}
+/* 오류가 나도 게임이 멈추지 않게: 다음 프레임은 계속 돌고, 화면 아래에 오류 한 줄을 남긴다 */
+let lastErr='',errT=0;function noteErr(e){if(!lastErr)lastErr=(String(e&&e.message||e)+' @'+String(e&&e.stack||'').split('\n').slice(1,2).join('').trim().replace(/^at /,'').replace(/https?:\/\/[^ )]*\//,'')).slice(0,110);errT=900;try{console.error(e)}catch(_){}}
+function frame(now){acc+=Math.min(100,now-last);last=now;try{while(acc>=1000/60){tick();acc-=1000/60}}catch(e){acc=0;noteErr(e)}try{render();if(errT>0){errT--;g.setTransform(RS,0,0,RS,0,0);g.fillStyle='#000c';g.fillRect(0,H-13,W,13);txt('오류: '+lastErr.slice(0,68),3,H-12,'#ff8aa0',9)}}catch(e){noteErr(e)}requestAnimationFrame(frame)}
 try{document.fonts.load('9px Galmuri9');document.fonts.load('11px Galmuri11')}catch(e){}
 padMode();tInit();addEventListener('resize',()=>{document.body.classList.toggle('touch',isTouch());tApply()});buildBG();side=SIDE[S.role];frHash();title();addEventListener('hashchange',()=>{frHash();if(mode==='title')title()});requestAnimationFrame(frame);
 }

@@ -167,7 +167,7 @@ body.touch .tc.off{visibility:hidden}
 <div class="keys"><span><kbd>← →</kbd>이동</span><span><kbd>Space</kbd>점프(용사는 2단)</span><span><kbd>Z</kbd>공격</span><span><kbd>C</kbd><kbd>V</kbd><kbd>F</kbd><kbd>X</kbd>스킬 칸 1~4</span><span><kbd>Shift</kbd>대시</span><span><kbd>↓</kbd>+점프 발판 내려가기 · 마왕은 공중 ↓+공격 = 내려찍기</span><span><kbd>B</kbd>장비</span><span><kbd>P</kbd>일시정지</span><span><kbd>M</kbd>음악</span><span><kbd>T</kbd>자동 공격 ↔ 수동 공격</span></div>
 
 <script>
-const BUILD={v:44,at:'12월 10일 04:42'};
+const BUILD={v:45,at:'12월 10일 04:55'};
 {
 const W=384,H=216,GY=184,ARENA=384,RS=3;
 const cv=document.getElementById('cv'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
@@ -280,6 +280,43 @@ function pbuf(st){if(DAILY)return st;const t=S.rb.t;st.atk=+(st.atk*(1+.06*t.atk
 let dieLine='',gold=0,earned=0,G0=0,cp=null,dieKeep=0;
 function addGold(n,x,y){n=Math.max(1,Math.round(n*(1+(DAILY?0:.15*S.rb.t.gold))));gold+=n;earned+=n;if(!DAILY&&!FRIEND)S.cnt.gold+=n;if(x!=null)nums.push({x,y,v:`+${n} G`,t:44,c:'#ffd75e'});return n}
 /* 10장·11장 이야기 문구 */
+/* H-3 보스의 곁. 지금 탄 기준. 1막은 없다 */
+function bossSide(d){if(DAILY||FRIEND||SURV)return{};const a=d>100?10:actOf(d);
+ if(a===2)return{echo:1};if(a===3)return{horde:1};if(a===4)return{half:1};if(a===5)return{echo:2,horde:1,mild:1};return{}}
+const ACTQ={2:['…혼자가 아니었다. 그것만 기억난다.','곁이 비지 않았더구나. 짐도, 너도.'],3:['밤의 것들이 왜 내 곁에 서지.','낮의 병사들이 짐 앞에 섰구나. 쉬어라, 여긴 어둡다.'],4:['…이 손, 구슬을 쥔 적이 있다.','짐의 손에서 빛이 나는구나. 낯설지 않다.'],5:['알고 있다. 그래도 간다.','오너라. 알면서도 오는 것이 너답다.']};
+const HORDEQ={hero:'밤의 것들이 빛 곁에 모였다. 따뜻해서다.',lord:'낮의 병사들이 어둠 곁에 섰다. 눈이 쉬어서다.'};
+const HORDEN={hero:'밤의 무리',lord:'낮의 병사들'};
+const SHL={mira:'저 그림자, 활을 들었네. …짜증 나게 눈에 익어.',iris:'저 그림자, 모자를 썼어요. …왜 반갑죠?',vesper:'장갑 낀 그림자네. 글씨처럼 반듯하게 서 있어.',alba:'장대를 든 그림자예요. 생각보다 키가 작네요.',nenia:'종 든 그림자다. …시끄럽겠지. 좋겠다.',bella:'베개를 안은 그림자입니다! 졸려 보여서 부럽습니다!'};
+function sideScout(bk,d){const F=bossSide(d),L=[];if(F.echo){const e=(S.echo[bk]||[]).slice(0,F.echo);if(e.length)L.push(e.map(k=>`${CH[k].nick}의 그림자`).join(', '))}if(F.horde)L.push(HORDEN[bk]);if(F.half)L.push('반쪽의 재주(내 1번 칸 스킬)');return L.length?'곁에: '+L.join(' · '):''}
+/* 동료의 잔향: 얼굴 없는 그림자. 맞지 않고, 자동 공격·자동 스킬이 노리지 않는다 */
+let shades=[];const SHP={shoot:48,mark:180,herd:360};
+function mkShades(bk,n){shades=(S.echo[bk]||[]).filter(k=>TKS[bk].includes(k)).slice(0,n).map((k,i)=>({k,x:boss.x+24+i*22,y:GY,t:0,face:-1,cd:Math.round(SHP[TKR[k]]*1.4*shM())+90+i*45,glow:0}))}
+const shM=()=>1;
+function stepShades(){if(!shades.length)return;if(!boss||boss.hp<=0){for(const q of shades){burst(q.x,q.y-12,CH[q.k].col,10);ring(q.x,q.y-12,CH[q.k].col,16,12)}shades=[];return}
+ shades.forEach((q,i)=>{q.t++;const tx=boss.x-boss.face*(26+i*22),fl=q.k==='mira'||q.k==='nenia';q.x+=(tx-q.x)*.06;q.y=GY-(fl?12:0)+Math.sin(q.t*.06+i*1.7)*2;q.face=player.x<q.x?-1:1;
+  if(boss.intro>0)return;if(q.glow>0)q.glow--;
+  const r=TKR[q.k],p=player,dd=Math.hypot(p.x-q.x,(p.y-p.h/2)-(q.y-10));
+  if(q.cd===30)q.glow=30;if(--q.cd>0)return;
+  if(r==='herd'&&(boss.cast>0||boss.htel>0)){q.cd=20;return}
+  q.cd=Math.round(SHP[r]*1.4*shM());const atk=boss.st.atk*(boss.hordeN===2?.3:.6);
+  if(r==='shoot'){if(dd>240){q.cd=20;return}const dx=p.x-q.x,dy=(p.y-p.h/2)-(q.y-12),m=Math.hypot(dx,dy)||1;shots.push({x:q.x,y:q.y-12,vx:dx/m*3.2,vy:dy/m*3.2,r:3,dm:atk*.45,team:'b',life:90,kind:q.k==='mira'?'star':'arrow',hit:new Set(),own:boss})}
+  else if(q.k==='vesper'){if(dd>240){q.cd=20;return}const dx=p.x-q.x,dy=(p.y-p.h/2)-(q.y-12),m=Math.hypot(dx,dy)||1;shots.push({x:q.x,y:q.y-12,vx:dx/m*3,vy:dy/m*3,r:4,dm:atk*.2,team:'b',life:90,kind:'lamp',hit:new Set(),own:boss,onhit:o=>addSt(o,'burn',300,boss)})}
+  else if(q.k==='alba'){if(dd>230){q.cd=20;return}addSt(p,'wither',1,boss);ring(p.x,p.y-p.h/2,'#8c8cc8',14,12)}
+  else if(q.k==='nenia'){if(dd>90){q.cd=15;return}addSt(p,'daze',180,boss);ring(q.x,q.y-10,'#c8b0ff',90,22);sfx(523,.25,'triangle',.025,200)}
+  else if(q.k==='bella'){if(dd>90){q.cd=15;return}addSt(p,'bind',48,boss);ring(q.x,q.y-10,'#f0c060',90,22);sfx(880,.3,'triangle',.035,-60)}})}
+const silC=document.createElement('canvas'),silG=silC.getContext('2d');
+function drawShade(q){const A=ART.sprites[q.k],col=CH[q.k].col,k=q.glow>0?1-q.glow/30:0;g.save();
+ if(k>0){g.globalCompositeOperation='lighter';glow(q.x,q.y-14,14+k*6,col,.25+.45*k);g.globalCompositeOperation='source-over'}
+ g.globalAlpha=.55+.3*k;g.translate(Math.round(q.x),Math.round(q.y));g.scale(q.face*.9,.9);
+ if(A&&A.im){const an=A.anims.idle,fi=Math.floor(q.t*(an[2]||5)/60)%an[1],sc=(A.size||22)/A.fh;if(silC.width!==A.fw||silC.height!==A.fh){silC.width=A.fw;silC.height=A.fh}silG.globalCompositeOperation='source-over';silG.clearRect(0,0,A.fw,A.fh);silG.drawImage(A.im,fi*A.fw,an[0]*A.fh,A.fw,A.fh,0,0,A.fw,A.fh);silG.globalCompositeOperation='source-in';silG.fillStyle='#14101c';silG.fillRect(0,0,A.fw,A.fh);silG.globalCompositeOperation='source-atop';silG.globalAlpha=.3+.35*k;silG.fillStyle=col;silG.fillRect(0,0,A.fw,A.fh);silG.globalAlpha=1;g.drawImage(silC,-A.fw*sc/2,-A.fh*sc,A.fw*sc,A.fh*sc)}
+ else{g.fillStyle='#14101c';g.beginPath();g.ellipse(0,-9,5,9,0,0,7);g.fill();g.beginPath();g.arc(0,-21,4,0,7);g.fill()}
+ g.restore()}
+/* 건너편의 무리: 반대쪽 졸개. 화면에 여섯까지 */
+function hordeIn(n){const bk=OPP[role],sd=SIDE[bk],ks=['walker','shooter','walker','flyer'],alive=foes.filter(f=>!f.dead&&f.horde).length,m=Math.min(n,6-alive);for(let i=0;i<m;i++){const f=mkFoe(ks[i%4],boss.x-40-i*20,FSC());f.side=sd;f.horde=1;f.act=true;f.face=-1;foes.push(f);burst(f.x,f.y-6,'#ffffff',6)}}
+/* 반쪽의 재주: 지금 내 1번 칸의 스킬을 보스가 하나 더 쓴다(쿨 1.4배, 1초 예고) */
+function stepHalf(b){const H=b.half;if(!H||b.intro>0||!SK[H.id])return;if(b.htel>0){if(--b.htel===0){try{SK[H.id].cast(b)}catch(e){noteErr(e)}b.cast=14;H.cd=Math.max(240,Math.round(SK[H.id].cdf(b)*1.4))}return}
+ if(--H.cd<=0&&b.atk<=0&&b.dash<=0&&Math.abs(player.x-b.x)<220){b.htel=60;sfx(300,.4,'sine',.04,300)}}
+const HALFC={hero:'#a35cff',lord:'#ffd86a'};
 const DEEP={hero:'몇 번째인지 모르겠다. 하지만 간다.',lord:'어서 오너라. 이번에도 문은 열어 두었다.'};
 const NOMEBA_S={l7:'그 의자, 내가 만들었어. …농담이야. 딸꾹. 아니, 진짜야.',l15:'부품 하나가 모자라거든, 그 의자. 어디 있는지는… (가슴을 툭툭 친다) 몰라.'};
 const AFF={mira:{3:'너, 반대쪽에서도 누굴 데리고 다니지? 냄새가 달라. 아침 냄새.',5:'저쪽 애한테 전해 줘. 화살 좀 살살 쏘라고. …내가 왜 그걸 알지?',8:'꽃 하나 줄게. 해 뜨는 쪽에 두고 와. 이유는 묻지 마.',12:'아이리스. …이름이 그냥 떠올랐어. 예쁜 이름이네. 짜증 나게.'},
@@ -360,7 +397,7 @@ const KEY='throneSwap.v1';
 const BASE={hero:['blade','breath','noon','sun'],lord:['orb','inhale','moon','grip']};
 const SKALL={hero:['blade','noon','sun','breath','spear','mirror','steps','dial','sword2','pillar'],lord:['orb','moon','grip','inhale','scythe','thorn','eclipse','gate','servant','night']};
 const skNew=w=>({slot:{s:BASE[w][0]},lv:{[BASE[w][0]]:1}});
-const fresh=()=>({cycle:1,role:'hero',best:0,stats:{hero:{...CH.hero.base},lord:{...CH.lord.base}},hab:{hero:{atk:1,skill:1,jump:1,dash:1},lord:{atk:1,skill:1,jump:1,dash:1}},met:{mira:0,iris:0,nmeba:0,vesper:0,nenia:0,alba:0,bella:0},lm:{hero:'',lord:''},idleT:0,idleG:0,bagX:0,ach:[],daily:null,cnt:{kill:0,elite:0,mid:0,boss:0,gold:0,sell:0,fok:0,dq:0,cp:0,idle:0,nom:0},dex:{f:[],i:[],c:[],h:[],g:[],s:[]},smell:0,dc:1,gold:0,rb:{n:0,pts:0,last:0,t:{atk:0,hp:0,gold:0,xp:0,smith:0},x:{jump:0,echo:0,rev:0,chain:0},on:{jump:1,echo:1,rev:1,chain:1}},st:{f1:0,f2:0,f3:0,c50:0,c50p:0,am:0,ai:0,flower:0,arrow:0,end:0,ending:0,av:0,an:0,aa:0,ab:0,match:0,score:0,wick:0,bell:0},inv:{hero:{bag:[],eq:{}},lord:{bag:[],eq:{}}},surv:{hero:{w:0,k:0,t:0},lord:{w:0,k:0,t:0},n:0},fb:{d:'',n:0,today:[],all:[]},lf:{c:0,n:0},cx:{},dmax:0,comp:{hero:'',lord:''},thr:{n10:0,n20:0,n30:0},sk:{hero:skNew('hero'),lord:skNew('lord')},skx:{unl:{hero:[],lord:[]},star:{hero:{},lord:{}},tip:0,t5:1}});
+const fresh=()=>({cycle:1,role:'hero',best:0,stats:{hero:{...CH.hero.base},lord:{...CH.lord.base}},hab:{hero:{atk:1,skill:1,jump:1,dash:1},lord:{atk:1,skill:1,jump:1,dash:1}},met:{mira:0,iris:0,nmeba:0,vesper:0,nenia:0,alba:0,bella:0},lm:{hero:'',lord:''},idleT:0,idleG:0,bagX:0,ach:[],daily:null,cnt:{kill:0,elite:0,mid:0,boss:0,gold:0,sell:0,fok:0,dq:0,cp:0,idle:0,nom:0},dex:{f:[],i:[],c:[],h:[],g:[],s:[]},smell:0,dc:1,gold:0,rb:{n:0,pts:0,last:0,t:{atk:0,hp:0,gold:0,xp:0,smith:0},x:{jump:0,echo:0,rev:0,chain:0},on:{jump:1,echo:1,rev:1,chain:1}},st:{f1:0,f2:0,f3:0,c50:0,c50p:0,am:0,ai:0,flower:0,arrow:0,end:0,ending:0,av:0,an:0,aa:0,ab:0,match:0,score:0,wick:0,bell:0},inv:{hero:{bag:[],eq:{}},lord:{bag:[],eq:{}}},surv:{hero:{w:0,k:0,t:0},lord:{w:0,k:0,t:0},n:0},fb:{d:'',n:0,today:[],all:[]},lf:{c:0,n:0},cx:{},dmax:0,echo:{hero:[],lord:[]},shs:{},comp:{hero:'',lord:''},thr:{n10:0,n20:0,n30:0},sk:{hero:skNew('hero'),lord:skNew('lord')},skx:{unl:{hero:[],lord:[]},star:{hero:{},lord:{}},tip:0,t5:1}});
 function clean(o){if(!o||typeof o!=='object')return null;const f=fresh(),n=(v,d,lo,hi)=>{v=Number(v);return isFinite(v)?Math.min(hi,Math.max(lo,v)):d};
  f.cycle=Math.round(n(o.cycle,1,1,99999));f.role=o.role==='lord'?'lord':'hero';f.best=Math.round(n(o.best,0,0,99999));f.upd=n(o.upd,0,0,1e15);
  for(const k of['hero','lord']){const b=CH[k].base,q=(o.stats||{})[k]||{};f.stats[k]={lv:Math.round(n(q.lv,1,1,9999)),xp:n(q.xp,0,0,1e7),hp:Math.round(n(q.hp,b.hp,1,1e6)),atk:+n(q.atk,b.atk,1,1e5).toFixed(1),spd:+n(q.spd,b.spd,.5,8).toFixed(2),jmp:+n(q.jmp,b.jmp,2,12).toFixed(2),cd:Math.round(n(q.cd,b.cd,24,600)),ls:+n(q.ls,0,0,1).toFixed(2),u1:Math.round(n(q.u1,0,0,1)),u2:Math.round(n(q.u2,0,0,1)),u3:Math.round(n(q.u3,0,0,1)),u4:Math.round(n(q.u4,0,0,1)),df:+n(q.df,0,0,.6).toFixed(2),fc:Math.round(n(q.fc,0,0,20))};
@@ -387,7 +424,7 @@ function clean(o){if(!o||typeof o!=='object')return null;const f=fresh(),n=(v,d,
  /* S-6 개정: 처음부터 열려 있던 빛 발자국·밤의 낫을 이미 가진 세이브는 계속 연다 */
  for(const [k,id] of [['hero','steps'],['lord','scythe']])if(f.sk[k].lv[id]&&!f.skx.unl[k].includes(id))f.skx.unl[k].push(id);
  f.dmax=Math.max(f.dc-1,Math.round(n(o.dmax,0,0,99999)));
- {const q=o.comp||{},TK0={hero:['mira','vesper','nenia'],lord:['iris','alba','bella']};for(const r of['hero','lord'])f.comp[r]=TK0[r].includes(q[r])?q[r]:'';const h=o.thr||{};for(const k of['n10','n20','n30'])f.thr[k]=h[k]?1:0}
+ {const q=o.comp||{},TK0={hero:['mira','vesper','nenia'],lord:['iris','alba','bella']};{const e=o.echo||{};for(const r of['hero','lord'])f.echo[r]=(Array.isArray(e[r])?e[r]:[]).filter(k=>TK0[r].includes(k)).slice(0,3);const h=o.shs||{};for(const k of[...TK0.hero,...TK0.lord])if(h[k])f.shs[k]=1}for(const r of['hero','lord'])f.comp[r]=TK0[r].includes(q[r])?q[r]:'';const h=o.thr||{};for(const k of['n10','n20','n30'])f.thr[k]=h[k]?1:0}
  {const q=o.lf||{};f.lf={c:Math.round(n(q.c,0,0,99999)),n:Math.round(n(q.n,0,0,99))}}
  {const q=o.cx||{};for(const id of ['p5','n5','bw3','noheal','swap4','l5','s5','h10','fk','col3','d3','awk'])if(q[id])f.cx[id]=1}
  {const q=o.today;if(q&&typeof q.d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(q.d))f.today={d:q.d,best:Math.round(n(q.best,0,0,1e9)),clr:q.clr?1:0}}
@@ -630,7 +667,7 @@ function buildStage(){
 function startCycle(){SURV=null;FRIEND=null;fxReset();
  role=S.role;PAST=DL()<=(S.dmax||0);padMode();side=SIDE[role];playBGM(side);buildStage();shots=[];parts=[];nums=[];
  runCx={};run=JSON.parse(JSON.stringify(S.inv[role]||{bag:[],eq:{}}));revUsed=0;gold=S.gold||0;G0=gold;earned=0;cp=null;dailyEnsure();dexAdd('h',role);for(const q of [...run.bag,...Object.values(run.eq)])if(q)dexAdd('i',`${q.k}_${q.slot}_${q.r}`);player=mkActor(role,pbuf(eff(S.stats[role],run.eq)),1,'p');player.bs={...S.stats[role]};player.sk=skFor(role);player.x=40;runCx.sk0=Object.values(player.sk.slot);
- fx=[];wobble=0;boss=null;bossOn=false;mid=null;mid2=null;midW=[];allies=[];lock=null;ko=null;talk=null;sectTag=null;curSect=-1;camX=0;shake=0;hitstop=0;pendingLv=0;
+ fx=[];wobble=0;boss=null;bossOn=false;mid=null;mid2=null;midW=[];allies=[];shades=[];lock=null;ko=null;talk=null;sectTag=null;curSect=-1;camX=0;shake=0;hitstop=0;pendingLv=0;
  for(const b of document.querySelectorAll('#pad [data-k]'))b.classList.toggle('lock',(b.dataset.k in UNL)&&!unl(player,b.dataset.k));
  {const nk=Object.keys(UNL).find(k=>UNL[k]===DL()&&DL()>1);newSk=nk?{s:`새 스킬 개봉: ${CH[role][SKN[nk]]} (${SKEY[nk]})`,d:`보스도 이제 「${CH[OPP[role]][SKN[nk]]}」 스킬을 쓴다.`}:null}
  {const c=compOf(role);if(c)addAlly(c)}
@@ -652,7 +689,7 @@ function startSurv(){DAILY=null;FRIEND=null;PAST=false;fxReset();role=S.role;pad
  solids=[{x:-200,y:GY,w:W+400,h:40}];foes=[];items=[];spikes=[];zones=[];shrines=[];sects=[];forks=[];smith=null;L=99999;shots=[];parts=[];nums=[];
  run=JSON.parse(JSON.stringify(S.inv[role]||{bag:[],eq:{}}));revUsed=0;gold=S.gold||0;G0=gold;earned=0;cp=null;dailyEnsure();
  player=mkActor(role,pbuf(eff(S.stats[role],run.eq)),1,'p');player.bs={...S.stats[role]};player.sk=skFor(role);player.x=W/2;player.sx=W/2;
- fx=[];wobble=0;boss=null;bossOn=false;mid=null;mid2=null;midW=[];allies=[];lock={lo:0,hi:W};ko=null;talk=null;sectTag=null;curSect=-1;camX=0;shake=0;hitstop=0;pendingLv=0;newSk=null;
+ fx=[];wobble=0;boss=null;bossOn=false;mid=null;mid2=null;midW=[];allies=[];shades=[];lock={lo:0,hi:W};ko=null;talk=null;sectTag=null;curSect=-1;camX=0;shake=0;hitstop=0;pendingLv=0;newSk=null;
  SURV={w:0,cleared:0,live:[],gap:150,t:0,kills:0};S.surv.n++;save();
  banner={t:150,a:'무한 매복',b:`${SN[side].amb} · 끝없이 몰려온다. 얼마나 버틸까.`};mode='play';ov.innerHTML=''}
 function survWave(){const sv=SURV;sv.w++;const n=sv.w,sc=FSC()*(1+.05*(n-1)),pack=n%5===0,cnt=pack?Math.min(6,2+Math.floor(n/5)):Math.min(14,2+n+bigExtra()),kinds=['walker','shooter','walker','flyer'];
@@ -689,7 +726,7 @@ function startDaily(){const D=dayInfo(dayOverride),h=hashStr('throne-'+D.key);SU
  DAILY={day:D,t:0,seed:(h%2147483646)+1,rc:mulberry(h^0x9e3779b9)};role=D.role;side=SIDE[role];padMode();playBGM(side);buildStage();shots=[];parts=[];nums=[];
  run={bag:[],eq:{}};revUsed=0;gold=0;G0=0;earned=0;cp=null;
  player=mkActor(role,{...DSTAT[role]},1,'p');player.bs={...DSTAT[role]};player.sk=dailySk(role);player.sk.star={};player.x=40;
- fxReset();wobble=0;boss=null;bossOn=false;mid=null;mid2=null;midW=[];allies=[];lock=null;ko=null;talk=null;sectTag=null;curSect=-1;camX=0;shake=0;hitstop=0;pendingLv=0;newSk=null;player.fresh=false;
+ fxReset();wobble=0;boss=null;bossOn=false;mid=null;mid2=null;midW=[];allies=[];shades=[];lock=null;ko=null;talk=null;sectTag=null;curSect=-1;camX=0;shake=0;hitstop=0;pendingLv=0;newSk=null;player.fresh=false;
  banner={t:170,a:`오늘의 루프 · ${D.m}/${D.d}`,b:'오늘 하루는 누구에게나 같다.'};mode='play';ov.innerHTML=''}
 const fmtT=f=>{const s=Math.floor(f/60);return`${Math.floor(s/60)}분 ${String(s%60).padStart(2,'0')}초`};
 const GAME_URL=/(^|\.)github\.io$/.test(location.hostname)||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?location.href.split('#')[0]:'https://jungyeopoh.github.io/throne-swap/';
@@ -749,7 +786,7 @@ function startFriend(c){DAILY=null;SURV=null;PAST=false;fxReset();role=S.role;si
  solids=[{x:-200,y:GY,w:ARENA+400,h:40}];foes=[];items=[];spikes=[];zones=[];shrines=[];sects=[];forks=[];smith=null;L=0;shots=[];parts=[];nums=[];
  run=JSON.parse(JSON.stringify(S.inv[role]||{bag:[],eq:{}}));revUsed=0;gold=0;G0=0;earned=0;cp=null;
  player=mkActor(role,pbuf(eff(S.stats[role],run.eq)),1,'p');player.bs={...S.stats[role]};player.sk=skFor(role);player.x=70;player.sx=70;
- fx=[];wobble=0;mid=null;mid2=null;midW=[];allies=[];ko=null;talk=null;sectTag=null;curSect=-1;camX=0;shake=0;hitstop=0;pendingLv=0;newSk=null;throneOn=0;
+ fx=[];wobble=0;mid=null;mid2=null;midW=[];allies=[];shades=[];ko=null;talk=null;sectTag=null;curSect=-1;camX=0;shake=0;hitstop=0;pendingLv=0;newSk=null;throneOn=0;
  bossOn=true;lock={lo:0,hi:ARENA};const bk=c.k,bs=eff(c.st,c.eq);
  const st={...bs,hp:Math.round(bs.hp*2.2),atk:+(bs.atk*.8).toFixed(1),spd:bs.spd*.85,jmp:bs.jmp*1.05,cd:Math.round(bs.cd*1.4),ls:0};
  boss=mkActor(bk,st,1.5,'b');boss.sk=cl(c.sk);boss.hab={...c.hab};boss.cd3=240;boss.cd4=300;boss.x=ARENA-60;boss.face=-1;boss.intro=100;boss.wind=bk==='hero'?12:8;
@@ -1348,6 +1385,10 @@ function startBoss(){dexAdd('h',OPP[role]);
  const st={...bs,hp:Math.round(bs.hp*2.2*sc),atk:+(bs.atk*.8*sc).toFixed(1),spd:bs.spd*.85,jmp:bs.jmp*1.05,cd:Math.round(bs.cd*1.4),ls:0};
  boss=mkActor(bk,st,1.5,'b');boss.sk=DAILY?dailySk(bk):cl(S.sk[bk]);if(DAILY)boss.hab=GH;boss.cd3=240;const bsn=SLOTS.filter(k=>unl(boss,k)&&boss.sk.slot[k]&&SK[boss.sk.slot[k]]).map(k=>SK[boss.sk.slot[k]].n);boss.cd4=300;boss.x=L+ARENA-60;boss.face=-1;boss.intro=100;boss.wind=bk==='hero'?12:8;
  banner={t:180,a:`${CH[bk].name}  Lv.${bs.lv}`,b:(S.cycle===1?'모든 것의 시작, 첫 번째 보스':'지난 탄의 당신이 남긴 힘 그대로')+(SLOTK.some(k=>bq[k])?' · 당신의 장비 착용':''),q:DAILY?'':S.cycle>=10?DEEP[bk]:habQuote(bk),boss:1,sk:bsn.length?'물려받은 스킬 · '+bsn.join(' · '):''};throneOn=!DAILY&&S.st.f2?1:0;
+ {const F=bossSide(DL()),a=actOf(DL());shades=[];if(!DAILY&&ACTQ[a]&&DL()<=100)banner.q=ACTQ[a][bk==='hero'?0:1];
+  if(F.echo){mkShades(bk,F.echo);for(const al of allies)if(shades.some(q=>q.k===PAIR[al.k])&&!S.shs[al.k]){S.shs[al.k]=1;save();al.bub=SHL[al.k];al.talk=260}}
+  if(F.horde){hordeIn(F.mild?2:4);boss.hordeHalf=1;boss.hordeN=F.mild?2:4;sectTag={t:260,s:`곁에: ${HORDEN[bk]}`,d:HORDEQ[bk]}}
+  if(F.half){const id=player.sk.slot.s;if(id&&SK[id]){boss.half={id,cd:200};if(!boss.sk.lv[id])boss.sk.lv[id]=player.sk.lv[id]||1}}}
  sfx(110,.6,'sawtooth',.06,-50);shake=10;
 }
 function bossAI(b){
@@ -1377,7 +1418,8 @@ function afterWin(){const d=DL();
   if(d>=40&&!S.st.f3){S.st.f3=1;save();return startCut('throne',FRAG[3],doSwap,1)}}
  doSwap()}
 function afterWin0(){if(S.cycle>=15&&!S.st.f3){S.st.f3=1;return startCut('throne',FRAG[3],doSwap,1)}if(S.cycle>=5&&!S.st.f1){S.st.f1=1;return startCut('throne',FRAG[1],doSwap,0)}doSwap()}
-function win(){addGold(30+15*DL(),boss.x,boss.y-50);boss.hp=0;mode='ko';ko={who:boss,t:100,after:DAILY?()=>dailyOver(1):FRIEND?()=>friendOver(1):afterWin};hitstop=0;shots=shots.filter(s=>s.team==='p');sfx(200,.5,'sawtooth',.07,-150);setTimeout(()=>sfx(523,.3,'triangle',.06),300);setTimeout(()=>sfx(784,.5,'triangle',.06),550)}
+function shadeOut(){for(const q of shades){burst(q.x,q.y-12,CH[q.k].col,10);ring(q.x,q.y-12,CH[q.k].col,16,12)}shades=[]}
+function win(){shadeOut();addGold(30+15*DL(),boss.x,boss.y-50);boss.hp=0;mode='ko';ko={who:boss,t:100,after:DAILY?()=>dailyOver(1):FRIEND?()=>friendOver(1):afterWin};hitstop=0;shots=shots.filter(s=>s.team==='p');sfx(200,.5,'sawtooth',.07,-150);setTimeout(()=>sfx(523,.3,'triangle',.06),300);setTimeout(()=>sfx(784,.5,'triangle',.06),550)}
 function dropItem(x,y,bonus){if(SURV||DAILY||FRIEND)return;items.push({x,y,vy:-2.6,eq:mkItem(SLOTK[R()*3|0],rollT(bonus),role),cd:20})}
 /* Z-2: 가방은 숨긴다. 더 좋은 장비는 바로 끼고(벗은 것은 골드로), 더 약한 장비는 그 자리에서 골드가 된다 */
 function toGold(x){const g=sellP(x);gold+=g;earned+=g;if(!DAILY&&!FRIEND)S.cnt.gold+=g;S.cnt.sell++;return g}
@@ -1553,11 +1595,11 @@ function die(again){if(SURV&&!again)return survOver(0);if(DAILY&&!again)return d
  <div class="row"><button class="alt" data-a="title">타이틀로</button></div></div>`}
 const statCard=(k,st,label,eq)=>`<div class="sc"><small>${label}</small><h3 style="color:${CH[k].col}">${CH[k].name} · Lv.${st.lv}</h3><small>${CH[k].title}</small><dl><dt>체력</dt><dd>${st.hp}</dd><dt>공격력</dt><dd>${st.atk}</dd><dt>속도</dt><dd>${(+st.spd).toFixed(2)}</dd><dt>점프</dt><dd>${(+st.jmp).toFixed(2)}</dd><dt>스킬 쿨</dt><dd>${(st.cd/60).toFixed(1)}초</dd><dt>흡혈</dt><dd>${Math.round(st.ls*100)}%</dd></dl>${eqLine(eq)}</div>`;
 function habitLine(k){const h=S.hab[k],tot=h.atk+h.skill+h.jump+h.dash,p=v=>Math.round(v/tot*100)+'%';return`공격 ${p(h.atk)} · 스킬 ${p(h.skill)} · 점프 ${p(h.jump)} · 대시 ${p(h.dash)}`}
-function doSwap(){cxWin();const dm0=S.dmax||0;if(!SURV&&!DAILY&&!FRIEND)S.dmax=Math.max(S.dmax||0,DL());const thX=[10,20].find(n=>dm0<n&&(S.dmax||0)>=n&&!SURV&&!DAILY&&!FRIEND);if(thX)S.thr['n'+thX]=1;playBGM('title');S.cnt.boss++;dq('boss');
+function doSwap(){cxWin();if(!SURV&&!DAILY&&!FRIEND&&role)S.echo[role]=allies.filter(a=>!a.leave&&TKS[role].includes(a.k)).map(a=>a.k).slice(0,3);const dm0=S.dmax||0;if(!SURV&&!DAILY&&!FRIEND)S.dmax=Math.max(S.dmax||0,DL());const thX=[10,20].find(n=>dm0<n&&(S.dmax||0)>=n&&!SURV&&!DAILY&&!FRIEND);if(thX)S.thr['n'+thX]=1;playBGM('title');S.cnt.boss++;dq('boss');
  const prev=role;S.stats[prev]={...player.bs};S.sk[prev]={slot:{...player.sk.slot},lv:{...player.sk.lv}};S.inv[prev]=JSON.parse(JSON.stringify(run));S.role=OPP[prev];S.best=Math.max(S.best,S.cycle);S.cycle++;S.dc=DL()+1;S.gold=gold;save();achCheck();mode='swap';
  ov.innerHTML=`<div class="box"><h2>역전!</h2><p class="tag">${pickOne(SWAP_LINES)}</p><p>이제 당신은 <b style="color:${CH[S.role].col}">${CH[S.role].name}</b>.</p>
  <div class="swap">${statCard(prev,S.stats[prev],'방금까지의 당신 → 다음 보스',S.inv[prev].eq)}<div class="arrow">⇄</div>${statCard(S.role,S.stats[S.role],'쓰러뜨린 보스 → 당신의 새 몸',S.inv[S.role].eq)}</div>
- ${thX?`<p class="tag amber">문턱 ${thX}을 넘었다 · ${THRN[thX][0]}<br><span class="small">${THRN[thX][1]}</span></p>`:''}<p class="scout"><b>이번 보스: 지난 루프의 나</b> · ${CH[prev].name} · ${scoutList(prev,S.dc)}</p>
+ ${thX?`<p class="tag amber">문턱 ${thX}을 넘었다 · ${THRN[thX][0]}<br><span class="small">${THRN[thX][1]}</span></p>`:''}<p class="scout"><b>이번 보스: 지난 루프의 나</b> · ${CH[prev].name} · ${scoutList(prev,S.dc)}${sideScout(prev,S.dc)?`<br>${sideScout(prev,S.dc)}`:''}</p>
  <p class="small">다음 보스는 당신이 ${CH[prev].name}(으)로 보인 습관을 따라 싸웁니다: ${habitLine(prev)}</p>
  <div class="row"><button data-a="start" data-primary>${S.dc}탄 시작</button></div></div>`;
  const b=ov.querySelector('[data-primary]');if(b)b.focus({preventScroll:true})}
@@ -1655,7 +1697,7 @@ function restoreCP(){if(!cp)return startCycle();fxReset();S.cnt.cp++;achCheck();
  player=mkActor(role,pbuf(eff(c.bs,run.eq)),1,'p');player.bs=cl(c.bs);player.sk=cl(c.sk);player.x=c.x;player.y=GY;player.sx=c.x;player.sy=GY;
  foes=cl(c.foes);items=cl(c.items);zones=cl(c.zones);smith=c.smith?cl(c.smith):null;shrines=cl(c.shrines);forks=cl(c.forks||[]);curSect=c.cur;
  allies=[];for(const k of(c.allies||(c.ally?[c.ally]:[])))addAlly(k)
- boss=null;bossOn=false;mid=null;mid2=null;midW=[];lock=null;ko=null;talk=null;shots=[];parts=[];nums=[];fx=[];wobble=0;shake=0;hitstop=0;pendingLv=0;sectTag=null;camX=clamp(player.x-W*.4,0,L+ARENA-W);
+ boss=null;bossOn=false;mid=null;mid2=null;midW=[];shades=[];lock=null;ko=null;talk=null;shots=[];parts=[];nums=[];fx=[];wobble=0;shake=0;hitstop=0;pendingLv=0;sectTag=null;camX=clamp(player.x-W*.4,0,L+ARENA-W);
  mode='play';ov.innerHTML='';playBGM(side);banner={t:140,a:'제단에서 다시',b:`${side==='abyss'?'잊힌 제단':'성당 샘터'} 앞에서 다시 일어선다.`}}
 /* ---------- 환생 ---------- */
 let rbFrom='title';
@@ -1758,7 +1800,7 @@ function update(){
  if(!bossOn){stepFoes();stepZones();stepSmith();stepForks();if(SURV)survStep()}if(mode!=='play')return;
  for(const b of[boss,mid,mid2])if(b&&b.hp>0&&mode==='play'){let I0=b!==boss&&CH[b.k].ai?tkAI(b):bossAI(b);if(b!==boss&&(mid2||tkTok)){if(b.tkHold>0&&--b.tkHold===0&&tkTok===b)tkTok=null;if(I0.sp){if(!tkFree(b))I0.sp=0;else{tkTok=b;b.tkHold=90}}}stepActor(b,I0);if(b.intro<=0&&hit(body(b),body(player)))hurt(player,b.st.atk*.5,b.x,b)}
  if(mode!=='play')return;
- stepAllies();stepShots();stepFx2();stepParts();
+ stepAllies();stepShades();if(boss&&boss.hp>0&&bossOn){stepHalf(boss);if(boss.hordeHalf===1&&boss.hp<boss.max*.5){boss.hordeHalf=2;hordeIn(boss.hordeN||4)}}stepShots();stepFx2();stepParts();
  camX+=((lock?lock.lo:clamp(player.x-W*.4,0,L+ARENA-W))-camX)*.12;
  if(!bossOn&&player.x>L+70)startBoss();
  let si=-1;for(let i=0;i<sects.length;i++)if(player.x>=sects[i].x)si=i;
@@ -1882,8 +1924,8 @@ function drawLord(a){
 }
 function drawFoe(f){
  shadow(f.x,GY,f.w);g.save();g.translate(Math.round(f.x),Math.round(f.y));const es=f.kp?2.5:f.elite?1.4:1;g.scale(f.face*es,es);FL=f.flash>0;
- if(f.k==='nomeba'&&f.sleep){g.translate(0,-5);g.rotate(-Math.PI/2);g.translate(6,0);if(!sheet('nomeba',f,'idle'))drawNomeba(f)}else if(f.k==='nomeba'){if(!sheet('nomeba',f,nomState(f)))drawNomeba(f);if(f.beamT>0){g.fillStyle=t%4<2?'#ffffff':'#7df9ff88';g.beginPath();g.arc(0,-17,3+(40-f.beamT)/8,0,7);g.fill()}}else{const key=side+'_'+f.k;if(!sheet(key,f,f.hurt>0?'hurt':f.k==='walker'&&Math.abs(f.vx)>.2?'run':'idle')){const tt=f.t;
- if(side==='abyss'){
+ if(f.k==='nomeba'&&f.sleep){g.translate(0,-5);g.rotate(-Math.PI/2);g.translate(6,0);if(!sheet('nomeba',f,'idle'))drawNomeba(f)}else if(f.k==='nomeba'){if(!sheet('nomeba',f,nomState(f)))drawNomeba(f);if(f.beamT>0){g.fillStyle=t%4<2?'#ffffff':'#7df9ff88';g.beginPath();g.arc(0,-17,3+(40-f.beamT)/8,0,7);g.fill()}}else{const fs=f.side||side,key=fs+'_'+f.k;if(!sheet(key,f,f.hurt>0?'hurt':f.k==='walker'&&Math.abs(f.vx)>.2?'run':'idle')){const tt=f.t;
+ if(fs==='abyss'){
   if(f.k==='walker'){const sq=f.ground?Math.round(Math.sin(tt*.2)):-1;px('#6a3fa0',-7,-10-sq,14,10+sq);px('#9b5de5',-6,-11-sq,12,9+sq);px('#c9a0ff',-4,-10-sq,3,2);px('#1a0f26',1,-8-sq,2,3);px('#1a0f26',4,-8-sq,2,3)}
   else if(f.k==='flyer'){const wv=(tt>>2)%2;px('#3b2a4a',-3,-7,6,5);px('#2a1d36',-9,-9+wv*3,6,3);px('#2a1d36',3,-9+wv*3,6,3);px('#ff5470',1,-6,1,1);px('#ff5470',-1,-6,1,1)}
   else{px('#a8322a',-4,-14,8,10);px('#e0533d',-3,-17,6,5);px('#1a0f26',0,-15,2,1);px('#e8dcc0',-4,-19,2,3);px('#e8dcc0',2,-19,2,3);px('#5a1a16',-3,-4,2,4);px('#5a1a16',1,-4,2,4);px(f.cool<20?'#ffe28a':'#ff9a3d',4,-14,3,3)}}
@@ -1961,6 +2003,8 @@ function render(){
  drawBG(camX);g.save();g.translate(Math.round(-camX)+sx,sy);if(throneOn&&bossOn&&ART.sprites.throne){const A=ART.sprites.throne,h=96,w=A.im.width*h/A.im.height;g.globalAlpha=.85;g.drawImage(A.im,L+ARENA/2-w/2+40,GY-h+2,w,h);g.globalAlpha=1}drawWorld();
  drawForks();for(const f of foes)if(!f.dead&&f.act){drawFoe(f);drawSts(f)}if(smith)drawSmith();
  if(mid&&mid.lastDown&&mid.lastDown.t>0){const q=mid.lastDown;q.t--;g.globalAlpha=Math.min(1,q.t/30);bubble(q.bub,q.x,q.y-30);g.globalAlpha=1}
+ for(const q of shades)drawShade(q);
+ if(boss&&boss.half&&boss.hp>0){const c=HALFC[boss.k]||'#ffd86a';g.globalCompositeOperation='lighter';glow(boss.x,boss.y-boss.h*.75,boss.h*1.1,c,.22+(boss.htel>0?.3*(1-boss.htel/60):0));g.globalCompositeOperation='source-over';if(boss.htel>0){txt('!',boss.x,boss.y-boss.h*1.5-16,c,11,'center');txt(SK[boss.half.id].sn,boss.x,boss.y-boss.h*1.5-28,c,8,'center')}}
  for(const b of[mid,mid2,boss]){if(!b)continue;const dy=ko&&ko.who===b;if(b.hp>0||dy&&ko.t>20){if(dy)g.globalAlpha=ko.t%6<3?1:.4;drawActor(b);g.globalAlpha=1;if(b.hp>0){drawGuard(b);drawSts(b);if(b!==boss)drawTk(b)}}}
  for(const a of allies){if(a.leave)g.globalAlpha=Math.min(1,a.leave/40);drawActor(a);g.globalAlpha=1;if(a.talk>0&&a.bub)bubble(a.bub,a.x,a.y-a.h-10)}drawActor(player);drawGuard(player);drawSts(player);for(const s of shots)drawShot(s);drawFx2();
  for(const q of parts){if(q.glow){g.globalCompositeOperation='lighter';g.globalAlpha=Math.min(1,q.t/10);g.fillStyle=q.c;g.fillRect(q.x-.5,q.y-.5,1.2,1.2);g.globalAlpha=1;g.globalCompositeOperation='source-over'}else{g.fillStyle=q.c;g.fillRect(Math.round(q.x),Math.round(q.y),q.s,q.s)}}

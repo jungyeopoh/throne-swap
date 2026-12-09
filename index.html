@@ -167,7 +167,7 @@ body.touch .tc.off{visibility:hidden}
 <div class="keys"><span><kbd>← →</kbd>이동</span><span><kbd>Space</kbd>점프(용사는 2단)</span><span><kbd>Z</kbd>공격</span><span><kbd>C</kbd><kbd>V</kbd><kbd>F</kbd><kbd>X</kbd>스킬 칸 1~4</span><span><kbd>Shift</kbd>대시</span><span><kbd>↓</kbd>+점프 발판 내려가기 · 마왕은 공중 ↓+공격 = 내려찍기</span><span><kbd>B</kbd>장비</span><span><kbd>P</kbd>일시정지</span><span><kbd>M</kbd>음악</span><span><kbd>T</kbd>자동 공격 ↔ 수동 공격</span></div>
 
 <script>
-const BUILD={v:43,at:'12월 10일 04:38'};
+const BUILD={v:44,at:'12월 10일 04:42'};
 {
 const W=384,H=216,GY=184,ARENA=384,RS=3;
 const cv=document.getElementById('cv'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
@@ -292,6 +292,12 @@ Object.assign(AFF,{vesper:{3:'아침 조 얼굴을 몰라. 쪽지만 알아. \'�
 /* 호감도 단계 자리와 8번째 전언 물건 (T-6) */
 const AFFK={mira:'am',iris:'ai',vesper:'av',nenia:'an',alba:'aa',bella:'ab'};
 const GIFT={mira:['flower','황혼 꽃','해 뜨는 쪽에 두고 오래.','황혼 꽃을 받았다'],iris:['arrow','새벽 화살촉','해 지는 쪽에 두고 와 달래.','새벽 화살촉을 받았다'],vesper:['match','성냥 한 개비','끄기만 하지 말고 한 번 켜 보라고.','성냥 한 개비를 받았다'],nenia:['score','악보 한 장','못 자는 사람들한테 불러 주래.','악보 한 장을 받았다'],alba:['wick','심지 가위','그분 거래요. 하루째 빌려 썼대요.','심지 가위를 받았다'],bella:['bell','작은 방울','자는 분들 머리맡에 두고 와 달래요.','작은 방울을 받았다']};
+/* H-1·H-2: 탄 = 난이도 루프(S.dc). 열 탄이 한 막. 막의 이름과 배너 문구는 기획서 H-2의 표 */
+const ACTS=[['원수','용사는 마왕을 베러 간다. 벤 순간, 마왕의 몸에서 눈을 뜬다.'],['곁','지난번의 너는 혼자가 아니었다.'],['무리','건너편의 무리가 저쪽의 네 곁에 모인다.'],['한 손','저쪽 손에서 네 재주가 나온다.'],['검을 거두다','알고도 싸운다. 닿으면 되감기니까.'],['왕관','왕좌가 저쪽의 너에게 왕관을 씌웠다. 적은 왕관이다.'],['장인들','취한 장인이 가슴에서 무언가를 꺼내려 한다.'],['문턱','왕좌가 황혼과 새벽을 지우려 한다.'],['끝나지 않는 낮','의자가 거래를 건다.'],['끝','세계의 테두리로.']];
+const actOf=d=>Math.min(10,Math.max(1,Math.ceil(d/10)));
+const tanTxt=d=>d>100?`내일 · ${d}탄`:`${d}탄 / 100`;
+const actTxt=d=>d>100?'내일':`${actOf(d)}막 ${ACTS[actOf(d)-1][0]}`;
+const FRAG2=['기억 조각 2','보스 뒤에 의자 하나가 서 있었다.','저쪽의 왕좌와… 같은 의자다.','옥좌와 마왕의 왕좌는, 처음부터 하나였다.'];
 const FRAG={1:['기억 조각 1','텅 빈 옥좌의 방. 왕은 어디에도 없다.'],
  3:['기억 조각 3','오래전, 해가 지지 않는 왕이 이 의자에 앉아 말했다.','“나의 낮은 끝나지 않는다.”','왕좌는 소원을 글자 그대로 들어주었다. 하루가 낮과 밤으로 쪼개졌다.','왕에게도 밤이 있었다. 왕도 둘로 쪼개졌다.','빛의 반쪽이 루멘. 밤의 반쪽이 녹스.']};
 /* 루프마다 한 줄씩 새 말 (코드 담당이 4장 성격대로 씀, 부록 A-15). 한 루프에 한 줄, 순서대로 돌아간다 */
@@ -354,7 +360,7 @@ const KEY='throneSwap.v1';
 const BASE={hero:['blade','breath','noon','sun'],lord:['orb','inhale','moon','grip']};
 const SKALL={hero:['blade','noon','sun','breath','spear','mirror','steps','dial','sword2','pillar'],lord:['orb','moon','grip','inhale','scythe','thorn','eclipse','gate','servant','night']};
 const skNew=w=>({slot:{s:BASE[w][0]},lv:{[BASE[w][0]]:1}});
-const fresh=()=>({cycle:1,role:'hero',best:0,stats:{hero:{...CH.hero.base},lord:{...CH.lord.base}},hab:{hero:{atk:1,skill:1,jump:1,dash:1},lord:{atk:1,skill:1,jump:1,dash:1}},met:{mira:0,iris:0,nmeba:0,vesper:0,nenia:0,alba:0,bella:0},lm:{hero:'',lord:''},idleT:0,idleG:0,bagX:0,ach:[],daily:null,cnt:{kill:0,elite:0,mid:0,boss:0,gold:0,sell:0,fok:0,dq:0,cp:0,idle:0,nom:0},dex:{f:[],i:[],c:[],h:[],g:[],s:[]},smell:0,dc:1,gold:0,rb:{n:0,pts:0,last:0,t:{atk:0,hp:0,gold:0,xp:0,smith:0},x:{jump:0,echo:0,rev:0,chain:0},on:{jump:1,echo:1,rev:1,chain:1}},st:{f1:0,f2:0,f3:0,am:0,ai:0,flower:0,arrow:0,end:0,ending:0,av:0,an:0,aa:0,ab:0,match:0,score:0,wick:0,bell:0},inv:{hero:{bag:[],eq:{}},lord:{bag:[],eq:{}}},surv:{hero:{w:0,k:0,t:0},lord:{w:0,k:0,t:0},n:0},fb:{d:'',n:0,today:[],all:[]},lf:{c:0,n:0},cx:{},dmax:0,comp:{hero:'',lord:''},thr:{n10:0,n20:0,n30:0},sk:{hero:skNew('hero'),lord:skNew('lord')},skx:{unl:{hero:[],lord:[]},star:{hero:{},lord:{}},tip:0,t5:1}});
+const fresh=()=>({cycle:1,role:'hero',best:0,stats:{hero:{...CH.hero.base},lord:{...CH.lord.base}},hab:{hero:{atk:1,skill:1,jump:1,dash:1},lord:{atk:1,skill:1,jump:1,dash:1}},met:{mira:0,iris:0,nmeba:0,vesper:0,nenia:0,alba:0,bella:0},lm:{hero:'',lord:''},idleT:0,idleG:0,bagX:0,ach:[],daily:null,cnt:{kill:0,elite:0,mid:0,boss:0,gold:0,sell:0,fok:0,dq:0,cp:0,idle:0,nom:0},dex:{f:[],i:[],c:[],h:[],g:[],s:[]},smell:0,dc:1,gold:0,rb:{n:0,pts:0,last:0,t:{atk:0,hp:0,gold:0,xp:0,smith:0},x:{jump:0,echo:0,rev:0,chain:0},on:{jump:1,echo:1,rev:1,chain:1}},st:{f1:0,f2:0,f3:0,c50:0,c50p:0,am:0,ai:0,flower:0,arrow:0,end:0,ending:0,av:0,an:0,aa:0,ab:0,match:0,score:0,wick:0,bell:0},inv:{hero:{bag:[],eq:{}},lord:{bag:[],eq:{}}},surv:{hero:{w:0,k:0,t:0},lord:{w:0,k:0,t:0},n:0},fb:{d:'',n:0,today:[],all:[]},lf:{c:0,n:0},cx:{},dmax:0,comp:{hero:'',lord:''},thr:{n10:0,n20:0,n30:0},sk:{hero:skNew('hero'),lord:skNew('lord')},skx:{unl:{hero:[],lord:[]},star:{hero:{},lord:{}},tip:0,t5:1}});
 function clean(o){if(!o||typeof o!=='object')return null;const f=fresh(),n=(v,d,lo,hi)=>{v=Number(v);return isFinite(v)?Math.min(hi,Math.max(lo,v)):d};
  f.cycle=Math.round(n(o.cycle,1,1,99999));f.role=o.role==='lord'?'lord':'hero';f.best=Math.round(n(o.best,0,0,99999));f.upd=n(o.upd,0,0,1e15);
  for(const k of['hero','lord']){const b=CH[k].base,q=(o.stats||{})[k]||{};f.stats[k]={lv:Math.round(n(q.lv,1,1,9999)),xp:n(q.xp,0,0,1e7),hp:Math.round(n(q.hp,b.hp,1,1e6)),atk:+n(q.atk,b.atk,1,1e5).toFixed(1),spd:+n(q.spd,b.spd,.5,8).toFixed(2),jmp:+n(q.jmp,b.jmp,2,12).toFixed(2),cd:Math.round(n(q.cd,b.cd,24,600)),ls:+n(q.ls,0,0,1).toFixed(2),u1:Math.round(n(q.u1,0,0,1)),u2:Math.round(n(q.u2,0,0,1)),u3:Math.round(n(q.u3,0,0,1)),u4:Math.round(n(q.u4,0,0,1)),df:+n(q.df,0,0,.6).toFixed(2),fc:Math.round(n(q.fc,0,0,20))};
@@ -362,7 +368,7 @@ function clean(o){if(!o||typeof o!=='object')return null;const f=fresh(),n=(v,d,
  f.idleT=n(o.idleT,0,0,1e15);f.idleG=n(o.idleG,0,0,1e9);f.bagX=Math.round(n(o.bagX,0,0,4));{const q=o.surv||{};f.surv.n=Math.round(n(q.n,0,0,1e9));for(const k of['hero','lord']){const r=q[k]||{};f.surv[k]={w:Math.round(n(r.w,0,0,1e6)),k:Math.round(n(r.k,0,0,1e9)),t:Math.round(n(r.t,0,0,1e12))}}}f.ach=(Array.isArray(o.ach)?o.ach:[]).filter(x=>typeof x==='string'&&ACH.some(a=>a.id===x));
  f.cnt.up5=Math.round(n((o.cnt||{}).up5,0,0,1));f.cnt.up10=Math.round(n((o.cnt||{}).up10,0,0,1));for(const k in f.cnt)f.cnt[k]=Math.round(n((o.cnt||{})[k],0,0,1e12));for(const k in f.dex)f.dex[k]=[...new Set((Array.isArray((o.dex||{})[k])?o.dex[k]:[]).filter(x=>typeof x==='string'&&x.length<40))];
  {const q=o.daily;if(q&&typeof q.d==='string'&&Array.isArray(q.q))f.daily={d:q.d.slice(0,10),q:q.q.filter(x=>x&&DQ[x.id]).slice(0,3).map(x=>({id:x.id,p:Math.round(n(x.p,0,0,1e6)),c:x.c?1:0})),all:q.all?1:0}}
- f.smell=o.smell?1:0;{const q=o.st||{};for(const k of['f1','f2','f3','ending'])f.st[k]=q[k]?1:0;for(const k of['am','ai','av','an','aa','ab'])f.st[k]=Math.round(n(q[k],0,0,4));for(const k of['flower','arrow','end','match','score','wick','bell'])f.st[k]=Math.round(n(q[k],0,0,2))}f.dc=Math.round(n(o.dc,f.cycle,1,99999));f.gold=Math.round(n(o.gold,0,0,1e12));{const q=o.rb||{};f.rb.n=Math.round(n(q.n,0,0,1e6));f.rb.last=Math.round(n(q.last,0,0,1e9));f.rb.pts=Math.round(n(q.pts,0,0,1e9));for(const k in f.rb.t)f.rb.t[k]=Math.round(n((q.t||{})[k],0,0,RBT[k].max));for(const k in f.rb.x){f.rb.x[k]=(q.x||{})[k]?1:0;f.rb.on[k]=(q.on||{})[k]===0?0:1}}{const q=o.lm||{},TK0={hero:['mira','vesper','nenia'],lord:['iris','alba','bella']};for(const r of['hero','lord'])f.lm[r]=TK0[r].includes(q[r])?q[r]:''}for(const k of['mira','iris','nmeba','vesper','nenia','alba','bella'])f.met[k]=Math.round(n((o.met||{})[k],0,0,1e6));
+ f.smell=o.smell?1:0;{const q=o.st||{};for(const k of['f1','f2','f3','ending'])f.st[k]=q[k]?1:0;f.st.c50=Math.round(n(q.c50,0,0,2));f.st.c50p=Math.round(n(q.c50p,0,0,2));for(const k of['am','ai','av','an','aa','ab'])f.st[k]=Math.round(n(q[k],0,0,4));for(const k of['flower','arrow','end','match','score','wick','bell'])f.st[k]=Math.round(n(q[k],0,0,2))}f.dc=Math.round(n(o.dc,f.cycle,1,99999));f.gold=Math.round(n(o.gold,0,0,1e12));{const q=o.rb||{};f.rb.n=Math.round(n(q.n,0,0,1e6));f.rb.last=Math.round(n(q.last,0,0,1e9));f.rb.pts=Math.round(n(q.pts,0,0,1e9));for(const k in f.rb.t)f.rb.t[k]=Math.round(n((q.t||{})[k],0,0,RBT[k].max));for(const k in f.rb.x){f.rb.x[k]=(q.x||{})[k]?1:0;f.rb.on[k]=(q.on||{})[k]===0?0:1}}{const q=o.lm||{},TK0={hero:['mira','vesper','nenia'],lord:['iris','alba','bella']};for(const r of['hero','lord'])f.lm[r]=TK0[r].includes(q[r])?q[r]:''}for(const k of['mira','iris','nmeba','vesper','nenia','alba','bella'])f.met[k]=Math.round(n((o.met||{})[k],0,0,1e6));
  for(const k of['hero','lord']){const q=((o.inv||{})[k])||{};f.inv[k].bag=(Array.isArray(q.bag)?q.bag:[]).map(cleanItem).filter(Boolean).slice(0,BAGN+4);for(const sl of['w','a','r']){const it=cleanItem((q.eq||{})[sl]);if(it&&it.slot===sl)f.inv[k].eq[sl]=it}}
  /* Z-2: 가방에 남은 장비는 판매값으로 바꾼다(한 번) */
  {let g=0,c=0;for(const k of['hero','lord']){for(const it of f.inv[k].bag){g+=Math.round(6*TM[it.tr??LOW[it.r]]**1.6*(1+.08*(f.dc-1))*(1+.3*(it.up||0)));c++}f.inv[k].bag=[]}if(c){f.gold+=g;f.bagConv={n:c,g}}}
@@ -631,8 +637,8 @@ function startCycle(){SURV=null;FRIEND=null;fxReset();
  if(two30()&&!S.thr.n30){S.thr.n30=1;save();toasts.push({t:260,s:`문턱 30 · ${THRN[30][0]}`,d:THRN[30][1]})}
  for(const n of[10,20])if(thrOn(n)&&!S.thr['n'+n]){S.thr['n'+n]=1;save();toasts.push({t:260,s:`문턱 ${n}을 넘었다 · ${THRN[n][0]}`,d:THRN[n][1]})}
  player.fresh=OPEN_ORDER.some(k=>unl(player,k)&&!player.sk.slot[k]);
- const thH=(()=>{const d=DL(),T=[10,20,30].find(n=>d>=n-3&&d<n&&(S.dmax||0)<n);return T?`문턱까지 ${T-d}`:''})();
- banner={t:170,sk:thH||undefined,a:`루프 ${S.cycle}`,b:(role==='hero'?'용사가 되어 밤의 심연 녹티스로':'마왕이 되어 낮의 왕국 루미나로')+(PAST?' · 지나온 길':'')};
+ const thH=(()=>{const d=DL(),T=[10,20,30,40,50,60,70,80,90,100].find(n=>d>=n-3&&d<n&&(S.dmax||0)<n);return T?`문턱까지 ${T-d}`:''})();
+ {const d=DL(),nA=d<=100&&(d%10===1||S.cycle===1);banner={t:nA?220:170,sk:thH||undefined,q:nA?ACTS[actOf(d)-1][1]:undefined,a:tanTxt(d),b:`${actTxt(d)} · `+(role==='hero'?'용사가 되어 밤의 심연으로':'마왕이 되어 낮의 왕국으로')+(PAST?' · 지나온 길':'')}}
  mode='play';ov.innerHTML='';
  if(S.cycle>1)offerUpgrade('역전 보너스','새 몸에 깃든 힘 하나를 고르세요');
 }
@@ -1116,7 +1122,7 @@ function herdHit(o){HERD.log.push([o,t]);HERD.log=HERD.log.filter(e=>t-e[1]<=30)
 function dieOf(o,src){const isP=o===player;
  if(o.minion){minDie(o);return}
  if(isP){if(!revive())die();return}
- if(o===boss){if(S.cycle>=20&&!DAILY&&!FRIEND)choice();else win();return}
+ if(o===boss){if(DL()>=50&&!S.st.c50&&!DAILY&&!FRIEND&&!SURV)choice();else win();return}
  if(o===mid||o===mid2){midWin(o);return}
  if(o.k==='nomeba'){o.hp=0;o.sleep=1;nomebaDown(o);return}
  o.dead=true;killNote(o);killHook(o,src);const hb=o.herd?1.2:1;if(o.kp){dropItem(o.x,o.y-o.h,1);addGold((25+10*DL())*hb,o.x,o.y-o.h-20);gainXP(Math.round(60*hb));burst(o.x,o.y-o.h/2,'#f2c14e',24);ring(o.x,o.y-o.h/2,'#f2c14e',36,20);shake=Math.max(shake,6);sfx(520,.4,'triangle',.06,-200);return}if(o.big){dropItem(o.x,o.y-o.h,2);addGold(20+8*DL(),o.x,o.y-o.h-20)}{gainXP(Math.round((o.elite?22:9)*hb));addGold(((o.elite?5:1)+Math.floor(DL()/3))*hb,o.x,o.y-o.h-12);burst(o.x,o.y-o.h/2,'#ffffff',12);if(o.elite||R()<.07)dropItem(o.x,o.y-o.h,o.elite?1:0);else if(R()<.12)items.push({x:o.x,y:o.y-o.h,vy:-2})}}
@@ -1341,7 +1347,7 @@ function startBoss(){dexAdd('h',OPP[role]);
  const bk=OPP[role],bq=DAILY?{}:(S.inv[bk]||{}).eq||{},bs=eff(DAILY?{...DSTAT[bk]}:S.stats[bk],bq),sc=GROW(.08,.004);
  const st={...bs,hp:Math.round(bs.hp*2.2*sc),atk:+(bs.atk*.8*sc).toFixed(1),spd:bs.spd*.85,jmp:bs.jmp*1.05,cd:Math.round(bs.cd*1.4),ls:0};
  boss=mkActor(bk,st,1.5,'b');boss.sk=DAILY?dailySk(bk):cl(S.sk[bk]);if(DAILY)boss.hab=GH;boss.cd3=240;const bsn=SLOTS.filter(k=>unl(boss,k)&&boss.sk.slot[k]&&SK[boss.sk.slot[k]]).map(k=>SK[boss.sk.slot[k]].n);boss.cd4=300;boss.x=L+ARENA-60;boss.face=-1;boss.intro=100;boss.wind=bk==='hero'?12:8;
- banner={t:180,a:`${CH[bk].name}  Lv.${bs.lv}`,b:(S.cycle===1?'모든 것의 시작, 첫 번째 보스':`루프 ${S.cycle-1}의 당신이 남긴 힘 그대로`)+(SLOTK.some(k=>bq[k])?' · 당신의 장비 착용':''),q:DAILY?'':S.cycle>=10?DEEP[bk]:habQuote(bk),boss:1,sk:bsn.length?'물려받은 스킬 · '+bsn.join(' · '):''};if(!DAILY&&S.cycle>=10){throneOn=1;if(!S.st.f2){S.st.f2=1;newSk={s:'기억 조각 2',d:'보스 뒤에 의자 하나가 서 있다. 저쪽의 왕좌와… 같은 의자다.'}}}else throneOn=0;
+ banner={t:180,a:`${CH[bk].name}  Lv.${bs.lv}`,b:(S.cycle===1?'모든 것의 시작, 첫 번째 보스':'지난 탄의 당신이 남긴 힘 그대로')+(SLOTK.some(k=>bq[k])?' · 당신의 장비 착용':''),q:DAILY?'':S.cycle>=10?DEEP[bk]:habQuote(bk),boss:1,sk:bsn.length?'물려받은 스킬 · '+bsn.join(' · '):''};throneOn=!DAILY&&S.st.f2?1:0;
  sfx(110,.6,'sawtooth',.06,-50);shake=10;
 }
 function bossAI(b){
@@ -1361,9 +1367,16 @@ function bossAI(b){
 /* 10장 루프 20: 보스 체력이 0이 되는 순간 [벤다] / [검을 거둔다] */
 function choice(){boss.hp=1;boss.inv=9999;mode='choice';hitstop=0;shots=shots.filter(q=>q.team==='p'&&q.kind!=='sun');
  ov.innerHTML=`<div class="box"><h2>${CH[boss.k].name}${IGA(boss.k)} 쓰러진다</h2><p class="small">마지막 일격을 넣을 수 있다.</p><div class="row"><button data-a="ch-cut" data-primary>벤다</button><button class="alt" data-a="ch-spare">${role==='hero'?'검을 거둔다':'손을 거둔다'}</button></div></div>`}
-function spare(){ov.innerHTML='';if(S.st.end===2&&!S.st.ending){S.st.ending=1;boss.hp=0;return startCut('throne',['두 반쪽이 닿는다.','왕좌가 하루를 되감으려 한다. 그러나 「끝」이 끼워져 있다.','깡.','느메바의 망치가 처음으로, 한 번에 맞았다.'],()=>startCut('dusk',['왕국에 처음으로 저녁이 온다.','{m}늦었네.','{i}기다렸어요.','병사들이 선 채로 잠든다. 심연에 싹이 튼다.'],()=>startCut('black',['하루가 끝났다. — 내일도 싸우시겠습니까?'],doSwap,2),3),1)}
+function spare(){ov.innerHTML='';if(mode==='choice'&&!S.st.c50){S.st.c50=2;S.st.c50p=2;save();boss.inv=0;return win()}if(S.st.end===2&&!S.st.ending){S.st.ending=1;boss.hp=0;return startCut('throne',['두 반쪽이 닿는다.','왕좌가 하루를 되감으려 한다. 그러나 「끝」이 끼워져 있다.','깡.','느메바의 망치가 처음으로, 한 번에 맞았다.'],()=>startCut('dusk',['왕국에 처음으로 저녁이 온다.','{m}늦었네.','{i}기다렸어요.','병사들이 선 채로 잠든다. 심연에 싹이 튼다.'],()=>startCut('black',['하루가 끝났다. — 내일도 싸우시겠습니까?'],doSwap,2),3),1)}
  boss.hp=0;mode='ko';ko={who:boss,t:60,after:doSwap};newSk=null;sectTag={t:160,s:'왕좌가 되감긴다.'}}
-function afterWin(){if(S.cycle>=15&&!S.st.f3){S.st.f3=1;return startCut('throne',FRAG[3],doSwap,1)}if(S.cycle>=5&&!S.st.f1){S.st.f1=1;return startCut('throne',FRAG[1],doSwap,0)}doSwap()}
+function afterWin(){const d=DL();
+ if(!DAILY&&!FRIEND&&!SURV){
+  if(S.st.c50p){const c=S.st.c50p;S.st.c50p=0;save();return startCut('throne',c===2?['두 손이 닿으려는 순간—','금빛 왕관이 내려와 저쪽의 내 머리에 얹힌다.','“나의 낮은 끝나지 않는다.”','1부 끝. 적은 저쪽의 네가 아니었다.']:['“그래. 그렇게 계속 베어라.”','금빛 왕관이 내려온다.','1부 끝. 적은 저쪽의 네가 아니었다.'],doSwap,1)}
+  if(d>=10&&!S.st.f1){S.st.f1=1;save();return startCut('throne',FRAG[1],doSwap,0)}
+  if(d>=20&&!S.st.f2){S.st.f2=1;save();return startCut('throne',FRAG2,doSwap,0)}
+  if(d>=40&&!S.st.f3){S.st.f3=1;save();return startCut('throne',FRAG[3],doSwap,1)}}
+ doSwap()}
+function afterWin0(){if(S.cycle>=15&&!S.st.f3){S.st.f3=1;return startCut('throne',FRAG[3],doSwap,1)}if(S.cycle>=5&&!S.st.f1){S.st.f1=1;return startCut('throne',FRAG[1],doSwap,0)}doSwap()}
 function win(){addGold(30+15*DL(),boss.x,boss.y-50);boss.hp=0;mode='ko';ko={who:boss,t:100,after:DAILY?()=>dailyOver(1):FRIEND?()=>friendOver(1):afterWin};hitstop=0;shots=shots.filter(s=>s.team==='p');sfx(200,.5,'sawtooth',.07,-150);setTimeout(()=>sfx(523,.3,'triangle',.06),300);setTimeout(()=>sfx(784,.5,'triangle',.06),550)}
 function dropItem(x,y,bonus){if(SURV||DAILY||FRIEND)return;items.push({x,y,vy:-2.6,eq:mkItem(SLOTK[R()*3|0],rollT(bonus),role),cd:20})}
 /* Z-2: 가방은 숨긴다. 더 좋은 장비는 바로 끼고(벗은 것은 골드로), 더 약한 장비는 그 자리에서 골드가 된다 */
@@ -1534,9 +1547,9 @@ function die(again){if(SURV&&!again)return survOver(0);if(DAILY&&!again)return d
  const lc=lfN(),cal=Math.min(20,4*lc);
  ov.innerHTML=`<div class="box"><h2>쓰러졌다</h2><p class="tag">${dieLine}</p>${dieKeep?`<p>골드 <b class="amber">${dieKeep}</b>은 남았다.</p>`:''}
  ${cal?`<p>이번 루프 굳은살 <b class="amber">-${cal}%</b> <span class="small">· 이 루프를 깰 때까지 받는 피해가 줄어요${cal>=20?' (최대)':''}</span></p>`:''}
- ${lc>=2?`<h3>막혔을 때의 길</h3><div class="row"><button data-a="dead-sk">조합 바꾸기</button>${cp?'<button data-a="cp" data-primary>다시 · 제단에서</button>':''}<button data-a="start" ${cp?'class="alt"':'data-primary'}>다시 · 루프 처음부터</button>${rbGain()?`<button class="${rbAlert()?'hot':'alt'}" data-a="rebirth-d">${rbAlert()?'환생할 때':'환생'} · ${rbPrev()}</button>`:''}</div>`
- :`<p class="small">${cp?'제단에서 다시: 제단에 닿은 순간의 레벨·장비·골드·동료로, 체력을 가득 채워 다시 시작해요.<br>':''}루프 처음부터: 이번 루프에서 얻은 레벨과 장비는 사라지고, 번 골드의 절반만 남아요.</p>
- <div class="row">${cp?'<button data-a="cp" data-primary>제단에서 다시</button>':''}<button data-a="start" ${cp?'class="alt"':'data-primary'}>루프 처음부터</button>${rbGain()?`<button class="alt" data-a="rebirth-d">너무 버거우면 환생 · 포인트 +${rbGain()}</button>`:''}</div>`}
+ ${lc>=2?`<h3>막혔을 때의 길</h3><div class="row"><button data-a="dead-sk">조합 바꾸기</button>${cp?'<button data-a="cp" data-primary>다시 · 제단에서</button>':''}<button data-a="start" ${cp?'class="alt"':'data-primary'}>다시 · 이 탄 처음부터</button>${rbGain()?`<button class="${rbAlert()?'hot':'alt'}" data-a="rebirth-d">${rbAlert()?'환생할 때':'환생'} · ${rbPrev()}</button>`:''}</div>`
+ :`<p class="small">${cp?'제단에서 다시: 제단에 닿은 순간의 레벨·장비·골드·동료로, 체력을 가득 채워 다시 시작해요.<br>':''}이 탄 처음부터: 이번 탄에서 얻은 레벨과 장비는 사라지고, 번 골드의 절반만 남아요.</p>
+ <div class="row">${cp?'<button data-a="cp" data-primary>제단에서 다시</button>':''}<button data-a="start" ${cp?'class="alt"':'data-primary'}>이 탄 처음부터</button>${rbGain()?`<button class="alt" data-a="rebirth-d">너무 버거우면 환생 · 포인트 +${rbGain()}</button>`:''}</div>`}
  <div class="row"><button class="alt" data-a="title">타이틀로</button></div></div>`}
 const statCard=(k,st,label,eq)=>`<div class="sc"><small>${label}</small><h3 style="color:${CH[k].col}">${CH[k].name} · Lv.${st.lv}</h3><small>${CH[k].title}</small><dl><dt>체력</dt><dd>${st.hp}</dd><dt>공격력</dt><dd>${st.atk}</dd><dt>속도</dt><dd>${(+st.spd).toFixed(2)}</dd><dt>점프</dt><dd>${(+st.jmp).toFixed(2)}</dd><dt>스킬 쿨</dt><dd>${(st.cd/60).toFixed(1)}초</dd><dt>흡혈</dt><dd>${Math.round(st.ls*100)}%</dd></dl>${eqLine(eq)}</div>`;
 function habitLine(k){const h=S.hab[k],tot=h.atk+h.skill+h.jump+h.dash,p=v=>Math.round(v/tot*100)+'%';return`공격 ${p(h.atk)} · 스킬 ${p(h.skill)} · 점프 ${p(h.jump)} · 대시 ${p(h.dash)}`}
@@ -1546,7 +1559,7 @@ function doSwap(){cxWin();const dm0=S.dmax||0;if(!SURV&&!DAILY&&!FRIEND)S.dmax=M
  <div class="swap">${statCard(prev,S.stats[prev],'방금까지의 당신 → 다음 보스',S.inv[prev].eq)}<div class="arrow">⇄</div>${statCard(S.role,S.stats[S.role],'쓰러뜨린 보스 → 당신의 새 몸',S.inv[S.role].eq)}</div>
  ${thX?`<p class="tag amber">문턱 ${thX}을 넘었다 · ${THRN[thX][0]}<br><span class="small">${THRN[thX][1]}</span></p>`:''}<p class="scout"><b>이번 보스: 지난 루프의 나</b> · ${CH[prev].name} · ${scoutList(prev,S.dc)}</p>
  <p class="small">다음 보스는 당신이 ${CH[prev].name}(으)로 보인 습관을 따라 싸웁니다: ${habitLine(prev)}</p>
- <div class="row"><button data-a="start" data-primary>루프 ${S.cycle} 시작</button></div></div>`;
+ <div class="row"><button data-a="start" data-primary>${S.dc}탄 시작</button></div></div>`;
  const b=ov.querySelector('[data-primary]');if(b)b.focus({preventScroll:true})}
 
 /* ---------- v2.0: 잔향의 벌이, 오늘의 의뢰, 도감·업적 ---------- */
@@ -1648,16 +1661,16 @@ function restoreCP(){if(!cp)return startCycle();fxReset();S.cnt.cp++;achCheck();
 let rbFrom='title';
 function rbPanel(from){if(from)rbFrom=from;const t=S.rb.t,gn=rbGain();mode=rbFrom==='dead'?'dead':'title';
  ov.innerHTML=`<div class="box inv"><h2>환생</h2>
- <p class="small">환생 ${S.rb.n}회 · 난이도 루프 ${DL()} (이야기 루프 ${S.cycle}) · 가진 환생 포인트 <b class="amber">${S.rb.pts}</b></p>
+ <p class="small">환생 ${S.rb.n}회 · ${DL()}탄 · 가장 깊이 간 곳 ${S.dmax||0}탄 · 가진 환생 포인트 <b class="amber">${S.rb.pts}</b></p>
  <p class="say">첫날로 돌아간다. 몸은 잊고, 영혼만 굳은살을 기억한다.</p>
- <ul class="rules rbl"><li>받는 것: ${gn?`환생 포인트 <b class="amber">+${gn}</b>`:'난이도 루프 3부터 받아요'}</li><li>별이 붙는 스킬: ${(()=>{const L=starList();return L.length?'<b class="amber">'+L.join(', ')+'</b>':'없음 (5레벨까지 키운 스킬에 붙어요)'})()}</li><li>사라지는 것: 두 캐릭터의 레벨·장비·골드·스킬 칸. 난이도 루프 1부터 다시 가고, 깬 적 있는 루프는 짧고 경험치가 2배예요.</li></ul>
+ <ul class="rules rbl"><li>받는 것: ${gn?`환생 포인트 <b class="amber">+${gn}</b>`:'3탄부터 받아요'}</li><li>별이 붙는 스킬: ${(()=>{const L=starList();return L.length?'<b class="amber">'+L.join(', ')+'</b>':'없음 (5레벨까지 키운 스킬에 붙어요)'})()}</li><li>사라지는 것: 두 캐릭터의 레벨·장비·골드·스킬 칸. 1탄부터 다시 가고, 깬 적 있는 탄은 짧고 경험치가 2배예요.</li></ul>
  <div class="bag">${Object.entries(RBT).map(([k,v])=>{const lv=t[k],c=lv+1,mx=lv>=v.max;return`<button class="item" data-rbt="${k}" ${mx||S.rb.pts<c?'disabled':''}><div class="it"><small>${v.n} · Lv.${lv}/${v.max}</small><b class="amber">${v.d}</b><i class="fl">${v.fl}</i><span>지금 ${k==='atk'||k==='hp'?'+'+lv*6+'%':k==='smith'?'-'+lv*6+'%':'+'+lv*15+'%'}${mx?' · 최대':` · 다음 레벨 ${c} 포인트`}</span></div></button>`}).join('')}</div>
  <p class="small">몸이 달라지는 굳은살 · 한 번 사면 끝, 언제든 켜고 끌 수 있어요</p>
  <div class="bag">${Object.entries(RBX).map(([k,v])=>{const own=S.rb.x[k],on=S.rb.on[k];return`<button class="item" ${own?`data-rbxo="${k}"`:`data-rbx="${k}" ${S.rb.pts<v.c?'disabled':''}`}><div class="it"><small>${v.n}${own?` · ${on?'켜짐':'꺼짐'}`:''}</small><b class="amber">${v.d}</b><i class="fl">${v.fl}</i><span>${own?(on?'눌러서 끄기':'눌러서 켜기'):`${v.c} 포인트`}</span></div></button>`}).join('')}</div>
- <div class="row">${gn?`<button data-a="rb-go">지금 환생하기 · 포인트 +${gn}</button>`:`<span class="small">난이도 루프 3부터 환생할 수 있어요.</span>`}<button class="alt" data-a="rb-back" data-primary>돌아가기</button></div></div>`}
+ <div class="row">${gn?`<button data-a="rb-go">지금 환생하기 · 포인트 +${gn}</button>`:`<span class="small">3탄부터 환생할 수 있어요.</span>`}<button class="alt" data-a="rb-back" data-primary>돌아가기</button></div></div>`}
 function doRebirth(){setTimeout(achCheck,0);const gn=rbGain();if(!gn)return;S.rb.pts+=gn;S.rb.n++;S.rb.last=gn;S.lf={c:0,n:0};
  for(const k of['hero','lord']){for(const id in S.sk[k].lv)if(S.sk[k].lv[id]>=5)S.skx.star[k][id]=Math.min(5,(S.skx.star[k][id]||0)+1);S.sk[k]=skNew(k)}S.dc=1;S.gold=0;S.stats={hero:{...CH.hero.base},lord:{...CH.lord.base}};S.inv={hero:{bag:[],eq:{}},lord:{bag:[],eq:{}}};save();
- acMsg=`환생했어요. 환생 포인트 +${gn}. 난이도 루프 1부터 다시 시작해요.`;title();sfx(330,.3,'triangle',.05,600);setTimeout(()=>sfx(660,.4,'triangle',.05,600),200)}
+ acMsg=`환생했어요. 환생 포인트 +${gn}. 1탄부터 다시 시작해요.`;title();sfx(330,.3,'triangle',.05,600);setTimeout(()=>sfx(660,.4,'triangle',.05,600),200)}
 function title(){title0();if(frCur)frAskShow()}
 function title0(){SURV=null;DAILY=null;FRIEND=null;ctlOpen=null;mode='title';playBGM('title');idleAccrue();dailyEnsure();
  /* Z-2: 잔향의 벌이는 들어오면 저절로 받는다 */
@@ -1667,12 +1680,12 @@ function title0(){SURV=null;DAILY=null;FRIEND=null;ctlOpen=null;mode='title';pla
  ov.innerHTML=`<div class="box"><h2>역전의 왕좌</h2><p class="tag">${S.st.ending?'오늘은 누가 왕좌에 앉을까':'보스를 쓰러뜨리면, 당신이 보스가 된다.'}</p>
  <div class="loop"><span class="h">용사 루멘</span><i>⇄</i><span class="l">마왕 녹스</span></div>
  <ul class="rules"><li>움직이면 알아서 싸운다.</li><li>레벨이 오르면 카드 셋 중 하나를 고른다.</li><li>같은 색 스킬끼리 모으면 세다. 빛나는 버튼은 직접 눌러 터뜨린다.</li><li>보스는 지난번의 나다. 내가 고른 것을 그대로 들고 나온다.</li><li>막히면 환생한다. 별과 굳은살은 남는다.</li></ul>
- <div class="row"><button data-a="start" data-primary>${S.cycle>1?`이어하기 · 루프 ${S.cycle} (${CH[S.role].name})`:'시작하기'}</button></div>
+ <div class="row"><button data-a="start" data-primary>${S.cycle>1?`이어하기 · ${S.dc||1}탄 (${CH[S.role].name})`:'시작하기'}</button></div>
  <div class="row"><button class="alt" data-a="ch-open">도전</button><button class="alt" data-a="dex">도감</button><button class="alt" data-a="set-open">설정</button>${rbShow()?`<button class="${rbAlert()?'hot':'alt'}" data-a="rebirth">환생${rbAlert()?' · 환생할 때':S.rb.pts?` · 포인트 ${S.rb.pts}`:''}</button>`:''}</div>
  ${pendingRemote?`<div class="row"><button data-a="cloudload">계정 저장 불러오기 · 루프 ${pendingRemote.cycle}</button></div>`:''}
  ${acMsg?`<p class="ok">${esc(acMsg)}</p>`:''}
  ${isTouch()?'<p class="small">휴대폰을 가로로 돌리면 양쪽 엄지로 할 수 있어요.</p>':''}
- <p class="small ver">버전 ${BUILD.v} · ${BUILD.at} 업데이트</p><p class="small">${S.best?`최고 기록: 루프 ${S.best} 클리어 · `:''}${!hosted()?'진행은 이 브라우저에 자동 저장돼요':acct?'클리어할 때마다 계정에 저장돼요':'지금은 이 브라우저에만 저장돼요'}</p></div>`;acMsg='';
+ <p class="small ver">버전 ${BUILD.v} · ${BUILD.at} 업데이트</p><p class="small">${S.best?`가장 깊이 간 곳: ${S.dmax||S.best}탄 · `:''}${!hosted()?'진행은 이 브라우저에 자동 저장돼요':acct?'클리어할 때마다 계정에 저장돼요':'지금은 이 브라우저에만 저장돼요'}</p></div>`;acMsg='';
  const b=ov.querySelector('[data-primary]');if(b)b.focus({preventScroll:true})}
 const SKL=[['s','C'],['v','V'],['f','F'],['x','X']];
 const fsOk=()=>!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
@@ -1685,14 +1698,14 @@ function ctrlHtml(){const p=player,me=curR(),o=OPP[me],nm=k=>CH[k].name.split(' 
 /* S-8 스킬 화면: 장착 4칸, 보관 중인 스킬, 아직 못 연 스킬 */
 let skSel=null,skFrom='pause';
 function skPanel(from){if(from){skFrom=from;skSel=null}const p=player,w=p.k,scout=bossScout();
- const cell=k=>{const id=p.sk.slot[k],op=unl(p,k),st=id?skStar(p,id):0;return`<button class="item${skSel===k?' sel':''}" data-skslot="${k}" ${op?'':'disabled'}><div class="it"><small>${SLOTN[k]}번 칸 · ${SKEY[k]}${easy()&&op?(AU(k)?' · 자동':' · 직접'):''}</small>${id?`<b style="color:${SK[id].col}">${skName(id,st)} Lv.${p.sk.lv[id]}${stars(st)}${skDots(id)}</b><span>${skDesc(p,id)}</span>`:op?'<b>비어 있음</b><span>레벨업 카드로 채워요</span>':`<b>잠김</b><span>난이도 루프 ${UNL[k]}에 열려요</span>`}</div></button>`};
+ const cell=k=>{const id=p.sk.slot[k],op=unl(p,k),st=id?skStar(p,id):0;return`<button class="item${skSel===k?' sel':''}" data-skslot="${k}" ${op?'':'disabled'}><div class="it"><small>${SLOTN[k]}번 칸 · ${SKEY[k]}${easy()&&op?(AU(k)?' · 자동':' · 직접'):''}</small>${id?`<b style="color:${SK[id].col}">${skName(id,st)} Lv.${p.sk.lv[id]}${stars(st)}${skDots(id)}</b><span>${skDesc(p,id)}</span>`:op?'<b>비어 있음</b><span>레벨업 카드로 채워요</span>':`<b>잠김</b><span>${UNL[k]}탄에 열려요</span>`}</div></button>`};
  const inSlot=Object.values(p.sk.slot),stored=Object.keys(p.sk.lv).filter(id=>SK[id]&&!inSlot.includes(id)),rest=SKIDS(w).filter(id=>!p.sk.lv[id]);
  ov.innerHTML=`<div class="box inv"><h2>스킬 · ${CH[w].name}</h2>${skFrom==='dead'?'<p class="small amber">조합 바꾸기: 다시 시작할 때의 스킬 칸을 바꿔요.</p>':''}${scout}<p class="small">레벨업마다 카드 셋 중 하나. 스킬은 네 칸, 5레벨까지. 5레벨까지 키운 스킬은 환생하면 별이 붙어 영원히 세져요.<br>칸을 누르고 다른 칸을 누르면 자리를 바꾸고, 칸을 누른 뒤 보관 중인 스킬을 누르면 그 칸에 넣어요.</p>
  <div class="bag">${SLOTS.map(cell).join('')}</div>
  ${stored.length?`<p class="small">보관 중 (레벨은 기억해요)</p><div class="bag">${stored.map(id=>{const st=skStar(p,id);return`<button class="item" data-skput="${id}" ${skSel?'':'disabled'}><div class="it"><b style="color:${SK[id].col}">${skName(id,st)} Lv.${p.sk.lv[id]}${stars(st)}</b><span>${skDesc(p,id)}</span></div></button>`}).join('')}</div>`:''}
  ${rest.length?`<p class="small">아직 없는 스킬</p><div class="bag">${rest.map(id=>{const st=skStar(p,id),ok=skAvail(w,id);return`<div class="item"><div class="it"><small>${ok?'레벨업 카드로 나와요':'잠김 · '+(SK[id].ut||'')}</small><b>${ok?skName(id,st)+stars(st):'???'}</b>${ok?`<span>${skDesc(p,id,1)}</span>`:''}</div></div>`}).join('')}</div>`:''}
  ${allies.length?`<p class="small">${allies.filter(a=>!a.leave).map(a=>`동료: ${CH[a.k].nick} · ${TKSK[a.k]}`).join('<br>')}</p>`:''}<div class="row"><button class="alt" data-a="sk-back" data-primary>돌아가기</button></div></div>`}
-function pauseMenu(){ctlOpen=null;ov.innerHTML=`<div class="box"><h2>일시정지</h2><p>${SURV?`무한 매복 · 웨이브 ${SURV.w}`:FRIEND?'친구 보스':DAILY?'오늘의 루프':`루프 ${S.cycle}`} · ${CH[role].name} Lv.${player.st.lv}</p><div class="row"><button data-a="resume" data-primary>계속하기</button></div><div class="row"><button class="alt" data-a="sk-open">스킬</button><button class="alt" data-a="inv-open">장비</button><button class="alt" data-a="ctl-open">조작</button></div><div class="row">${SURV?'<button class="alt" data-a="surv-quit">그만두기 · 기록 남기기</button>':'<button class="alt" data-a="title">타이틀로</button>'}</div></div>`}
+function pauseMenu(){ctlOpen=null;ov.innerHTML=`<div class="box"><h2>일시정지</h2><p>${SURV?`무한 매복 · 웨이브 ${SURV.w}`:FRIEND?'친구 보스':DAILY?'오늘의 루프':`${tanTxt(DL())} · ${actTxt(DL())}`} · ${CH[role].name} Lv.${player.st.lv}</p><div class="row"><button data-a="resume" data-primary>계속하기</button></div><div class="row"><button class="alt" data-a="sk-open">스킬</button><button class="alt" data-a="inv-open">장비</button><button class="alt" data-a="ctl-open">조작</button></div><div class="row">${SURV?'<button class="alt" data-a="surv-quit">그만두기 · 기록 남기기</button>':'<button class="alt" data-a="title">타이틀로</button>'}</div></div>`}
 function togglePause(){if(mode==='play'){mode='pause';pauseMenu()}else if(mode==='pause'){mode='play';ov.innerHTML=''}}
 ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;audioInit();
  if(b.dataset.c!=null)return pick(+b.dataset.c);
@@ -1712,7 +1725,7 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.auto!=null){const k=b.dataset.auto;flipAuto(k);return reCtl()}
  if(b.dataset.dq!=null)return claimDQ(+b.dataset.dq);if(b.dataset.tab!=null)return dexPanel(b.dataset.tab);
  if(b.dataset.tk!=null)return tkPick(b.dataset.tk);
- const a=b.dataset.a;if(a==='full'){goFull();return}if(a==='ch-cut'&&mode==='choice'){ov.innerHTML='';boss.inv=0;return win()}if(a==='ch-spare'&&mode==='choice')return spare();if(a==='idle'){const v=Math.floor(S.idleG||0);if(v>0){S.gold+=v;S.idleG=0;S.cnt.idle++;save();achCheck();acMsg=`네가 없는 동안, 저쪽의 네가 벌어 두었다. (+${v} G)`;sfx(660,.2,'triangle',.05,400)}return title()}
+ const a=b.dataset.a;if(a==='full'){goFull();return}if(a==='ch-cut'&&mode==='choice'){ov.innerHTML='';boss.inv=0;if(!S.st.c50){S.st.c50=1;S.st.c50p=1;save()}return win()}if(a==='ch-spare'&&mode==='choice')return spare();if(a==='idle'){const v=Math.floor(S.idleG||0);if(v>0){S.gold+=v;S.idleG=0;S.cnt.idle++;save();achCheck();acMsg=`네가 없는 동안, 저쪽의 네가 벌어 두었다. (+${v} G)`;sfx(660,.2,'triangle',.05,400)}return title()}
  if(a==='fr-open'){if(frOk())frPanel();return}if(a==='ch-open')return chPanel();if(a==='set-open')return setPanel();if(a==='ctl-open'&&mode==='pause')return ctlPanel();if(a==='ctl-back'&&mode==='pause')return pauseMenu();if(a==='fr-k'){frK=b.dataset.k==='lord'?'lord':'hero';for(const x of ov.querySelectorAll('[data-a=fr-k]'))x.classList.toggle('alt',x.dataset.k!==frK);return}if(a==='fr-copy'||a==='fr-link'){const nk=document.getElementById('frnick'),c=frMake(frK,nk?nk.value:'');copyText(a==='fr-link'?`${GAME_URL}#boss=${c}`:c,document.getElementById('frmsg1'));return}if(a==='fr-go'){const t=document.getElementById('frin'),c=frRead(t?t.value:'');if(!c){const m=document.getElementById('frmsg2');if(m)m.textContent='읽을 수 없는 코드';return}frLast=c;return startFriend(c)}if(a==='fr-ask-go'){const c=frCur;frCur=null;if(c&&!c.bad&&frOk()){frLast=c;return startFriend(c)}return title()}if(a==='fr-later'){frCur=null;return title()}if(a==='fr-again'){if(frLast)return startFriend(frLast);return title()}
  if(a==='dl-start'){if(dlOk())startDaily();return}if(a==='dl-copy'){copyText(dailyText(dLast),document.getElementById('dlmsg'));return}if(a==='surv'){if(survOk())startSurv();return}if(a==='surv-quit'&&SURV&&mode==='pause')return survOver(1);if(a==='sk-open'&&mode==='pause')return skPanel('pause');if(a==='sk-inv'&&mode==='inv')return skPanel('inv');if(a==='sk-back'){tApply();if(skFrom==='dead'){if(cp)cp.sk=cl(player.sk);else{S.sk[role]={slot:{...player.sk.slot},lv:{...player.sk.lv}};save()}return die(1)}return skFrom==='inv'?invPanel():pauseMenu()}if(a==='dead-sk'&&mode==='dead'){player.sk=cp?cl(cp.sk):skFor(role);if(!player.sk.star)player.sk.star=S.skx.star[role];return skPanel('dead')}if(a==='rs-back'&&mode==='lvl')return cardsHtml();if(a==='daily')return dailyPanel();if(a==='dex')return dexPanel();if(a==='dex-back')return title();
  if(a==='cp'&&mode==='dead')return restoreCP();if(a==='music'){toggleMusic();return reCtl()}if(a==='rebirth')return rbPanel('title');if(a==='rebirth-d')return rbPanel('dead');if(a==='rb-back'){if(rbFrom==='dead')return die(1);return title()}
@@ -1935,7 +1948,7 @@ function hud(){
  const hs=(x,k)=>{hs0(x,k);if(finReady(p,k)){const a=.5+.5*Math.sin(t*.3);g.globalAlpha=.55+.45*a;g.fillStyle='#ffd75e';g.fillRect(x-2,28,16,1);g.fillRect(x-2,43,16,1);g.fillRect(x-2,28,1,16);g.fillRect(x+13,28,1,16);g.globalAlpha=1}};
  const hs0=(x,k)=>{if(lk(x,k))return;const id=slotId(p,k);g.fillStyle='#000';g.fillRect(x-1,29,14,14);if(!id||id==='native'){g.fillStyle='#1a1026';g.fillRect(x,30,12,12);txt('+',x+6,31,'#6a5a7a',9,'center');return}const D=SK[id],c=p[CDF[k]]||0,v=c/(D.cdf(p)||1);g.fillStyle=v>0?'#2a1a33':D.col;g.fillRect(x,30,12,12);if(v>0){g.fillStyle='#00000099';g.fillRect(x,30,12,Math.round(12*Math.min(1,v)))}txt(v>0?String(Math.ceil(c/60)):D.g,x+6,31,v>0?'#cfc0de':'#1a1026',9,'center')};
  hs(6,'s');hs(22,'v');hs(38,'f');hs(54,'x');sk(70,'대시',p.dcd/(p.d.dash==='roll'?40:55),'»');am(6,'s');am(22,'v');am(38,'f');am(54,'x');SLOTK.forEach((sl,i)=>{const it=run.eq[sl],x=90+i*14;g.fillStyle='#000';g.fillRect(x-1,29,14,14);g.fillStyle='#2a1a33';g.fillRect(x,30,12,12);if(it){g.fillStyle=RAR[it.r].c;g.fillRect(x,41,12,1);drawIcon(it,x+6,36,.75)}});txt('B',134,31,'#a996c0',9);
- if(DAILY){txt('오늘의 루프',W-6,5,'#f2c14e',11,'right');txt(fmtT(DAILY.t),W-6,19,'#d8cbe6',9,'right')}else if(FRIEND){txt('친구 보스',W-6,5,'#f2c14e',11,'right');txt(FRIEND.c.nick?`${FRIEND.c.nick}의 버릇`:'남의 버릇',W-6,19,'#d8cbe6',9,'right')}else if(SURV){txt(`웨이브 ${SURV.w}`,W-6,5,'#f2c14e',11,'right');txt(`무한 매복 · ${mmss(SURV.t)}`,W-6,19,'#d8cbe6',9,'right')}else{txt(`루프 ${S.cycle}`,W-6,5,'#f2c14e',11,'right');txt(role==='hero'?'용사 차례':'마왕 차례',W-6,19,'#d8cbe6',9,'right')}if(DAILY)txt(`${DAILY.day.m}/${DAILY.day.d} · 모두 같은 조건`,W-6,31,'#a996c0',9,'right');else if(FRIEND)txt(`오늘 보상 ${frRec().n}/3`,W-6,31,'#a996c0',9,'right');else{txt(`${gold} G`,W-6,31,'#ffd75e',9,'right');if(S.rb.n)txt(`환생 ${S.rb.n} · 난이도 ${DL()}`,W-6,43,'#a996c0',9,'right')}
+ if(DAILY){txt('오늘의 루프',W-6,5,'#f2c14e',11,'right');txt(fmtT(DAILY.t),W-6,19,'#d8cbe6',9,'right')}else if(FRIEND){txt('친구 보스',W-6,5,'#f2c14e',11,'right');txt(FRIEND.c.nick?`${FRIEND.c.nick}의 버릇`:'남의 버릇',W-6,19,'#d8cbe6',9,'right')}else if(SURV){txt(`웨이브 ${SURV.w}`,W-6,5,'#f2c14e',11,'right');txt(`무한 매복 · ${mmss(SURV.t)}`,W-6,19,'#d8cbe6',9,'right')}else{txt(tanTxt(DL()),W-6,5,'#f2c14e',11,'right');txt(`${actTxt(DL())} · ${role==='hero'?'용사':'마왕'} 차례`,W-6,19,'#d8cbe6',9,'right')}if(DAILY)txt(`${DAILY.day.m}/${DAILY.day.d} · 모두 같은 조건`,W-6,31,'#a996c0',9,'right');else if(FRIEND)txt(`오늘 보상 ${frRec().n}/3`,W-6,31,'#a996c0',9,'right');else{txt(`${gold} G`,W-6,31,'#ffd75e',9,'right');if(S.rb.n)txt(`환생 ${S.rb.n} · 난이도 ${DL()}`,W-6,43,'#a996c0',9,'right')}
  if(sectTag&&sectTag.t>0&&!(banner&&banner.t>0)){g.globalAlpha=Math.min(1,sectTag.t/20);txt(sectTag.s,W/2,50,'#f2c14e',9,'center');if(sectTag.d)wrap(sectTag.d,W-40).slice(0,2).forEach((l,i)=>txt(l,W/2,63+i*11,'#d8cbe6',9,'center'));g.globalAlpha=1}
  if(SURV){txt(`처치 ${SURV.kills} · 최고 웨이브 ${S.surv[role].w}`,W/2,5,'#d8cbe6',9,'center')}else if(!bossOn){const w=120,x=W/2-w/2;g.fillStyle='#00000088';g.fillRect(x,8,w,2);for(const z of zones){g.fillStyle=z.k==='mid'?'#ff9ab0':'#f2c14e';g.fillRect(x+Math.round(w*z.x/L),7,2,4)}g.fillStyle='#ffffff';g.fillRect(x+Math.round(w*clamp(p.x/L,0,1))-1,6,3,6);g.fillStyle='#ff5470';g.fillRect(x+w-2,5,4,8)}
  const BB=mid&&mid.hp>0?mid:bossOn&&boss&&boss.hp>0?boss:null;if(BB&&mid2&&mid2.hp>0&&BB===mid){const w=124;[mid,mid2].forEach((q,i)=>{const x=W/2-130+i*136;txt(CH[q.k].name,x,H-26,CH[q.k].col);bar(x,H-14,w,6,q.hp/q.max,q.hp<q.max*.5?'#ff3d6e':CH[q.k].col)})}else if(BB){const w=260,x=W/2-w/2;txt(`${CH[BB.k].name} · ${CH[BB.k].title}`,x,H-26,CH[BB.k].col);bar(x,H-14,w,6,BB.hp/BB.max,BB.hp<BB.max*.5?'#ff3d6e':CH[BB.k].col)}

@@ -260,7 +260,7 @@ const SMITH_ODDS=[[1,0,0],[.9,.1,0],[.8,.2,0],[.7,.3,0],[.6,.35,.05],[.5,.4,.1],
 /* 15-5: 골드가 생겨서 '한 번 만날 때 3번' 제한을 없애고 가격으로 조절한다 */
 const SMITH_CHANCE=.35,SMITH_USES=Infinity;
 /* 15-5 가격표 [+0~+3, +4~+6, +7~+9]. 난이도 루프마다 10%씩 오르고, 환생 특성 '단골 손님'으로 깎인다 */
-const SMITH_PRICE=[20,60,150],smithPrice=up=>Math.max(1,Math.round(SMITH_PRICE[up<=3?0:up<=6?1:2]*(1+.1*(DL()-1))*(1-.06*S.rb.t.smith)));
+const SMITH_PRICE=[20,60,150],SMM=[3,8,20],smithPrice=(up,it)=>{const b=up<=3?0:up<=6?1:2,dc=1-.06*S.rb.t.smith,old=SMITH_PRICE[b]*(1+.1*(DL()-1))*dc,nw=it?sellP({...it,up:0})*SMM[b]*dc:0;return Math.max(1,Math.round(Math.max(old,nw)))};
 /* 판매가: 등급·강화 수치·난이도 루프에 따라 */
 const sellP=it=>Math.round(6*TM[it.tr??LOW[it.r]]**1.6*(1+.08*(DL()-1))*(1+.3*(it.up||0)));
 /* 환생 특성: 환생 포인트로 산다. 레벨 n → n+1 비용은 n+1 포인트. 보스(잔향)에게는 붙지 않는다 */
@@ -945,7 +945,7 @@ function stepActor(a,I){
 const SKC={hero:'#ffd86a',lord:'#a35cff',mira:'#e0b0ff',iris:'#9fdcff',vesper:'#ff9a3d',nenia:'#c8b0ff',alba:'#c8d6e8',bella:'#f0c060'};
 function skill(a){const s=a.s,dm=dmgOf(a),k=a.k,hx=a.x+a.face*8*s,hy=a.y-14*s;ring(hx,hy,SKC[k],16*s,14);ring(hx,hy,'#ffffff',8*s,8);for(let i=0;i<8;i++){const an=R()*6.28,v=.8+R()*1.6;parts.push({x:hx,y:hy,vx:Math.cos(an)*v,vy:Math.sin(an)*v,t:14+R()*8|0,c:SKC[k],s:1,glow:1})}if(a.team==='p')shake=Math.max(shake,2);
  if(k==='hero'){const l5=skL5(a,'blade');for(const oy of(l5?[-9,0,9]:skL3(a,'blade')?[-7,5]:[0]))shots.push({x:a.x+a.face*8*s,y:a.y-12*s+oy*s,vx:a.face*4.2,vy:oy*.02,r:6*s,dm:dm*1.3*skMul(a,'blade'),team:a.team,life:70,kind:'wave',pierce:1,hit:new Set(),face:a.face,own:a,sk:'blade',vsBurn:l5?1.5:0});sfx(880,.16,'triangle',.05,-400)}
- else if(k==='lord'){for(const g0 of(skL3(a,'orb')?[-.6,-.3,0,.3,.6]:[-.35,0,.35]))shots.push({x:a.x+a.face*10*s,y:a.y-18*s,vx:Math.cos(g0)*2.8*a.face,vy:Math.sin(g0)*2.8,r:4*s,dm:dm*.75*skMul(a,'orb'),team:a.team,life:110,kind:'orb',hit:new Set(),own:a,sk:'orb',home:skL5(a,'orb')});sfx(220,.22,'sine',.06,-100)}
+ else if(k==='lord'){for(const g0 of(skL3(a,'orb')?[-.6,-.3,0,.3,.6]:[-.35,0,.35]))shots.push({x:a.x+a.face*10*s,y:a.y-18*s,vx:Math.cos(g0)*2.8*a.face,vy:Math.sin(g0)*2.8,r:4*s,dm:dm*.75*skMul(a,'orb'),team:a.team,life:110,kind:'orb',hit:new Set(),own:a,sk:'orb',home:skL5(a,'orb'),boom:a.team==='p'?24*s:0});sfx(220,.22,'sine',.06,-100)}
  else if(k==='mira'){shots.push({x:a.x+a.face*8*s,y:a.y-14*s,vx:a.face*4,vy:0,r:5*s,dm:dm*1.2,team:a.team,life:80,kind:'moon',pierce:1,hit:new Set(),f:a.face,back:.1});sfx(990,.18,'triangle',.05,-500)}
  else{for(const vy of[-2.6,-1.9,-1.2])shots.push({x:a.x+a.face*8*s,y:a.y-14*s,vx:a.face*3.3,vy,r:3*s,dm:dm*.7,team:a.team,life:120,kind:'arrow',grav:1,hit:new Set()});sfx(760,.1,'square',.03,-300)}
 }
@@ -997,14 +997,14 @@ function ring(x,y,c,max=14,t=14){fx.push({x,y,c,max,t,T:t})}
 function glow(x,y,r,c,a=.5){const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,c);gr.addColorStop(1,'rgba(0,0,0,0)');g.globalAlpha=a;g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.globalAlpha=1}
 function skill2(a){const s=a.s,k=a.k;
  if(k==='hero'){a.slash=skL3(a,'noon')?20:14;a.hit2=new Set();a.slm=skMul(a,'noon');a.noonR=0;sfx(1200,.18,'sawtooth',.04,-900);shake=Math.max(shake,3);ring(a.x,a.y-a.h/2,'#ffffff',12,10)}
- else{const n=skL3(a,'moon')?5:3,sp=34*s,cx=a.team==='p'?a.x+a.face*(70*s):player.x,dm=dmgOf(a)*1.1*skMul(a,'moon');
+ else{const pl=a.team==='p',n=pl?(skL3(a,'moon')?7:5):(skL3(a,'moon')?5:3),sp=34*s,cx=pl?a.x+a.face*(70*s):player.x,dm=dmgOf(a)*1.1*skMul(a,'moon');
   const l5=skL5(a,'moon'),bd=l5?foesOf(a).filter(o=>stHas(o,'bind')||stHas(o,'slow')).sort((p,q)=>Math.abs(p.x-a.x)-Math.abs(q.x-a.x)):[];
-  for(let i=0;i<n;i++){const x=i<bd.length?bd[i].x:cx+(i-(n-1)/2)*sp*(a.team==='p'?1:.8);shots.push({x,y:GY-200,vx:0,vy:0,r:7*s,dm,team:a.team,life:200,kind:'meteor',delay:36+i*6,hit:new Set(),pierce:1,own:a,sk:'moon',vsBind:l5?2:0})}
+  for(let i=0;i<n;i++){const x=i<bd.length?bd[i].x:pl?a.x+a.face*(40+i*160/(n-1))*s:cx+(i-(n-1)/2)*sp*.8;shots.push({x,y:GY-200,vx:0,vy:0,r:7*s,dm,team:a.team,life:200,kind:'meteor',delay:36+i*5,hit:new Set(),pierce:1,own:a,sk:'moon',vsBind:l5?2:0,rm:pl?1.3:1})}
   sfx(150,.5,'sine',.06,-60);ring(a.x+a.face*8*s,a.y-20*s,'#ff3d6e',20,16)}}
 /* 세 번째 스킬: 루멘 '지지 않는 해'(몸 주위를 도는 해, 닿는 적을 태우고 적 투사체를 지운다) / 녹스 '그림자 손아귀'(주변 적을 끌어당겨 묶는다) */
 function skill3(a){const s=a.s,dm=dmgOf(a);
  if(a.k==='hero'){shots=shots.filter(q=>!(q.kind==='sun'&&q.own===a));const u3=skL3(a,'sun')?1.6:1;if(skL5(a,'sun'))shots.push({x:a.x,y:a.y-12*s,vx:0,vy:0,r:(skL3(a,'sun')?6.5:5)*s,dm:dm*.55*skMul(a,'sun'),team:a.team,life:Math.round((a.team==='p'?300:240)*u3),kind:'sun',pierce:1,hit:new Set(),own:a,an:Math.PI,rad:22*s});shots.push({x:a.x,y:a.y-12*s,vx:0,vy:0,r:(skL3(a,'sun')?6.5:5)*s,dm:dm*.55*skMul(a,'sun'),team:a.team,life:Math.round((a.team==='p'?300:240)*u3),kind:'sun',pierce:1,hit:new Set(),own:a,an:0,rad:22*s});ring(a.x,a.y-12*s,'#ffd86a',26,18);sfx(660,.3,'triangle',.05,500)}
- else{const R0=140*s*(skL3(a,'grip')?1.4:1),hold=skL3(a,'grip')?51:34,gm=skMul(a,'grip');ring(a.x,a.y-14*s,'#a35cff',30,20);ring(a.x,GY-2,'#5a1a8a',R0*.5,22);sfx(120,.4,'sawtooth',.05,-40);setTimeout(()=>sfx(300,.2,'sine',.04,-200),120);
+ else{const R0=(a.team==='p'?180:140)*s*(skL3(a,'grip')?1.4:1),hold=skL3(a,'grip')?51:34,gm=skMul(a,'grip');ring(a.x,a.y-14*s,'#a35cff',30,20);ring(a.x,GY-2,'#5a1a8a',R0*.5,22);sfx(120,.4,'sawtooth',.05,-40);setTimeout(()=>sfx(300,.2,'sine',.04,-200),120);
   for(const o of targets(a)){if(o.dead||o.hp<=0)continue;const dx=o.x-a.x;if(Math.abs(dx)>R0||Math.abs(o.y-a.y)>70)continue;
    shots.push({x:o.x,y:GY,vx:0,vy:0,r:0,dm:0,team:'fx',life:26,kind:'hand',hit:new Set()});
    const isB=isBL(o);hurt(o,dm*1.15*gm,o.x+sgn(dx)*12,a,isB?1:4.2);addSt(o,'bind',hold,a);if(!isB)o.vy=Math.min(o.vy,-1.2);if(skL5(a,'grip'))addSt(o,'wither',1,a)}}}
@@ -1020,10 +1020,10 @@ const SK={
  noon:{sd:'돌진하며 벤다 · 그을림',who:'hero',n:'정오의 일섬',sn:'일섬',g:'섬',col:'#ffffff',d:'무적 상태로 곧게 돌진하며 길 위의 적을 모두 벤다',d3:'거리 +40%, 쿨타임 -20%',d5:'그을린 적을 베면 쿨타임이 바로 돌아온다',fl:'그림자가 가장 짧은 시간이 조금 길어진다.',cast:a=>skill2(a),cdf:a=>Math.round(a.d.cd2*(skL3(a,'noon')?.8:1)),auto:c=>{const p=c.p,fc=c.fc,dist=(skL3(p,'noon')?20:14)*7+12;if(!p.ground||!c.near(Math.min(dist,130),fc).length||nomNear(p.x,dist+20,fc))return false;for(let q=8;q<=dist;q+=6)if(!groundAt(p.x+fc*q,p.y))return false;return true}},
  sun:{sd:'몸을 도는 해 · 눈부심',who:'hero',n:'지지 않는 해',sn:'해',g:'해',col:'#ffd86a',d:'작은 해가 몸 주위를 돈다. 닿는 적을 태우고 적 투사체를 지운다',d3:'지속 +60%, 해가 커진다',d5:'해 두 개',fl:'해는 오늘도 질 생각이 없다.',cast:a=>skill3(a),cdf:a=>a.d.cd3,auto:c=>(c.near(100).length>=2||c.bossy)&&!nomNear(c.p.x,50)},
  breath:{sd:'체력 20% 회복',who:'hero',n:'빛의 숨',sn:'숨',g:'숨',col:'#9dffb8',heal:1,d:'체력 20%를 바로, 3초 동안 조금씩 더 회복',d3:'30%, 이어지는 회복 2배',d5:'쓰는 순간 80칸 안 적 눈부심, 내게 걸린 상태 해제',fl:'숨을 고르는 법은 몸이 먼저 기억한다.',cast:a=>skill4(a),cdf:a=>a.d.cd4,auto:c=>c.p.hp<c.p.max*.5&&!c.I.xp},
- orb:{sd:'구슬 셋을 흩뿌린다',who:'lord',n:'심연의 구슬',sn:'구슬',g:'구',col:'#b06bff',d:'구슬 세 개를 흩뿌린다. 각 공격력 75%',d3:'5개',d5:'구슬이 시든 적을 따라간다',fl:'밤은 늘 하나쯤 더 숨겨 둔다.',cast:a=>skill(a),cdf:a=>a.st.cd,auto:c=>c.near(150,c.fc).length&&!nomNear(c.p.x,200,c.fc)},
- moon:{sd:'달 셋이 떨어진다',who:'lord',n:'붉은 달 낙하',sn:'달',g:'달',col:'#ff5470',d:'떨어질 자리를 붉게 표시한 뒤 붉은 달빛 조각 셋이 떨어진다. 각 공격력 110%',d3:'5개',d5:'묶인 적 머리 위로 떨어지고 그 적에게 2배',fl:'하늘에서 떨어지는 것은 늘 하나가 아니다.',cast:a=>skill2(a),cdf:a=>a.d.cd2,auto:c=>c.near(150).length&&!nomNear(c.p.x,190)},
+ orb:{sd:'구슬 셋 · 맞으면 터진다',who:'lord',n:'심연의 구슬',sn:'구슬',g:'구',col:'#b06bff',d:'구슬 세 개를 흩뿌린다. 각 공격력 75%, 맞으면 둘레 24칸에 터진다',d3:'5개',d5:'구슬이 시든 적을 따라간다',fl:'밤은 늘 하나쯤 더 숨겨 둔다.',cast:a=>skill(a),cdf:a=>a.st.cd,auto:c=>c.near(150,c.fc).length&&!nomNear(c.p.x,200,c.fc)},
+ moon:{sd:'달 다섯이 앞을 덮는다',who:'lord',n:'붉은 달 낙하',sn:'달',g:'달',col:'#ff5470',d:'떨어질 자리를 붉게 표시한 뒤 붉은 달빛 조각 다섯이 앞쪽 40~200칸에 고르게 떨어진다. 각 공격력 110%',d3:'7개',d5:'묶인 적 머리 위로 떨어지고 그 적에게 2배',fl:'하늘에서 떨어지는 것은 늘 하나가 아니다.',cast:a=>skill2(a),cdf:a=>a.d.cd2,auto:c=>c.near(150).length&&!nomNear(c.p.x,190)},
  grip:{sd:'끌어당겨 묶는다',who:'lord',n:'그림자 손아귀',sn:'손아귀',g:'손',col:'#a35cff',d:'140칸 안 적을 끌어당겨 묶는다. 공격력 115%',d3:'범위 +40%, 묶는 시간 +50%',d5:'묶인 적에게 시듦 1겹',fl:'밤은 한번 잡은 것을 쉽게 놓지 않는다.',cast:a=>skill3(a),cdf:a=>a.d.cd3,auto:c=>(c.near(100).length>=2||c.bossy)&&!nomNear(c.p.x,150)},
- inhale:{sd:'주변을 들이쉬어 회복',who:'lord',n:'그림자 들이쉼',sn:'들이쉼',g:'쉼',col:'#c89bff',heal:1,d:'주변 적에게 공격력 80%, 체력 12% + 준 피해의 40% 회복',d3:'범위 +40%, 회복 60%',d5:'시든 적에게서는 회복 2배',fl:'밤은 굶주릴수록 깊게 들이쉰다.',cast:a=>skill4(a),cdf:a=>a.d.cd4,auto:c=>c.p.hp<c.p.max*.5&&!nomNear(c.p.x,110)&&(c.near(100).length||c.p.hp<c.p.max*.3)}};
+ inhale:{sd:'주변을 들이쉬어 회복',who:'lord',n:'그림자 들이쉼',sn:'들이쉼',g:'쉼',col:'#c89bff',heal:1,d:'둘레 130칸 적에게 공격력 80%, 체력 12% + 준 피해의 40% 회복',d3:'범위 +40%, 회복 60%',d5:'시든 적에게서는 회복 2배',fl:'밤은 굶주릴수록 깊게 들이쉰다.',cast:a=>skill4(a),cdf:a=>a.d.cd4,auto:c=>c.p.hp<c.p.max*.5&&!nomNear(c.p.x,110)&&(c.near(100).length||c.p.hp<c.p.max*.3)}};
 const SKIDS=w=>Object.keys(SK).filter(id=>SK[id].who===w);
 const skLv=(a,id)=>a&&a.sk?(a.sk.lv[id]||0):0;
 const skStar=(a,id)=>a&&a.sk&&a.team==='p'&&a.sk.star?Math.min(5,a.sk.star[id]||0):0;
@@ -1039,7 +1039,7 @@ function skFor(w){const o=cl(S.sk[w]);o.star=S.skx.star[w];return o}
 /* 네 번째 스킬(회복): 루멘 '빛의 숨'(바로 20% + 3초 동안 조금씩) / 녹스 '그림자 들이쉼'(주변 적의 힘을 빨아들여 회복) */
 function skill4(a){const s=a.s,boss0=a.team==='b';
  if(a.k==='hero'){const bm=skMul(a,'breath'),h=a.max*(boss0?.06:skL3(a,'breath')?.3:.2)*bm;a.hp=Math.min(a.max,a.hp+h);a.regen=skL3(a,'breath')?360:180;a.rgm=bm;if(skL5(a,'breath')){stClear(a);ring(a.x,a.y-a.h/2,'#ffffff',30,16);for(const o of foesOf(a))if(Math.abs(o.x-a.x)<80*a.s&&Math.abs(o.y-a.y)<70)addSt(o,'daze',180,a)}ring(a.x,a.y-a.h/2,'#9dffb8',20,18);ring(a.x,a.y-a.h/2,'#ffffff',10,10);for(let i=0;i<14;i++){const an=R()*6.28;parts.push({x:a.x+Math.cos(an)*10,y:a.y-a.h/2+Math.sin(an)*10,vx:-Math.cos(an)*.6,vy:-Math.sin(an)*.6-.3,t:22,c:R()<.5?'#9dffb8':'#fff3b0',s:1,glow:1})}nums.push({x:a.x,y:a.y-a.h-6,v:'+'+Math.round(h),t:40,c:'#7dffb0'});sfx(660,.25,'sine',.05,400);setTimeout(()=>sfx(990,.2,'sine',.04,300),90)}
- else{const R0=100*s*(skL3(a,'inhale')?1.4:1),dm=dmgOf(a)*.8,im=skMul(a,'inhale');let tot=0;ring(a.x,a.y-a.h/2,'#a35cff',R0*.35,20);sfx(140,.35,'sine',.05,200);
+ else{const R0=(a.team==='p'?130:100)*s*(skL3(a,'inhale')?1.4:1),dm=dmgOf(a)*.8,im=skMul(a,'inhale');let tot=0;ring(a.x,a.y-a.h/2,'#a35cff',R0*.35,20);sfx(140,.35,'sine',.05,200);
   for(const o of targets(a)){if(o.dead||o.hp<=0||Math.abs(o.x-a.x)>R0||Math.abs(o.y-a.y)>70)continue;const h0=o.hp,wt=skL5(a,'inhale')&&stHas(o,'wither')?2:1;hurt(o,dm,a.x,a,.6);tot+=Math.max(0,h0-o.hp)*wt;for(let i=0;i<6;i++)parts.push({x:o.x,y:o.y-o.h/2,vx:(a.x-o.x)/22+(R()-.5),vy:(a.y-a.h/2-o.y+o.h/2)/22,t:22,c:'#c89bff',s:1,glow:1})}
   const h=(a.max*(boss0?.04:.12)+tot*(boss0?.15:skL3(a,'inhale')?.6:.4))*im;a.hp=Math.min(a.max,a.hp+h);nums.push({x:a.x,y:a.y-a.h-6,v:'+'+Math.round(h),t:40,c:'#7dffb0'})}}
 /* ---------- v2.3 단계 2: 상태 넷 (기획서 S-4) ----------
@@ -1108,13 +1108,13 @@ function castPillar(a){const m=skMul(a,'pillar'),l5=skL5(a,'pillar');
  if(a.team==='b'){const tx=player.x;tels.push({x:tx,t:60,c:'#fff1a8',w:16,fn:()=>{colFx(tx,'#fff1a8');sfx(1200,.4,'triangle',.06,-800);if(Math.abs(player.x-tx)<16){const b=stHas(player,'burn');hurt(player,dmgOf(a)*(b?3:1.5)*m,tx,a,1);if(b&&!l5&&player.sts)player.sts.burn=0}}});return}
  const T=foesOf(a).filter(onScr),B=T.filter(o=>stHas(o,'burn'));const hp=(o,k)=>{colFx(o.x,'#fff1a8');HIT_SK='pillar';hurt(o,dmgOf(a)*k*m,o.x,a,1);HIT_SK=null};
  if(B.length){if(a===player&&B.length>=5)cxSet('p5');for(const o of B){hp(o,3);if(!l5&&o.sts)o.sts.burn=0}}else{const n=nearestOf(a,T);if(n)hp(n,1.5)}sfx(1200,.4,'triangle',.06,-800);shake=Math.max(shake,5)}
-function castScythe(a){const R0=70*a.s*(skL3(a,'scythe')?1.4:1),m=skMul(a,'scythe'),ax=a.x,ay=a.y-a.h/2,f=a.face;
+function castScythe(a){const R0=(a.team==='p'?90:70)*a.s*(skL3(a,'scythe')?1.4:1),m=skMul(a,'scythe'),ax=a.x,ay=a.y-a.h/2,f=a.face;
  vfx.push({t:12,T:12,f:k=>{g.globalCompositeOperation='lighter';g.globalAlpha=1-k;g.strokeStyle='#c8a6ff';g.lineWidth=4*(1-k)+1;g.beginPath();g.arc(ax,ay,R0*(.6+.4*k),f>0?-1.5:Math.PI-1.5+3,f>0?1.5:Math.PI+1.5-3,f<0);g.stroke();g.globalAlpha=1;g.globalCompositeOperation='source-over'}});
  for(const o of foesOf(a)){const dx=(o.x-ax)*f;if(dx<-10||dx>R0||Math.abs((o.y-o.h/2)-ay)>R0*.75)continue;const bd=stHas(o,'bind')||stHas(o,'slow');HIT_SK='scythe';hurt(o,dmgOf(a)*2.2*m*(bd?2:1),ax,a,2.2);HIT_SK=null}
  sfx(240,.25,'sawtooth',.06,-200);shake=Math.max(shake,3)}
 function castThorn(a){a.thorn=skL3(a,'thorn')?360:240;ring(a.x,a.y-a.h/2,'#8fbf6a',20,16);sfx(200,.3,'square',.04,-60)}
 function castEclipse(a){const n=skL3(a,'eclipse')?3:2;for(const o of foesOf(a))if(a.team==='b'||onScr(o))addSt(o,'wither',n,a);ECL={t:300,team:a.team,own:a};sfx(90,.8,'sine',.06,-30)}
-function castGate(a){const R0=110*a.s*(skL3(a,'gate')?1.3:1),m=skMul(a,'gate'),l5=skL5(a,'gate');
+function castGate(a){const R0=(a.team==='p'?140:110)*a.s*(skL3(a,'gate')?1.3:1),m=skMul(a,'gate'),l5=skL5(a,'gate');
  const open=(x,y)=>{gates.push({x,y,t:120,own:a,R:R0,m,l5,pl:0});sfx(110,.5,'sawtooth',.05,40)};
  if(a.team==='b'){const tx=clamp(player.x,(lock?lock.lo:0)+20,(lock?lock.hi:L+ARENA)-20);tels.push({x:tx,t:60,c:'#9b4fd0',w:20,fn:()=>open(tx,GY-16)})}else open(a.x+a.face*90*a.s,a.y-14)}
 function castServant(a){const n=skL3(a,'servant')?3:2,hp=a.team==='p'?Math.round(a.max*.2):Math.max(8,Math.round(player.st.atk*2.5)),m=skMul(a,'servant');mins=mins.filter(q=>q.own!==a);
@@ -1173,13 +1173,13 @@ Object.assign(SK,{
   auto:c=>c.near(60).length>0,bai:(b,c)=>c.adx<90&&R()<.008*c.rage},
  pillar:{sd:'그을린 적 전부에 빛기둥',who:'hero',n:'한낮의 기둥',sn:'기둥',g:'기',col:'#fff1a8',fin:1,sx:['burn'],d:'화면 안 그을린 적 전부에게 빛기둥, 공격력 300%(그을림은 사라진다). 그을린 적이 없으면 가장 가까운 적에게 150%',d3:'기둥에 쓰러진 적 주변 40칸에 100% 폭발',d5:'그을림이 사라지지 않는다',fl:'그늘이 없는 시간에는 숨을 곳도 없다.',cast:castPillar,cdf:a=>bcd(a,900),
   auto:c=>c.L0.filter(o=>onScr(o)&&stHas(o,'burn')).length>=3||bossList().some(b=>stHas(b,'burn')),bai:(b,c)=>R()<(stHas(player,'burn')?.012:.003)*c.rage},
- scythe:{sd:'크게 벤다 · 묶인 적 2배',who:'lord',n:'밤의 낫',sn:'낫',g:'낫',col:'#8a5cff',u:1,ut:'환생 1번',uc:()=>S.rb.n>=1,sx:['bind'],d:'앞쪽 70칸 반원을 크게 벤다. 공격력 220%, 묶인 적에게 2배',d3:'범위 +40%',d5:'낫에 쓰러진 적 하나당 쿨타임 -1초',fl:'거둘 것이 없어도 낫질은 잊지 않았다.',cast:castScythe,cdf:a=>bcd(a,300),
-  auto:c=>c.near(70,c.fc).length>0,bai:(b,c)=>b.atk<=0&&c.adx<70&&c.dy<40&&R()<.01*c.rage*(1+2*c.w('skill'))},
+ scythe:{sd:'크게 벤다 · 묶인 적 2배',who:'lord',n:'밤의 낫',sn:'낫',g:'낫',col:'#8a5cff',u:1,ut:'환생 1번',uc:()=>S.rb.n>=1,sx:['bind'],d:'앞쪽 90칸 반원을 크게 벤다. 공격력 220%, 묶인 적에게 2배',d3:'범위 +40%',d5:'낫에 쓰러진 적 하나당 쿨타임 -1초',fl:'거둘 것이 없어도 낫질은 잊지 않았다.',cast:castScythe,cdf:a=>bcd(a,300),
+  auto:c=>c.near(90,c.fc).length>0,bai:(b,c)=>b.atk<=0&&c.adx<70&&c.dy<40&&R()<.01*c.rage*(1+2*c.w('skill'))},
  thorn:{sd:'4초 피해 -30% · 되갚음',who:'lord',n:'가시 두름',sn:'가시',g:'가',col:'#8fbf6a',sa:['wither'],d:'4초 동안 받는 피해 -30%. 나를 때린 적에게 공격력 80%를 되돌리고 시듦 1겹',d3:'6초',d5:'두르는 동안 내려찍기 범위 2배',fl:'자라지 못한 것들이 가시만 남겼다.',cast:castThorn,cdf:a=>bcd(a,600),
   auto:c=>(c.p.hp<c.p.max*.7&&c.near(60).length>=2)||bossList().some(b=>Math.abs(b.x-c.p.x)<60),bai:(b,c)=>c.adx<70&&R()<.01*c.rage},
  eclipse:{sd:'화면 안 적 시듦 2겹',who:'lord',n:'월식',sn:'월식',g:'식',col:'#7b6bd6',u:1,ut:'무한 매복 웨이브 5 (녹스)',uc:()=>S.surv.lord.w>=5,sa:['wither'],d:'화면 안 모든 적에게 시듦 2겹. 5초 동안 화면이 어두워지고 적 투사체 속도 절반',d3:'시듦 3겹',d5:'월식 동안 순간이동 쿨타임 없음',fl:'해가 없는 하늘에서도 달은 가려진다.',cast:castEclipse,cdf:a=>bcd(a,900),
   auto:c=>c.L0.filter(onScr).length>=4||c.bossy,bai:(b,c)=>R()<.004*c.rage},
- gate:{sd:'적을 끌어모아 폭발',who:'lord',n:'심연의 문',sn:'문',g:'문',col:'#9b4fd0',u:1,ut:'이야기 루프 5',uc:()=>S.cycle>=5,sa:['bind'],d:'앞쪽 90칸에 문이 열려 2초 동안 110칸 안 적을 끌어모은다(그동안 묶임). 닫힐 때 공격력 180% 폭발. 보스는 끌려오지 않는다',d3:'끌어모으는 범위 +30%',d5:'폭발에 맞은 적 시듦 2겹',fl:'문은 늘 열려 있었다. 들어오는 쪽이 고를 뿐.',cast:castGate,cdf:a=>bcd(a,540),
+ gate:{sd:'적을 끌어모아 폭발',who:'lord',n:'심연의 문',sn:'문',g:'문',col:'#9b4fd0',u:1,ut:'이야기 루프 5',uc:()=>S.cycle>=5,sa:['bind'],d:'앞쪽 90칸에 문이 열려 2초 동안 140칸 안 적을 끌어모은다(그동안 묶임). 닫힐 때 공격력 180% 폭발. 보스는 끌려오지 않는다',d3:'끌어모으는 범위 +30%',d5:'폭발에 맞은 적 시듦 2겹',fl:'문은 늘 열려 있었다. 들어오는 쪽이 고를 뿐.',cast:castGate,cdf:a=>bcd(a,540),
   auto:c=>c.near(150,c.fc).length>=3,bai:(b,c)=>c.adx<170&&R()<.005*c.rage},
  servant:{sd:'시종 둘을 부른다',who:'lord',n:'그림자 시종',sn:'시종',g:'종',col:'#8c8cc8',u:1,ut:'아이리스를 5번 만나기',uc:()=>S.met.iris>=5,d:'시종 둘을 8초 동안 부른다. 가장 가까운 적에게 붙어 공격력 40%로 때리고 대신 맞는다(체력은 내 최대 체력의 20%)',d3:'셋',d5:'사라질 때 터져 주변 40칸에 시듦 1겹',fl:'부르면 온다. 왜 오는지는 그들도 모른다.',cast:castServant,cdf:a=>bcd(a,900),
   auto:c=>c.near(60).length>0,bai:(b,c)=>R()<.005*c.rage},
@@ -1194,7 +1194,7 @@ Object.assign(SK.sun,{sa:['daze'],bai:(b,c)=>b.atk<=0&&c.adx<70&&c.dy<50&&R()<.0
 Object.assign(SK.grip,{sa:['bind','wither'],bai:(b,c)=>b.atk<=0&&c.adx<120&&c.dy<50&&R()<.008*c.rage*(1+2*c.w('skill'))});
 Object.assign(SK.breath,{sa:['daze'],bai:b=>b.hp<b.max*.5&&R()<.01});
 Object.assign(SK.inhale,{sx:['wither'],bai:b=>b.hp<b.max*.5&&R()<.01});
-SK.noon.d='무적 상태로 곧게 돌진하며 길 위의 적을 모두 벤다. 벤 적 그을림';SK.sun.d+='. 닿은 적 눈부심 1.5초';SK.grip.d='140칸 안 적을 끌어당겨 묶는다. 공격력 115%';
+SK.noon.d='무적 상태로 곧게 돌진하며 길 위의 적을 모두 벤다. 벤 적 그을림';SK.sun.d+='. 닿은 적 눈부심 1.5초';SK.grip.d='180칸 안 적을 끌어당겨 묶는다. 공격력 115%';
 /* S-6 해금: 조건을 채우면 영구히 열린다 */
 function skUnlock(){const got=[];for(const w of['hero','lord'])for(const id of SKIDS(w)){const D=SK[id];if(D.u&&!S.skx.unl[w].includes(id)&&D.uc()){S.skx.unl[w].push(id);got.push(D.n)}}
  if(got.length){save();for(const n of got)toasts.push({t:200,s:'새 스킬이 열렸다',d:`${n} · 이제 레벨업 카드로 나와요`})}}
@@ -1283,7 +1283,7 @@ function stepShots(){
  for(const p of shots){if(p.kind==='hand'){p.life--;continue}if(p.kind==='sun'){const o=p.own;p.life--;if(!o||o.hp<=0||o.dead){p.life=0;continue}p.an+=.11;p.x=o.x+Math.cos(p.an)*p.rad;p.y=o.y-o.h*.55+Math.sin(p.an)*p.rad*.75;if(p.life%22===0)p.hit=new Set();if(p.life%3===0)parts.push({x:p.x,y:p.y,vx:0,vy:-.2,t:10,c:'#ffd86a',s:1,glow:1});
    for(const q of shots)if(q!==p&&q.team!==p.team&&q.team!=='fx'&&q.kind!=='meteor'&&q.kind!=='sun'&&q.life>0&&Math.hypot(q.x-p.x,q.y-p.y)<p.r+4){q.life=0;ring(q.x,q.y,'#ffe9a0',8,8)}
    for(const o of targets(p)){if(p.hit.has(o))continue;const b=body(o);if(p.x+p.r>b.x&&p.x-p.r<b.x+b.w&&p.y+p.r>b.y&&p.y-p.r<b.y+b.h){p.hit.add(o);hurt(o,p.dm,p.x,p.own||null,1.2);addSt(o,'daze',90,p.own)}}continue}
-  if(p.kind==='meteor'){if(p.delay>0){p.delay--;if(p.delay===0){p.vy=7;p.y=camX!==undefined?-20:GY-200}continue}if(p.y>=GY-4){p.life=0;shake=Math.max(shake,5);ring(p.x,GY-3,'#ff3d6e',24,16);ring(p.x,GY-3,'#ffd0d8',12,10);burst(p.x,GY-3,'#ff5470',10);sfx(90,.25,'sawtooth',.06,-30);for(const o of targets(p)){if(p.hit.has(o))continue;const b=body(o);if(Math.abs(b.x+b.w/2-p.x)<22&&b.y+b.h>GY-30){p.hit.add(o);hurt(o,p.dm*(p.vsBind&&(stHas(o,'bind')||stHas(o,'slow'))?p.vsBind:1),p.x,shotSrc(p),2.4)}}continue}}
+  if(p.kind==='meteor'){if(p.delay>0){p.delay--;if(p.delay===0){p.vy=7;p.y=camX!==undefined?-20:GY-200}continue}if(p.y>=GY-4){p.life=0;shake=Math.max(shake,5);ring(p.x,GY-3,'#ff3d6e',24*(p.rm||1),16);ring(p.x,GY-3,'#ffd0d8',12,10);burst(p.x,GY-3,'#ff5470',10);sfx(90,.25,'sawtooth',.06,-30);for(const o of targets(p)){if(p.hit.has(o))continue;const b=body(o);if(Math.abs(b.x+b.w/2-p.x)<22*(p.rm||1)&&b.y+b.h>GY-30){p.hit.add(o);hurt(o,p.dm*(p.vsBind&&(stHas(o,'bind')||stHas(o,'slow'))?p.vsBind:1),p.x,shotSrc(p),2.4)}}continue}}
   if(p.home&&p.life%4===0){let tg=null,bd=140;for(const o of targets(p))if(stHas(o,'wither')){const d=Math.hypot(o.x-p.x,(o.y-o.h/2)-p.y);if(d<bd){bd=d;tg=o}}if(tg){const dx=tg.x-p.x,dy=(tg.y-tg.h/2)-p.y,m=Math.hypot(dx,dy)||1;p.vx+=(dx/m*3-p.vx)*.35;p.vy+=(dy/m*3-p.vy)*.35}}
   if(p.wob){p.wt=(p.wt||0)+1;p.vy=Math.cos(p.wt*.13+(p.ph||0))*1.1}{const sf=ECL.t>0&&p.team!==ECL.team&&p.team!=='fx'?.5:1;p.x+=p.vx*sf;p.y+=p.vy*sf}if(p.grav)p.vy+=.12;p.life--;{const tc=TRAIL[p.kind];if(tc&&(p.life%2===0))parts.push({x:p.x-p.vx*.6+(R()-.5)*2,y:p.y+(R()-.5)*2,vx:-p.vx*.04,vy:(R()-.5)*.15,t:12,c:tc,s:1,glow:1})}if(p.back){p.vx-=p.f*p.back;if(!p.rev&&sgn(p.vx)!==p.f){p.rev=1;p.hit=new Set()}}
   if(p.y>GY-1&&p.kind!=='quake'&&p.kind!=='wave'&&p.kind!=='bwave'){p.life=0;burst(p.x,GY-2,'#ffffff88',3);if(p.flame){marks.push({x:p.x,y:GY,t:180,own:p.flame,team:'e',dm:p.dm*.5,w:16,m:1});burst(p.x,GY-3,'#ff9a3d',8)}}
@@ -1291,7 +1291,7 @@ function stepShots(){
    if(p.x+p.r>b.x&&p.x-p.r<b.x+b.w&&p.y+p.r>b.y&&p.y-p.r<b.y+b.h){
     if(o.kp==='sentinel'&&o.shield&&p.team==='p'&&sgn(p.vx)===-o.face&&p.kind!=='quake'){p.life=0;ring(p.x,p.y,'#d0d8e8',10,8);sfx(1200,.05,'square',.03,-400);nums.push({x:o.x,y:o.y-o.h-8,v:'막음',t:24,c:'#d0d8e8'});break}
     if(o.mirror>0&&p.kind!=='quake'){p.team=o.team;p.vx=-p.vx;p.vy=-Math.abs(p.vy)*.3;p.grav=0;p.dm=dmgOf(o)*2*skMul(o,'mirror');p.hit=new Set([o]);p.life=Math.max(p.life,70);p.own=o;p.sk=null;p.onhit=null;o.mirB=(o.mirB||0)+1;ring(p.x,p.y,'#bfefff',12,10);sfx(1500,.06,'square',.03,-300);break}
-    p.hit.add(o);let dv=p.dm;if(p.vsBurn&&stHas(o,'burn'))dv*=p.vsBurn;HIT_SK=p.sk||null;hurt(o,dv,p.x-p.vx*3,shotSrc(p),1.8);HIT_SK=null;if(p.onhit)p.onhit(o);if(!p.pierce){p.life=0;break}}}
+    p.hit.add(o);let dv=p.dm;if(p.vsBurn&&stHas(o,'burn'))dv*=p.vsBurn;HIT_SK=p.sk||null;hurt(o,dv,p.x-p.vx*3,shotSrc(p),1.8);HIT_SK=null;if(p.onhit)p.onhit(o);if(p.boom){const own=p.own||player;ring(p.x,p.y,'#b06bff',p.boom,12);for(const q of targets(p)){if(q===o||q.dead||q.hp<=0)continue;const qb=body(q);if(Math.hypot(qb.x+qb.w/2-p.x,qb.y+qb.h/2-p.y)<=p.boom+qb.w/2){HIT_SK='orb';hurt(q,p.dm,p.x,own,1.2);HIT_SK=null}}p.boom=0}if(!p.pierce){p.life=0;break}}}
   if(p.x<camX-40||p.x>camX+W+40)p.life=0}
  shots=shots.filter(p=>p.life>0);
 }
@@ -1378,9 +1378,9 @@ function odds(up,bless){if(up>=UPMAX)return'최고 강화';const [a,b,c]=SMITH_O
 function smithPanel(){const m=smith,L=smithItems(),sy=ov.scrollTop;
  ov.innerHTML=`<div class="box smith ${m.fx}"><div class="smh"><canvas id="smc" width="192" height="108"></canvas><div class="smt"><h2>느메바</h2><p class="say">“${m.line}”</p>${m.sub?`<p class="say sub">${m.sub.startsWith('(')?m.sub:`“${m.sub}”`}</p>`:''}</div></div>
  <p class="small">가진 골드 <b class="amber">${gold} G</b> · 망치질 한 번에 골드가 들어요 (수치가 높을수록 비싸요) · 성공 +1, 하락 -1, 파괴 시 한 등급 낮은 +0 장비를 대신 받아요 · +1마다 능력치 +8% (최대 +10)${m.bless?' · <b class="amber">술병의 가호</b>: 이번 방문 동안 부서지지 않아요':''}</p>
- <div class="bag">${L.length?L.map(({w,k,it})=>{const pr=smithPrice(it.up||0),dis=m.busy||(it.up||0)>=UPMAX||gold<pr;return`<button class="item" data-sm="${w}:${k}" ${dis?'disabled':''}>${icHtml(it)}<div class="it"><small>${w==='e'?'착용 중':'가방'} · ${SLN[it.slot]} · ${tierN(it)}</small>${inH(it)}<span>${idesc(it)}</span><span class="odds">${odds(it.up||0,m.bless)}</span>${(it.up||0)<UPMAX?`<span class="odds ${gold<pr?'dn':''}">비용 ${pr} G${gold<pr?' · 골드가 모자라요':''}</span>`:''}</div></button>`}).join(''):'<p class="small">강화할 장비가 없어요.</p>'}</div>
+ <div class="bag">${L.length?L.map(({w,k,it})=>{const pr=smithPrice(it.up||0,it),dis=m.busy||(it.up||0)>=UPMAX||gold<pr;return`<button class="item" data-sm="${w}:${k}" ${dis?'disabled':''}>${icHtml(it)}<div class="it"><small>${w==='e'?'착용 중':'가방'} · ${SLN[it.slot]} · ${tierN(it)}</small>${inH(it)}<span>${idesc(it)}</span><span class="odds">${odds(it.up||0,m.bless)}</span>${(it.up||0)<UPMAX?`<span class="odds ${gold<pr?'dn':''}">비용 ${pr} G${gold<pr?' · 골드가 모자라요':''}</span>`:''}</div></button>`}).join(''):'<p class="small">강화할 장비가 없어요.</p>'}</div>
  <div class="row"><button data-a="smith-close" data-primary ${m.busy?'disabled':''}>닫기</button></div></div>`;ov.scrollTop=sy}
-function hammer(id){const m=smith;if(!m||m.busy||m.uses<=0)return;const [w,k]=id.split(':'),it=w==='e'?run.eq[k]:run.bag[+k];if(!it||(it.up||0)>=UPMAX)return;const pr=smithPrice(it.up||0);if(gold<pr)return;gold-=pr;
+function hammer(id){const m=smith;if(!m||m.busy||m.uses<=0)return;const [w,k]=id.split(':'),it=w==='e'?run.eq[k]:run.bag[+k];if(!it||(it.up||0)>=UPMAX)return;const pr=smithPrice(it.up||0,it);if(gold<pr)return;gold-=pr;
  m.busy=1;m.pose='hammer';m.line=NMEBA.pre;m.sub='';m.fx='';smithPanel();const st=ov.querySelector('.say');
  const beat=(txt,f,v)=>{if(mode!=='smith')return;if(st)st.innerHTML=`<span class="kang">${txt}</span>`;sfx(f,.09,'square',v,-800);setTimeout(()=>sfx(f*1.7,.05,'triangle',v*.6,-900),40)};
  setTimeout(()=>beat('깡,',1250,.04),250);setTimeout(()=>beat('깡, 깡,',1250,.04),700);setTimeout(()=>beat('깡, 깡, …깡!',1600,.06),1500);

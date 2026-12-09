@@ -168,7 +168,7 @@ body.touch .tc.off{visibility:hidden}
 <div class="keys"><span><kbd>← →</kbd>이동</span><span><kbd>Space</kbd>점프(용사는 2단)</span><span><kbd>Z</kbd>공격</span><span><kbd>C</kbd><kbd>V</kbd><kbd>F</kbd><kbd>X</kbd> 또는 <kbd>1</kbd>~<kbd>4</kbd> 스킬 칸 1~4</span><span><kbd>Shift</kbd>대시</span><span><kbd>↓</kbd>+점프 발판 내려가기 · 마왕은 공중 ↓+공격 = 내려찍기</span><span><kbd>B</kbd>장비</span><span><kbd>P</kbd>일시정지</span><span><kbd>M</kbd>음악</span><span><kbd>T</kbd>자동 공격 ↔ 수동 공격</span></div>
 
 <script>
-const BUILD={v:51,at:'12월 10일 07:10'};
+const BUILD={v:52,at:'12월 10일 07:16'};
 {
 const W=384,H=216,GY=184,ARENA=384,RS=3;
 const cv=document.getElementById('cv'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
@@ -1600,7 +1600,7 @@ function startTalk(){if(midW.length&&mid){const k=mid.k,k1=midW[0];midW=[];mid=n
   talk={k,k2:k1,lines:ls,i:0,c:0};return}
  const k=mid.k;mid=null;mode='talk';const lines=[...LINES[k][S.met[k]>0?1:0]],ak=AFFK[k],stg=ak?S.st[ak]:99,nx=AFF[k]&&AFF[k][AFFN[stg]]?AFFN[stg]:0,cnt=S.met[k]+1;
  if(nx&&(cnt>=nx||(nx===12&&S.cycle>=12&&stg===3))){lines.push(AFF[k][nx]);talk={k,lines,i:0,c:0,aff:nx}}else talk={k,lines,i:0,c:0}}
-function talkNext(){if(!talk)return;playBGM(side);const s=talk.lines[talk.i];if(talk.c<s.length){talk.c=s.length;return}talk.i++;talk.c=0;
+function talkNext(){if(!talk)return;playBGM(side);const s=lineOf(talk.lines[talk.i],talk.k).s;if(talk.c<s.length){talk.c=s.length;return}talk.i++;talk.c=0;
  if(talk.i>=talk.lines.length){const k=talk.k,af=talk.aff,k2=talk.k2;talk=null;S.met[k]++;if(k2){S.met[k2]++;save();skUnlock('잊었던 재주가 돌아왔다');return tkAfter2(k2,k)}if(af){S.st[AFFK[k]]++;const G=GIFT[k];if(af===8&&G&&!S.st[G[0]]){S.st[G[0]]=1;newSk={s:G[3],d:G[2]}}}save();skUnlock('잊었던 재주가 돌아왔다');tkAfter(k)}}
 /* W-4 큰 무리: 난이도 루프 10부터 3루프마다 한 웨이브 +1(최대 14). 화면에 16마리를 넘기면 나머지는 기다렸다 나온다 */
 const bigExtra=()=>DL()>=10?Math.floor((DL()-10)/3)+1:0,ONSCR=16;
@@ -1716,16 +1716,59 @@ function dexPanel(tab){if(tab)dexTab=tab;const X=S.dex,row=(on,n,d,sm)=>`<div cl
  if(dexTab==='g')body=['abyss','realm'].flatMap(sd=>SKS.map(k=>row(X.g.includes(sd+'_'+k),SN[sd][k],SD[sd][k]||'',sd==='abyss'?'밤의 심연 녹티스':'낮의 왕국 루미나'))).join('');
  ov.innerHTML=`<div class="box inv"><h2>도감 · 업적</h2><div class="row tabs">${tabs.map(([k,n,c])=>`<button class="${dexTab===k?'':'alt'} sw" data-tab="${k}">${n} ${c}</button>`).join('')}</div><div class="bag dex">${body}</div><div class="row"><button class="alt" data-a="dex-back" data-primary>돌아가기</button></div></div>`;ov.scrollTop=0}
 /* ---------- 컷신: 기억 조각, 진엔딩 (10장) ---------- */
-function startCut(bg,lines,after,tone){mode='cut';ov.innerHTML='';cut={bg,lines,i:0,c:0,after,tone,t:0};playBGM('title')}
-function cutNext(){if(!cut)return;const l=cut.lines[cut.i].replace(/^\{[mi]\}/,'');if(cut.c<l.length){cut.c=l.length;return}cut.i++;cut.c=0;if(cut.i>=cut.lines.length){const f=cut.after;cut=null;f()}}
+/* ---------- G2 대화 초상 (기획서 G-2) ----------
+   장면 한 줄은 '@누구[:표정]|글'. 누구는 me(지금 조종하는 몸), voice(왕좌의 목소리), 인물 열쇠. 없으면 (글).
+   예전 꼴('{m}', '{i}', '닉: 글')도 읽는다. 내 몸은 왼쪽, 상대는 오른쪽. 말하는 쪽은 밝게, 듣는 쪽은 60%로 어둡게 조금 뒤로.
+   초상 그림이 없으면 그 인물 시트의 서 있는 첫 장을 크게(도트 그대로) 그린다(G-9). */
+const PT_NM={nomeba:'노메바',nmeba:'느메바',voice:'목소리'},PT_COL={nomeba:'#9fd8ff',nmeba:'#ffb07a',voice:'#f2c14e'};
+const ptName=k=>PT_NM[k]||(CH[k]&&(CH[k].nick||CH[k].name.split(' ').pop()))||'';
+const ptCol=k=>PT_COL[k]||(CH[k]&&CH[k].col)||'#efe6f7';
+const NICK2K=(()=>{const o={};for(const k in CH){if(CH[k].nick)o[CH[k].nick]=k;if(CH[k].name)o[CH[k].name.split(' ').pop()]=k}o['노메바']='nomeba';o['느메바']='nmeba';return o})();
+function lineOf(raw,dflt){if(raw&&typeof raw==='object')return raw;raw=String(raw);let m=/^@(\w+)(?::(\w+))?\|([\s\S]*)$/.exec(raw);if(m)return{w:m[1],e:m[2]||'base',s:m[3]};
+ if(raw.startsWith('{m}'))return{w:'mira',e:'base',s:raw.slice(3)};if(raw.startsWith('{i}'))return{w:'iris',e:'base',s:raw.slice(3)};
+ m=/^([^\s:“"]{1,5}): ([\s\S]*)$/.exec(raw);if(m&&NICK2K[m[1]])return{w:NICK2K[m[1]],e:'base',s:m[2]};
+ return{w:dflt||null,e:'base',s:raw}}
+const whoK=w=>w==='me'?role:w;
+/* 맨얼굴은 50탄 장면을 본 뒤에만(G-5). 그 전에는 투구·가면 */
+const faceOK=()=>(S.st&&S.st.c50)>0;
+const ptKey=k=>k==='hero'?(faceOK()?'hero_face':'hero_helm'):k==='lord'?(faceOK()?'lord_face':'lord_mask'):k;
+function ptPic(k,e){const pk=ptKey(k),E=e||'base';let im=ptImg(pk+'_'+E)||ptImg(pk+'_base');if(!im&&/_face$/.test(pk)){const hk=k==='hero'?'hero_helm':'lord_mask';im=ptImg(hk+'_'+E)||ptImg(hk+'_base')}return im}
+/* 짝 규칙(G-2의 표): 진짜 짝은 엔딩만, 노메바·느메바는 70탄 장면과 엔딩만 */
+const PT_PAIRS=[['mira','iris'],['vesper','alba'],['nenia','bella'],['nomeba','nmeba']];const ptWarned={};
+function ptPairOK(a,b,tag){for(const [x,y] of PT_PAIRS){if((a===x&&b===y)||(a===y&&b===x)){const ok=tag==='end'||(x==='nomeba'&&tag==='70');if(!ok&&!ptWarned[a+b+tag]){ptWarned[a+b+tag]=1;try{console.warn('짝 규칙: '+a+'와 '+b+'의 초상을 한 화면에 그리지 않는다',tag||'')}catch(e){}}return ok}}return true}
+const ptC=document.createElement('canvas'),ptG=ptC.getContext('2d');
+/* 한 장 그리기. side -1 = 왼쪽(오른쪽을 본다), 1 = 오른쪽(뒤집어 왼쪽을 본다). o.echo = 보스(잔향): 채도를 낮추고 빛 테두리 */
+function ptDraw(k,e,side,lit,o={}){let PB=o.pb||208;const PH=o.ph||150;let src=null,sx=0,sy=0,sw,sh,dh,smooth=true;
+ if(k==='voice'){const A=ART.sprites.throne;if(!A)return;src=A.im;sw=A.im.naturalWidth;sh=A.im.naturalHeight;dh=Math.round(PH*.8);smooth=false;if(!o.pb)PB=172}
+ else{const im=ptPic(k,e);if(im){src=im;sw=im.naturalWidth;sh=im.naturalHeight;dh=PH}else{const A=ART.sprites[k];if(!A||!A.anims)return;const an=A.anims.idle||Object.values(A.anims)[0];src=A.im;sw=A.fw;sh=A.fh;sy=an[0]*A.fh;dh=Math.min(PH,Math.round((A.size||36)*3.6));smooth=false;if(!o.pb)PB=Math.round(PB-(PH-dh)*.2-34)}}
+ const dw=Math.round(dh*sw/sh),back=lit?0:6,sc=lit?1:.95,w=Math.round(dw*sc),h=Math.round(dh*sc),cx=(o.cx!=null?o.cx:(side<0?62:W-62))+side*back,x=Math.round(cx-w/2),y=PB-h;
+ const R=RS,cw=Math.max(1,w*R),ch=Math.max(1,h*R);if(ptC.width!==cw||ptC.height!==ch){ptC.width=cw;ptC.height=ch}else ptG.clearRect(0,0,cw,ch);
+ ptG.save();ptG.imageSmoothingEnabled=smooth;if(smooth)ptG.imageSmoothingQuality='high';if(side>0){ptG.translate(cw,0);ptG.scale(-1,1)}ptG.drawImage(src,sx,sy,sw,sh,0,0,cw,ch);ptG.restore();
+ if(o.echo){ptG.globalCompositeOperation='saturation';ptG.fillStyle='#777';ptG.globalAlpha=.75;ptG.fillRect(0,0,cw,ch);ptG.globalAlpha=1;ptG.globalCompositeOperation='destination-in';ptG.save();if(side>0){ptG.translate(cw,0);ptG.scale(-1,1)}ptG.imageSmoothingEnabled=smooth;ptG.drawImage(src,sx,sy,sw,sh,0,0,cw,ch);ptG.restore()}
+ if(!lit){ptG.globalCompositeOperation='source-atop';ptG.fillStyle='rgba(8,4,16,.42)';ptG.fillRect(0,0,cw,ch)}
+ ptG.globalCompositeOperation='source-over';
+ g.save();g.imageSmoothingEnabled=smooth;if(o.echo){g.shadowColor=o.glow||'#ffd75e';g.shadowBlur=10*R}if(o.alpha!=null)g.globalAlpha=o.alpha;g.drawImage(ptC,0,0,cw,ch,x,y,w,h);g.restore()}
+/* 대화 상자와 두 자리. sc = {lines(줄 꼴 그대로), i, c, left, tag} */
+function sceneSlots(sc){const L=sc.lines.map(r=>lineOf(r,sc.dflt));const cur=L[sc.i];let right=null;for(let j=sc.i;j>=0;j--){const w=L[j].w;if(w&&w!=='me'&&whoK(w)!==sc.left){right=whoK(w);break}}
+ if(!right&&sc.peek){for(let j=sc.i+1;j<L.length;j++){const w=L[j].w;if(w&&w!=='me'){right=whoK(w);break}}}
+ return{cur,right}}
+function drawDialog(sc){const {cur,right}=sceneSlots(sc),spk=cur.w?whoK(cur.w):null,left=sc.left||null;
+ let R=right;if(left&&R&&!ptPairOK(left,R,sc.tag))R=null;
+ if(R)ptDraw(R,spk===R?cur.e:'base',1,spk===R,sc.echo&&sc.echo===R?{echo:true}:{});
+ if(left)ptDraw(left,spk===left?cur.e:'base',-1,spk===left);
+ const bx=8,by=150,bw=W-16,bh=58;g.fillStyle='#000';g.fillRect(bx-1,by-1,bw+2,bh+2);g.fillStyle='#1f1430ee';g.fillRect(bx,by,bw,bh);g.fillStyle='#f2c14e';g.fillRect(bx,by,bw,1);g.fillRect(bx,by+bh-1,bw,1);
+ if(spk){const nm=ptName(spk),onR=spk!==left;g.font=TXF(11);const nw=Math.round(g.measureText(nm).width)+12,nx=onR?bx+bw-nw-6:bx+6;g.fillStyle='#000';g.fillRect(nx-1,by-14,nw+2,15);g.fillStyle='#2c1d42';g.fillRect(nx,by-13,nw,13);txt(nm,nx+6,by-13,ptCol(spk),11)}
+ const s=cur.s,col=cur.w==='voice'?'#ffe7a0':spk?'#efe6f7':'#d8cbe6';wrap(s.slice(0,Math.floor(sc.c)),bw-24).slice(0,4).forEach((l,i)=>txt(l,bx+12,by+7+i*12,col,9));
+ if(sc.c>=s.length&&t%40<26)txt('▼',bx+bw-12,by+bh-13,'#f2c14e',9)}
+function startCut(bg,lines,after,tone,tag){mode='cut';ov.innerHTML='';cut={bg,lines,i:0,c:0,after,tone,t:0,tag};playBGM('title')}
+function cutNext(){if(!cut)return;const l=lineOf(cut.lines[cut.i]).s;if(cut.c<l.length){cut.c=l.length;return}cut.i++;cut.c=0;if(cut.i>=cut.lines.length){const f=cut.after;cut=null;f()}}
 function drawCut(){if(!cut)return;cut.t++;const A=(ART.bg.cut||[])[0];g.fillStyle='#000';g.fillRect(0,0,W,H);
  if(cut.bg==='throne'&&A){g.globalAlpha=Math.min(1,cut.t/40);g.drawImage(A,0,0,W,H);g.globalAlpha=1;g.fillStyle=cut.tone===1?'#1a0626b0':'#0a051488';g.fillRect(0,0,W,H)}
  else if(cut.bg==='dusk'){const B=ART.bg.realm;if(B&&B[0]){B.forEach(im=>{if(im){const sw=Math.min(im.width,W*3);g.drawImage(im,0,0,sw,im.height,0,0,sw/3,im.height/3)}})}g.globalCompositeOperation='multiply';g.fillStyle='#ff9a5a';g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over';g.fillStyle='#3a145055';g.fillRect(0,0,W,H);
-  g.fillStyle='#2a1a33';g.fillRect(0,GY,W,H-GY);for(const [k,x,f] of [['mira',W/2-34,1],['iris',W/2+34,-1]]){g.save();g.translate(x,GY);g.scale(f*1.4,1.4);const fk={t:cut.t,ground:true,vx:0,atk:0,cast:0,slam:0,wind:0,face:1,d:CH[k],h:CH[k].h};if(!sheet(k,fk,'idle'))drawChar(k,fk);g.restore()}}
- const raw=cut.lines[cut.i],who=raw.startsWith('{m}')?'mira':raw.startsWith('{i}')?'iris':null,l=raw.replace(/^\{[mi]\}/,'');cut.c=Math.min(l.length,cut.c+.6);
- if(cut.bg==='black'){txt(l.slice(0,Math.floor(cut.c)),W/2,H/2-6,'#f2c14e',11,'center')}
- else{const bx=10,by=H-48,bw=W-20;g.fillStyle='#000000cc';g.fillRect(bx,by,bw,40);g.fillStyle='#f2c14e';g.fillRect(bx,by,bw,1);if(who)txt(CH[who].nick,bx+8,by+5,CH[who].col,9);wrap(l.slice(0,Math.floor(cut.c)),bw-20).forEach((q,i)=>txt(q,bx+8,by+(who?17:9)+i*12,'#efe6f7',9))}
- if(cut.c>=l.length&&t%40<26)txt('▼',W-22,H-18,'#f2c14e',9)}
+  g.fillStyle='#2a1a33';g.fillRect(0,GY,W,H-GY);if(cut.tag==='end')for(const [k,x,f] of [['mira',W/2-34,1],['iris',W/2+34,-1]]){g.save();g.translate(x,GY);g.scale(f*1.4,1.4);const fk={t:cut.t,ground:true,vx:0,atk:0,cast:0,slam:0,wind:0,face:1,d:CH[k],h:CH[k].h};if(!sheet(k,fk,'idle'))drawChar(k,fk);g.restore()}}
+ const L0=lineOf(cut.lines[cut.i]),l=L0.s;cut.c=Math.min(l.length,cut.c+.6);const hasMe=cut.lines.some(r=>lineOf(r).w==='me'),anyWho=cut.lines.some(r=>{const w=lineOf(r).w;return w&&w!=='voice'})||cut.lines.some(r=>lineOf(r).w==='voice');
+ if(!anyWho&&cut.bg==='black'){txt(l.slice(0,Math.floor(cut.c)),W/2,H/2-6,'#f2c14e',11,'center');if(cut.c>=l.length&&t%40<26)txt('▼',W-22,H-18,'#f2c14e',9)}
+ else drawDialog({lines:cut.lines,i:cut.i,c:cut.c,left:hasMe?role:null,tag:cut.tag})}
 /* ---------- v1.9 쉬운 손: 조작 모드, 자동 공격, 자동 스킬 (기획서 3장) ---------- */
 const CKEY='throneSwap.ctrl',AKEY2='throneSwap.auto';
 /* 조작 모드는 용사·마왕이 따로 기억한다: {hero:'easy'|'manual', lord:...}. 예전 저장값(문자열 하나)은 둘 다에 적용 */
@@ -1888,7 +1931,7 @@ function tick(){t++;if(mode!==mLast){mLast=mode;mT=t}tTick();
  else if(mode==='ko'){ko.t--;stepParts();const w=ko.who;if(ko.t%8===0)burst(w.x+(R()-.5)*30,w.y-10-R()*w.h,R()<.5?'#fff3b0':CH[w.k].col,10);if(ko.t<=0){const f=ko.after;ko=null;f()}}
  else if(mode==='smith'){stepParts();if(smith){smith.t++;if(smith.poseT>0&&!smith.busy&&--smith.poseT===0)smith.pose=''}if(P.p||P.b)closeSmith()}
  else if(mode==='cut'){if(P.a||P.e||P.j||P.x)cutNext()}
- else if(mode==='talk'){stepParts();if(talk){talk.c=Math.min(talk.lines[talk.i].length,talk.c+.7);if(P.a||P.e||P.j)talkNext()}}
+ else if(mode==='talk'){stepParts();if(talk){talk.c=Math.min(lineOf(talk.lines[talk.i],talk.k).s.length,talk.c+.7);if(P.a||P.e||P.j)talkNext()}}
  if(shake>0){shake*=.85;if(shake<.3)shake=0}
  /* 맞은 순간 멈춤(hitstop) 동안 누른 키는 버리지 않고 다음 프레임으로 넘긴다 */
  if(keepP)keepP=0;else for(const k in P)P[k]=0;
@@ -2092,16 +2135,13 @@ function render(){
  if(banner&&banner.t>0){const a=Math.min(1,banner.t/30,(180-banner.t)/20);g.globalAlpha=clamp(a,0,1);g.fillStyle='#000000aa';g.fillRect(0,H/2-30,W,(banner.q?60:46)+(banner.sk?12:0));if(banner.sk)txt(banner.sk,W/2,H/2+(banner.q?24:12),'#c9b8dc',8,'center');if(banner.q)txt(`“${banner.q}”`,W/2,H/2+12,banner.boss?'#ffb3c1':'#efe6f7',9,'center');txt(banner.a,W/2,H/2-25,banner.boss?'#ff5470':'#f2c14e',14,'center');txt(banner.b,W/2,H/2-2,'#efe6f7',9,'center');g.globalAlpha=1}
  if(scrFl>0){g.fillStyle=`rgba(255,248,214,${(scrFl/12*.5).toFixed(3)})`;g.fillRect(0,0,W,H);scrFl--}
  if(mode==='ko'&&ko&&ko.who===boss)txt('역전!',W/2,60,'#f2c14e',14,'center');
- if(mode==='talk'&&talk){const bx=8,by=H-66,bw=W-16,bh=58,k=talk.k,line=talk.lines[talk.i];g.fillStyle='#000';g.fillRect(bx-1,by-1,bw+2,bh+2);g.fillStyle='#1f1430';g.fillRect(bx,by,bw,bh);g.fillStyle='#f2c14e';g.fillRect(bx,by,bw,1);g.fillRect(bx,by+bh-1,bw,1);
-  g.fillStyle='#2c1d42';g.fillRect(bx+4,by+4,50,50);g.save();g.beginPath();g.rect(bx+4,by+4,50,50);g.clip();if(ART.sprites[k]){g.translate(bx+29,by+70);g.scale(1.5,1.5)}else{g.translate(bx+29,by+76);g.scale(2.6,2.6)}{const fk={t,ground:true,vx:0,atk:0,cast:0,slam:0,wind:0,face:1,d:CH[k],h:CH[k].h};if(!sheet(k,fk,'idle'))drawChar(k,fk)}g.restore();
-  txt(CH[k].nick,bx+60,by+5,CH[k].col,11);wrap(line.slice(0,Math.floor(talk.c)),bw-70).forEach((l,i)=>txt(l,bx+60,by+21+i*12,'#efe6f7',9));
-  if(talk.c>=line.length&&t%40<26)txt('▼',bx+bw-12,by+bh-13,'#f2c14e',9)}
+ if(mode==='talk'&&talk){g.fillStyle='#0a051466';g.fillRect(0,0,W,H);drawDialog({lines:talk.lines,i:talk.i,c:talk.c,left:role,dflt:talk.k,tag:talk.tag,peek:1})}
 }
 let last=performance.now(),acc=0;
 /* 오류가 나도 게임이 멈추지 않게: 다음 프레임은 계속 돌고, 화면 아래에 오류 한 줄을 남긴다 */
 let lastErr='',errT=0;function noteErr(e){if(!lastErr)lastErr=(String(e&&e.message||e)+' @'+String(e&&e.stack||'').split('\n').slice(1,2).join('').trim().replace(/^at /,'').replace(/https?:\/\/[^ )]*\//,'')).slice(0,110);errT=900;try{console.error(e)}catch(_){}}
 function frame(now){acc+=Math.min(100,now-last);last=now;try{while(acc>=1000/60){tick();acc-=1000/60}}catch(e){acc=0;noteErr(e)}try{render();if(errT>0){errT--;g.setTransform(RS,0,0,RS,0,0);g.fillStyle='#000c';g.fillRect(0,H-13,W,13);txt('오류: '+lastErr.slice(0,68),3,H-12,'#ff8aa0',9)}}catch(e){noteErr(e)}requestAnimationFrame(frame)}
-try{document.fonts.load('9px Galmuri9');document.fonts.load('11px Galmuri11')}catch(e){}
+try{for(const f of['8px Galmuri7','10px Galmuri9','12px Galmuri11','15px Galmuri14'])document.fonts.load(f)}catch(e){}
 padMode();tInit();addEventListener('resize',()=>{document.body.classList.toggle('touch',isTouch());tApply()});buildBG();side=SIDE[S.role];frHash();title();addEventListener('hashchange',()=>{frHash();if(mode==='title')title()});requestAnimationFrame(frame);
 }
 </script>

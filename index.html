@@ -168,7 +168,7 @@ body.touch .tc.off{visibility:hidden}
 <div class="keys"><span><kbd>← →</kbd>이동</span><span><kbd>Space</kbd>점프(용사는 2단)</span><span><kbd>Z</kbd>공격</span><span><kbd>C</kbd><kbd>V</kbd><kbd>F</kbd><kbd>X</kbd> 또는 <kbd>1</kbd>~<kbd>4</kbd> 스킬 칸 1~4</span><span><kbd>Shift</kbd>대시</span><span><kbd>↓</kbd>+점프 발판 내려가기 · 마왕은 공중 ↓+공격 = 내려찍기</span><span><kbd>B</kbd>장비</span><span><kbd>P</kbd>일시정지</span><span><kbd>M</kbd>음악</span><span><kbd>T</kbd>자동 공격 ↔ 수동 공격</span></div>
 
 <script>
-const BUILD={v:54,at:'12월 10일 07:27'};
+const BUILD={v:55,at:'12월 10일 07:33'};
 {
 const W=384,H=216,GY=184,ARENA=384,RS=3;
 const cv=document.getElementById('cv'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
@@ -2099,9 +2099,30 @@ function drawLord(a){
  else if(a.cast>0){px('#8a6bb0',5,-22,3,6);px('#b06bff',4,-27,6,6);if(!FL){g.strokeStyle='#b06bff88';g.beginPath();g.arc(7,-24,8+(14-a.cast)/2,0,7);g.stroke()}}
  else{px('#8a6bb0',6,-14,3,3);px((t>>4)%2?'#b06bff':'#d9a6ff',7,-17,3,3)}
 }
+/* ---------- G5 막마다 다른 졸개 (기획서 G-4) ----------
+   하는 짓·세기·크기·맞는 범위는 그대로, 그림만 바뀐다. 1막은 지금 그림.
+   2~5막: 그림(*_aN)이 manifest에 있으면 그것, 없으면 지금 그림의 색을 막마다 바꾼다(2 푸른 쪽, 3 붉은 쪽, 4 반반, 5 바랜 색).
+   6~10막: 1~5막의 같은 자리 그림에 금빛(6막은 테두리, 10막은 온몸)과 머리 위 왕관 조각. 색 바꾼 시트는 한 번 만들어 둔다 */
+const foeAct=()=>DAILY||FRIEND||SURV?1:Math.max(1,Math.min(10,actOf(Math.min(Math.max(DL(),1),100))));
+function tintSheet(key,mode){const id=key+'@'+mode;if(ART.sprites[id])return ART.sprites[id];const A=ART.sprites[key];if(!A||!A.im)return null;
+ const w=A.im.naturalWidth||A.im.width,h=A.im.naturalHeight||A.im.height,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(A.im,0,0);
+ const keep=()=>{x.globalAlpha=1;x.globalCompositeOperation='destination-in';x.drawImage(A.im,0,0);x.globalCompositeOperation='source-over'};
+ const blend=(op,col,al,rx=0,ry=0,rw=w,rh=h)=>{x.globalCompositeOperation=op;x.globalAlpha=al;x.fillStyle=col;x.fillRect(rx,ry,rw,rh)};
+ const abyss=/^abyss/.test(key);
+ if(mode===2){blend('color','#3f7fe0',.5);keep()}
+ else if(mode===3){blend('color','#e0483f',.5);keep()}
+ else if(mode===4){const fw=A.fw||w;for(let i=0;i*fw<w;i++)blend('color',abyss?'#ffcf4a':'#a36bff',.62,i*fw,0,Math.round(fw/2),h);keep()}
+ else if(mode===5){blend('saturation','#808080',.7);blend('screen','#3a3a3a',.8);keep()}
+ else if(typeof mode==='string'&&mode[0]==='g'){const lv=(+mode.slice(1))-5,gold='#ffcf4a';
+  if(lv>1){blend('color',gold,[0,0,.22,.38,.52,.66][lv]);keep()}
+  const s2=document.createElement('canvas');s2.width=w;s2.height=h;const y=s2.getContext('2d');y.drawImage(A.im,0,0);y.globalCompositeOperation='source-in';y.fillStyle=gold;y.fillRect(0,0,w,h);
+  x.globalCompositeOperation='destination-over';x.globalAlpha=.55+.09*lv;for(const [ox,oy] of [[-3,0],[3,0],[0,-3],[0,3]])x.drawImage(s2,ox,oy);x.globalAlpha=1;x.globalCompositeOperation='source-over'}
+ const q={...A,im:c};ART.sprites[id]=q;return q}
+/* 이 졸개를 그릴 시트 열쇠 */
+function foeKey(key){const a=foeAct(),ak=a>5?a-5:a;if(ak>1){const sk=key+'_a'+ak;if(spLazy(sk))key=sk;else if(tintSheet(key,ak))key=key+'@'+ak}if(a>5&&tintSheet(key,'g'+a))key=key+'@g'+a;return key}
 function drawFoe(f){
  shadow(f.x,GY,f.w);g.save();g.translate(Math.round(f.x),Math.round(f.y));const es=f.kp?2.5:f.elite?1.4:1;g.scale(f.face*es,es);FL=f.flash>0;
- if(f.k==='nomeba'&&f.sleep){g.translate(0,-5);g.rotate(-Math.PI/2);g.translate(6,0);if(!sheet('nomeba',f,'idle'))drawNomeba(f)}else if(f.k==='nomeba'){if(!sheet('nomeba',f,nomState(f)))drawNomeba(f);if(f.beamT>0){g.fillStyle=t%4<2?'#ffffff':'#7df9ff88';g.beginPath();g.arc(0,-17,3+(40-f.beamT)/8,0,7);g.fill()}}else{const fs=f.side||side,key=fs+'_'+f.k;if(!sheet(key,f,f.hurt>0?'hurt':f.k==='walker'&&Math.abs(f.vx)>.2?'run':'idle')){const tt=f.t;
+ if(f.k==='nomeba'&&f.sleep){g.translate(0,-5);g.rotate(-Math.PI/2);g.translate(6,0);if(!sheet('nomeba',f,'idle'))drawNomeba(f)}else if(f.k==='nomeba'){if(!sheet('nomeba',f,nomState(f)))drawNomeba(f);if(f.beamT>0){g.fillStyle=t%4<2?'#ffffff':'#7df9ff88';g.beginPath();g.arc(0,-17,3+(40-f.beamT)/8,0,7);g.fill()}}else{const fs=f.side||side,key=foeKey(fs+'_'+f.k);if(!sheet(key,f,f.hurt>0?'hurt':f.k==='walker'&&Math.abs(f.vx)>.2?'run':'idle')){const tt=f.t;
  if(fs==='abyss'){
   if(f.k==='walker'){const sq=f.ground?Math.round(Math.sin(tt*.2)):-1;px('#6a3fa0',-7,-10-sq,14,10+sq);px('#9b5de5',-6,-11-sq,12,9+sq);px('#c9a0ff',-4,-10-sq,3,2);px('#1a0f26',1,-8-sq,2,3);px('#1a0f26',4,-8-sq,2,3)}
   else if(f.k==='flyer'){const wv=(tt>>2)%2;px('#3b2a4a',-3,-7,6,5);px('#2a1d36',-9,-9+wv*3,6,3);px('#2a1d36',3,-9+wv*3,6,3);px('#ff5470',1,-6,1,1);px('#ff5470',-1,-6,1,1)}
@@ -2112,6 +2133,7 @@ function drawFoe(f){
   else{px('#3a3a48',-3,-4,2,4);px('#3a3a48',1,-4,2,4);px('#3f8f4f',-4,-13,8,9);px('#2f6b3f',-4,-18,8,6);px('#f0c8a0',-1,-16,4,3);px('#7a5230',4,-16,1,12);if(f.cool<24)px('#e8e8e8',2,-11,7,1)}}}
 }
  FL=false;g.restore();
+ if(!f.elite&&f.k!=='nomeba'&&!f.kp&&foeAct()>5){const cx=Math.round(f.x),cy=Math.round(f.y-f.h-7+Math.sin((t+f.t)*.08)*1.2);g.fillStyle='#000';g.fillRect(cx-3,cy-1,7,4);g.fillStyle='#ffcf4a';g.fillRect(cx-2,cy,5,2);g.fillRect(cx-2,cy-1,1,1);g.fillRect(cx,cy-1,1,1);g.fillRect(cx+2,cy-1,1,1)}
  if(f.elite){g.fillStyle='#f2c14e';g.fillRect(Math.round(f.x-3),Math.round(f.y-f.h-11),2,3);g.fillRect(Math.round(f.x),Math.round(f.y-f.h-12),2,4);g.fillRect(Math.round(f.x+3),Math.round(f.y-f.h-11),2,3)}
  if(f.k==='nomeba'){if(!f.sleep)txt('노메바',Math.round(f.x),Math.round(f.y-f.h-16),'#7df9ff',9,'center');if(f.talk>0&&f.bub){g.font=TXF(9);const w=Math.ceil(g.measureText(f.bub).width)+8,bx=Math.round(clamp(f.x-w/2,camX+2,camX+W-w-2)),by=Math.round(f.y-f.h-34);g.fillStyle='#000';g.fillRect(bx-1,by-1,w+2,15);g.fillStyle='#fffbe8';g.fillRect(bx,by,w,13);g.fillStyle='#fffbe8';g.fillRect(Math.round(f.x)-2,by+13,4,3);g.fillStyle='#2a1a33';g.textAlign='left';g.textBaseline='top';g.fillText(f.bub,bx+4,by+2)}}
  if(f.kp)drawKeeperFx(f);

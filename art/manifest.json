@@ -1,9 +1,9 @@
 {
  "sprites": {
   "hero": {
-   "src": "hero.png",
-   "fw": 56,
-   "fh": 36,
+   "src": "hero.webp",
+   "fw": 168,
+   "fh": 108,
    "size": 36,
    "anims": {
     "idle": [
@@ -44,9 +44,9 @@
    }
   },
   "lord": {
-   "src": "lord.png",
-   "fw": 72,
-   "fh": 46,
+   "src": "lord.webp",
+   "fw": 216,
+   "fh": 138,
    "size": 46,
    "anims": {
     "idle": [
@@ -92,9 +92,9 @@
    }
   },
   "mira": {
-   "src": "mira.png",
-   "fw": 56,
-   "fh": 38,
+   "src": "mira.webp",
+   "fw": 168,
+   "fh": 114,
    "size": 38,
    "anims": {
     "idle": [
@@ -135,9 +135,9 @@
    }
   },
   "iris": {
-   "src": "iris.png",
-   "fw": 56,
-   "fh": 34,
+   "src": "iris.webp",
+   "fw": 168,
+   "fh": 102,
    "size": 34,
    "anims": {
     "idle": [
@@ -178,9 +178,9 @@
    }
   },
   "nomeba": {
-   "src": "nomeba.png",
-   "fw": 64,
-   "fh": 36,
+   "src": "nomeba.webp",
+   "fw": 192,
+   "fh": 108,
    "size": 36,
    "anims": {
     "idle": [
@@ -220,13 +220,132 @@
     ]
    }
   },
+  "abyss_walker": {
+   "src": "abyss_walker.png",
+   "fw": 72,
+   "fh": 60,
+   "size": 20,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     6
+    ],
+    "run": [
+     0,
+     4,
+     8
+    ]
+   }
+  },
+  "abyss_flyer": {
+   "src": "abyss_flyer.png",
+   "fw": 84,
+   "fh": 54,
+   "size": 18,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     10
+    ],
+    "run": [
+     0,
+     4,
+     12
+    ]
+   }
+  },
+  "abyss_shooter": {
+   "src": "abyss_shooter.png",
+   "fw": 78,
+   "fh": 72,
+   "size": 24,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     4
+    ],
+    "run": [
+     0,
+     4,
+     6
+    ]
+   }
+  },
+  "realm_walker": {
+   "src": "realm_walker.png",
+   "fw": 78,
+   "fh": 72,
+   "size": 24,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     6
+    ],
+    "run": [
+     0,
+     4,
+     8
+    ]
+   }
+  },
+  "realm_flyer": {
+   "src": "realm_flyer.png",
+   "fw": 90,
+   "fh": 54,
+   "size": 18,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     10
+    ],
+    "run": [
+     0,
+     4,
+     12
+    ]
+   }
+  },
+  "realm_shooter": {
+   "src": "realm_shooter.png",
+   "fw": 90,
+   "fh": 72,
+   "size": 24,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     4
+    ],
+    "run": [
+     0,
+     4,
+     6
+    ]
+   }
+  },
   "icons": {
    "src": "icons.png",
-   "fw": 16,
-   "fh": 16,
+   "fw": 48,
+   "fh": 48,
    "cols": 6,
    "anims": {}
   }
  },
- "bg": {}
+ "bg": {
+  "abyss": [
+   "bg_abyss_far.webp",
+   "bg_abyss_mid.webp",
+   "bg_abyss_near.webp"
+  ],
+  "realm": [
+   "bg_realm_far.webp",
+   "bg_realm_mid.webp",
+   "bg_realm_near.webp"
+  ]
+ }
 }

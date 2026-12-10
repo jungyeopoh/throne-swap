@@ -17,7 +17,8 @@ MAN = os.path.join(ART, 'manifest.json')
 
 PT = re.compile(r'^pt_(hero_helm|lord_mask|hero_face|lord_face|mira|iris|vesper|nenia|alba|bella|nomeba|nmeba)_(base|smile|shock|grim|s[1-9]\d?)\.(webp|png)$')
 CG = re.compile(r'^cg_(010|020|040|050|070|080a|080b|090|100_dusk|100_lamps|100_sleep)\.(webp|png|jpg|jpeg)$')
-MOB = re.compile(r'^(abyss|realm)_(walker|flyer|shooter)_a([2-9]|10)\.(png|webp)$')
+MOB = re.compile(r'^(abyss|realm)_(?:(walker|flyer|shooter)_a(?:[2-9]|10)|(guard|burst)(?:_a(?:[2-9]|10))?)\.(png|webp)$')
+mob_base = lambda m: f"{m.group(1)}_{m.group(2) or 'walker'}"  # 새 졸개(guard·burst)는 걷는 졸개 칸을 따른다
 COS = re.compile(r'^(hero|lord)_c([2-9])\.(webp|png)$')
 SHEET = re.compile(r'^(vesper|nenia|alba|bella)\.(webp|png)$')
 BG = re.compile(r'^bg_(crack|edge_far|edge_mid|edge_near)\.(webp|png)$')
@@ -132,7 +133,7 @@ def check(name, man):
         return not why, why, fixable, ('cg', 'cg_' + m.group(1), re.sub(r'\.\w+$', '.webp', name))
     m = MOB.match(name)
     if m:
-        base = f'{m.group(1)}_{m.group(2)}'
+        base = mob_base(m)
         a = alpha_of(im)
         if a is None:
             why.append('투명 배경이 아니다')
@@ -227,7 +228,7 @@ def fix(name, man):
         return out
     m = MOB.match(name)
     if m:
-        base = f'{m.group(1)}_{m.group(2)}'
+        base = mob_base(m)
         fw, fh = base_cell(man, base)
         tgt = content_h(man, base) or round(fh * 0.8)
         im = im.convert('RGBA')

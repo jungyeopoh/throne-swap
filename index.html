@@ -159,6 +159,19 @@ body.touch .tc.off{visibility:hidden}
  body.touch .tc .tr{width:88px;height:40px}body.touch .tc .tr button{top:0}body.touch .tc .tr button[data-t=b]{right:48px}body.touch .tc .tr button[data-t=p]{right:0;top:0}
  body.touch .tc .rot{display:block}body.touch .tc .rot.seen{display:none}
 }
+/* ---------- B6 UI 편의 (사용자 요청 2026-12-10): 글씨 생략 없애기, 풀어 쓴 스킬 이름, 휠 없이 ---------- */
+.card .fl{white-space:normal;overflow:visible;text-overflow:clip}
+.card .skg{width:auto;min-width:18px;padding:0 6px;border-radius:9px;white-space:nowrap}
+.smith .bag{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ov .smith .item{flex-direction:column;align-items:center;text-align:center;gap:2px;padding:6px 6px 8px;min-height:0}
+.smith .item .it{align-items:center}.smith .smi{display:flex;align-items:center;justify-content:center;gap:6px;max-width:100%}
+.smith .rule{margin:2px 0 6px;line-height:1.35}.frame .smith .smh canvas{width:160px;height:90px}
+.skp .bag{grid-template-columns:repeat(4,minmax(0,1fr))}.skp .rest{line-height:1.5}.skp .rest b{font-weight:400;color:#d8cbe6}
+@media(max-width:600px){.skp .bag{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-height:520px){.ov .smith .bag{grid-template-columns:repeat(3,minmax(0,1fr))}.smith .rule{margin:2px 0 4px}.ov .smith .item{padding:4px 4px 6px}
+ .ov .box{padding:8px 14px}.ov .box h2{font-size:20px;font-family:Galmuri9,sans-serif;margin:0 0 2px}.ov .box p{margin:3px 0}.ov .inv .slot{min-height:0;padding:6px 8px}.ov .skp .item{min-height:0;padding:5px 7px}.ov .row{margin-top:6px}.ov .row button{min-height:34px;padding:4px 14px}
+ .skp .item span,.skp .item small,.skp p.small,.skp .scout{font-size:10px;font-family:Galmuri9,sans-serif;line-height:1.3}.skp .scout{margin:2px 0;padding:3px 6px}.skp .bag{gap:5px}.frame .smith .smh canvas{width:80px;height:45px}.smith .item span,.smith .item small,.smith .rule{font-size:10px;font-family:Galmuri9,sans-serif;line-height:1.3}
+ .rules{margin:4px auto;font-size:12px;font-family:Galmuri11,sans-serif;line-height:1.4}.loop{margin:4px 0}.ov .box p.small{margin:2px 0}.ov .box p.tag{margin:2px 0}}
 </style>
 <div class="tc" id="tc" aria-hidden="true">
  <div class="mz" id="mz"><div class="joy" id="joy"><i>◀</i><b></b><i>▶</i></div><button class="fx" data-t="l">◀</button><button class="fx" data-t="r">▶</button></div>
@@ -171,7 +184,7 @@ body.touch .tc.off{visibility:hidden}
 <div class="keys"><span><kbd>← →</kbd>이동</span><span><kbd>Space</kbd>점프(용사는 2단)</span><span><kbd>Z</kbd>공격</span><span><kbd>C</kbd><kbd>V</kbd><kbd>F</kbd><kbd>X</kbd> 또는 <kbd>1</kbd>~<kbd>4</kbd> 스킬 칸 1~4</span><span><kbd>Shift</kbd>대시</span><span><kbd>↓</kbd>+점프 발판 내려가기 · 마왕은 공중 ↓+공격 = 내려찍기</span><span><kbd>B</kbd>장비</span><span><kbd>P</kbd>일시정지</span><span><kbd>M</kbd>음악</span><span><kbd>T</kbd>자동 공격 ↔ 수동 공격</span></div>
 
 <script>
-const BUILD={v:59,at:'12월 10일 14:08'};
+const BUILD={v:60,at:'12월 10일 14:10'};
 {
 const W=384,H=216,GY=184,ARENA=384,RS=3;
 const cv=document.getElementById('cv'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
@@ -987,7 +1000,7 @@ function cardsHtml(){const p=player;
  const one=(c,n)=>{if(c.t==='stat'){const u=UP[c.i];return`<button class="card" data-c="${n}"><b>${n+1}. ${u.n}</b><span>${u.d}</span><small class="fl">${u.fl}</small></button>`}
   const D=SK[c.id],st=skStar(p,c.id),L=skLv(p,c.id);const head=c.t==='new'?`새 스킬 · ${skName(c.id,st)}${stars(st)}`:`${skName(c.id,st)} Lv.${L+1}`;
   const eff=c.t==='new'?(st>=3?D.sd+' (눈뜬)':D.sd):(L+1)>=10?'잔향: 0.4초 뒤 절반 세기로 한 번 더':(L+1)>5?'주된 수치 +12%':(L+1)%2===0?'주된 수치 +15%':(L+1)===3?(CARD_S[c.id+':3']||D.d3):(CARD_S[c.id+':5']||D.d5);
-  return`<button class="card sk" data-c="${n}" style="border-color:${D.col}"><b><i class="skg" style="background:${D.col}">${D.g}</i>${n+1}. ${head}${skDots(c.id)}</b><span>${eff}</span><small class="fl">${D.fl}</small></button>`};
+  return`<button class="card sk" data-c="${n}" style="border-color:${D.col}"><b><i class="skg" style="background:${D.col}">${HL[c.id]||D.g}</i>${n+1}. ${head}${skDots(c.id)}</b><span>${eff}</span><small class="fl">${D.fl}</small></button>`};
  const tip=!S.skx.tip&&choices.some(c=>c.t!=='stat'&&((SK[c.id].sa||[]).length||(SK[c.id].sx||[]).length));if(tip){S.skx.tip=1;save()}
  ov.innerHTML=`<div class="box"><h2>${upTitle}</h2><p>${upSub} (1·2·3)</p>${choices.some(c=>c.t!=='stat')?'<p class="small nb">고른 스킬은 다음 보스도 쓴다</p>':''}${tip?'<p class="small tip">● 거는 색 · ○ 노리는 색 — 같은 색끼리 모으면 세다</p>':''}<div class="cards">${choices.map(one).join('')}</div></div>`;
  const b=ov.querySelector('button');if(b)b.focus({preventScroll:true})}
@@ -1558,8 +1571,8 @@ function odds(up,bless){if(up>=UPMAX)return'최고 강화';const [a,b,c]=smOdds(
  return`+${up+1} 도전 · 성공 ${pc(a)}`+(b+(bless?c:0)?` · 하락 ${pc(b+(bless?c:0))}`:'')+(c&&!bless?` · <em class="dn">파괴 ${pc(c)}</em>`:'')}
 function smithPanel(){const m=smith,L=smithItems(),sy=ov.scrollTop;
  ov.innerHTML=`<div class="box smith ${m.fx}"><div class="smh"><canvas id="smc" width="192" height="108"></canvas><div class="smt"><h2>느메바</h2><p class="say">“${m.line}”</p>${m.sub?`<p class="say sub">${m.sub.startsWith('(')?m.sub:`“${m.sub}”`}</p>`:''}</div></div>
- <p class="small">가진 골드 <b class="amber">${gold} G</b> · 망치질 한 번에 골드가 들어요 (수치가 높을수록 비싸요) · 성공 +1, 하락 -1, 파괴 시 한 등급 낮은 +0 장비를 대신 받아요 · +1마다 능력치 +8% (최대 +10)${m.bless?' · <b class="amber">술병의 가호</b>: 이번 방문 동안 부서지지 않아요':''}</p>
- <div class="bag">${L.length?L.map(({w,k,it})=>{const pr=smithPrice(it.up||0,it),dis=m.busy||(it.up||0)>=UPMAX||gold<pr;return`<button class="item" data-sm="${w}:${k}" ${dis?'disabled':''}>${icHtml(it)}<div class="it"><small>${w==='e'?'착용 중':'가방'} · ${SLN[it.slot]} · ${tierN(it)}</small>${inH(it)}<span>${idesc(it)}</span><span class="odds">${odds(it.up||0,m.bless)}</span>${(it.up||0)<UPMAX?`<span class="odds ${gold<pr?'dn':''}">비용 ${pr} G${gold<pr?' · 골드가 모자라요':''}</span>`:''}</div></button>`}).join(''):'<p class="small">강화할 장비가 없어요.</p>'}</div>
+ <p class="small rule">가진 골드 <b class="amber">${gold} G</b> · 망치질 한 번에 골드가 들어요 (수치가 높을수록 비싸요) · 성공 +1, 하락 -1, 파괴 시 한 등급 낮은 +0 장비를 대신 받아요 · +1마다 능력치 +8% (최대 +10)${m.bless?' · <b class="amber">술병의 가호</b>: 이번 방문 동안 부서지지 않아요':''}</p>
+ <div class="bag">${L.length?L.map(({w,k,it})=>{const pr=smithPrice(it.up||0,it),dis=m.busy||(it.up||0)>=UPMAX||gold<pr;return`<button class="item" data-sm="${w}:${k}" ${dis?'disabled':''}><div class="smi">${icHtml(it)}${inH(it)}</div><div class="it"><small>${w==='e'?'착용 중':'가방'} · ${SLN[it.slot]} · ${tierN(it)}</small><span>${idesc(it)}</span><span class="odds">${odds(it.up||0,m.bless)}${(it.up||0)<UPMAX?` · <em class="${gold<pr?'dn':''}" style="font-style:normal">${pr} G${gold<pr?' · 골드가 모자라요':''}</em>`:''}</span></div></button>`}).join(''):'<p class="small">강화할 장비가 없어요.</p>'}</div>
  <div class="row"><button data-a="smith-close" data-primary ${m.busy?'disabled':''}>닫기</button></div></div>`;ov.scrollTop=sy}
 function hammer(id){const m=smith;if(!m||m.busy||m.uses<=0)return;const [w,k]=id.split(':'),it=w==='e'?run.eq[k]:run.bag[+k];if(!it||(it.up||0)>=UPMAX)return;const pr=smithPrice(it.up||0,it);if(gold<pr)return;gold-=pr;
  m.busy=1;m.pose='hammer';m.line=NMEBA.pre;m.sub='';m.fx='';smithPanel();const st=ov.querySelector('.say');
@@ -1780,7 +1793,7 @@ const ptC=document.createElement('canvas'),ptG=ptC.getContext('2d');
 /* 한 장 그리기. side -1 = 왼쪽(오른쪽을 본다), 1 = 오른쪽(뒤집어 왼쪽을 본다). o.echo = 보스(잔향): 채도를 낮추고 빛 테두리 */
 function ptDraw(k,e,side,lit,o={}){let PB=o.pb||208;const PH=o.ph||150;let src=null,sx=0,sy=0,sw,sh,dh,smooth=true;
  if(k==='voice'){const A=ART.sprites.throne;if(!A)return;src=A.im;sw=A.im.naturalWidth;sh=A.im.naturalHeight;dh=Math.round(PH*.8);smooth=false;if(!o.pb)PB=172}
- else{const im=o.img||ptPic(k,e);if(im){src=im;sw=im.naturalWidth;sh=im.naturalHeight;dh=o.kph||PH;if(o.kpb)PB=o.kpb}else{const A=ART.sprites[k];if(!A||!A.anims)return;const an=A.anims.idle||Object.values(A.anims)[0];src=A.im;sw=A.fw;sh=A.fh;sy=an[0]*A.fh;dh=Math.min(PH,Math.round((A.size||36)*3.6));smooth=false;if(!o.pb)PB=Math.round(PB-(PH-dh)*.2-34)}}
+ else{const im=o.img||ptPic(k,e);if(im){src=im;sw=im.naturalWidth;sh=im.naturalHeight;dh=o.kph||PH;if(o.kpb)PB=o.kpb}else{const A=ART.sprites[k];if(!A||!A.anims)return;const an=A.anims.idle||Object.values(A.anims)[0];src=A.im;sw=A.fw;sh=A.fh;sy=an[0]*A.fh;dh=Math.min(PH,Math.round((A.size||36)*3.6));smooth=false;if(!o.pb)PB=Math.round(PB-(PH-dh)*.2-34);if(o.kbig){dh=o.kbig.dh;PB=o.kbig.pb}}}
  const dw=Math.round(dh*sw/sh),back=lit?0:6,sc=lit?1:.95,w=Math.round(dw*sc),h=Math.round(dh*sc),cx=(o.cx!=null?o.cx:(side<0?62:W-62))+side*back,x=Math.round(cx-w/2),y=PB-h;
  const R=RS,cw=Math.max(1,w*R),ch=Math.max(1,h*R);if(ptC.width!==cw||ptC.height!==ch){ptC.width=cw;ptC.height=ch}else ptG.clearRect(0,0,cw,ch);
  ptG.save();ptG.imageSmoothingEnabled=smooth;if(smooth)ptG.imageSmoothingQuality='high';if(side>0){ptG.translate(cw,0);ptG.scale(-1,1)}ptG.drawImage(src,sx,sy,sw,sh,0,0,cw,ch);ptG.restore();
@@ -1788,15 +1801,27 @@ function ptDraw(k,e,side,lit,o={}){let PB=o.pb||208;const PH=o.ph||150;let src=n
  if(!lit){ptG.globalCompositeOperation='source-atop';ptG.fillStyle='rgba(8,4,16,.42)';ptG.fillRect(0,0,cw,ch)}
  ptG.globalCompositeOperation='source-over';
  g.save();g.imageSmoothingEnabled=smooth;if(o.echo){g.shadowColor=o.glow||'#ffd75e';g.shadowBlur=10*R}if(o.alpha!=null)g.globalAlpha=o.alpha;g.drawImage(ptC,0,0,cw,ch,x,y,w,h);g.restore()}
+/* B6: 문턱지기와 말할 때 그 아이의 그림을 대화 상자 밖으로 크게 그린다. 상자는 그림 왼쪽까지만 오고, 그림은 상자 앞에 선다.
+   그림(초상·만남 그림)은 화면 높이 거의 전부, 없으면 도트의 몸이 180칸이 되게 키워 발까지 보인다 */
+const SBX={};
+function sprBox(k){const A=ART.sprites[k];if(!A||!A.im||!A.anims)return null;if(SBX[k])return SBX[k];const an=A.anims.idle||Object.values(A.anims)[0];let b={x0:A.fw*.25|0,x1:A.fw*.75|0,y0:A.fh*.18|0,y1:A.fh-1};
+ try{const c=document.createElement('canvas');c.width=A.fw;c.height=A.fh;const x=c.getContext('2d');x.drawImage(A.im,0,an[0]*A.fh,A.fw,A.fh,0,0,A.fw,A.fh);const d=x.getImageData(0,0,A.fw,A.fh).data;let x0=1e9,y0=1e9,x1=-1,y1=-1;
+  for(let y=0;y<A.fh;y++)for(let i=0;i<A.fw;i++)if(d[(y*A.fw+i)*4+3]>40){if(i<x0)x0=i;if(i>x1)x1=i;if(y<y0)y0=y;if(y>y1)y1=y}if(x1>=0)b={x0,x1,y0,y1}}catch(e){}
+ return SBX[k]=b}
+function kpBig(k,e,o){const im=o.img||ptPic(k,e);
+ if(im){const dh=H-6,dw=dh*im.naturalWidth/im.naturalHeight,cx=W-4-dw/2;o.kph=dh;o.kpb=H;o.cx=cx;return{fl:cx-dw*.3}}
+ const A=ART.sprites[k],b=sprBox(k);if(!A||!b)return null;const s=180/Math.max(20,b.y1-b.y0+1),x=W-6-(A.fw-b.x0)*s;
+ o.kbig={dh:Math.round(A.fh*s),pb:Math.round(212+(A.fh-1-b.y1)*s)};o.cx=x+A.fw*s/2;return{fl:x+(A.fw-1-b.x1)*s}}
 /* 대화 상자와 두 자리. sc = {lines(줄 꼴 그대로), i, c, left, tag} */
 function sceneSlots(sc){const L=sc.lines.map(r=>lineOf(r,sc.dflt));const cur=L[sc.i];let right=null;for(let j=sc.i;j>=0;j--){const w=whoK(L[j].w);if(w&&L[j].w!=='me'&&w!==sc.left){right=w;break}}
  if(!right&&sc.peek){for(let j=sc.i+1;j<L.length;j++){const w=whoK(L[j].w);if(w&&L[j].w!=='me'){right=w;break}}}
  return{cur,right}}
 function drawDialog(sc){const {cur,right}=sceneSlots(sc),spk=cur.w?whoK(cur.w):null,left=sc.left||null;
  let R=right;if(left&&R&&!ptPairOK(left,R,sc.tag))R=null;
- if(R){const o=sc.echo&&sc.echo===R?{echo:true}:{};if(sc.kt&&KEEP6.includes(R)){o.img=R===sc.pk?picImg(R,sc.pic):null;o.kph=184;o.kpb=208}ptDraw(R,spk===R?cur.e:'base',1,spk===R,o)}
+ let kp=null;if(R){const o=sc.echo&&sc.echo===R?{echo:true}:{};if(sc.kt&&KEEP6.includes(R)){o.img=R===sc.pk?picImg(R,sc.pic):null;kp=kpBig(R,spk===R?cur.e:'base',o);if(kp)kp.o=o}if(!kp)ptDraw(R,spk===R?cur.e:'base',1,spk===R,o)}
  if(left)ptDraw(left,spk===left?cur.e:'base',-1,spk===left);
- const bx=8,by=150,bw=W-16,bh=58;g.fillStyle='#000';g.fillRect(bx-1,by-1,bw+2,bh+2);g.fillStyle='#1f1430ee';g.fillRect(bx,by,bw,bh);g.fillStyle='#f2c14e';g.fillRect(bx,by,bw,1);g.fillRect(bx,by+bh-1,bw,1);
+ const bx=8,by=150,bw=kp?clamp(Math.round(kp.fl)+6-bx,170,W-16):W-16,bh=58;g.fillStyle='#000';g.fillRect(bx-1,by-1,bw+2,bh+2);g.fillStyle='#1f1430ee';g.fillRect(bx,by,bw,bh);g.fillStyle='#f2c14e';g.fillRect(bx,by,bw,1);g.fillRect(bx,by+bh-1,bw,1);
+ if(kp)ptDraw(R,spk===R?cur.e:'base',1,spk===R,kp.o);
  if(spk){const nm=ptName(spk),onR=spk!==left;g.font=TXF(11);const nw=Math.round(g.measureText(nm).width)+12,nx=onR?bx+bw-nw-6:bx+6;g.fillStyle='#000';g.fillRect(nx-1,by-8,nw+2,15);g.fillStyle='#2c1d42';g.fillRect(nx,by-7,nw,13);g.fillStyle=ptCol(spk);g.fillRect(nx,by-7,2,13);txt(nm,nx+6,by-7,ptCol(spk),11)}
  const s=cur.s,col=cur.w==='voice'?'#ffe7a0':spk?'#efe6f7':'#d8cbe6';if(cur.w==='choice'){const a=.6+.4*Math.sin(t*.15);g.globalAlpha=a;txt('▶ ['+s+']',W/2,by+20,'#ffd75e',12,'center');g.globalAlpha=1}else wrap(s.slice(0,Math.floor(sc.c)),bw-24).slice(0,4).forEach((l,i)=>txt(l,bx+12,by+(spk?10:7)+i*11,col,9));
  if(sc.c>=s.length&&t%40<26)txt('▼',bx+bw-12,by+bh-13,'#f2c14e',9)}
@@ -1970,10 +1995,10 @@ let skSel=null,skFrom='pause';
 function skPanel(from){if(from){skFrom=from;skSel=null}const p=player,w=p.k,scout=bossScout();
  const cell=k=>{const id=p.sk.slot[k],op=unl(p,k),st=id?skStar(p,id):0;return`<button class="item${skSel===k?' sel':''}" data-skslot="${k}" ${op?'':'disabled'}><div class="it"><small>${SLOTN[k]}번 칸 · ${SKEY[k]}${easy()&&op?(AU(k)?' · 자동':' · 직접'):''}</small>${id?`<b style="color:${SK[id].col}">${skName(id,st)} Lv.${p.sk.lv[id]}${stars(st)}${skDots(id)}</b><span>${skDesc(p,id)}</span>`:op?'<b>비어 있음</b><span>레벨업 카드로 채워요</span>':`<b>잠김</b><span>${UNL[k]}탄에 열려요</span>`}</div></button>`};
  const inSlot=Object.values(p.sk.slot),stored=Object.keys(p.sk.lv).filter(id=>SK[id]&&!inSlot.includes(id)),rest=SKIDS(w).filter(id=>!p.sk.lv[id]);
- ov.innerHTML=`<div class="box inv"><h2>스킬 · ${CH[w].name}</h2>${skFrom==='dead'?'<p class="small amber">조합 바꾸기: 다시 시작할 때의 스킬 칸을 바꿔요.</p>':''}${scout}<p class="small">레벨업마다 카드 셋 중 하나. 스킬은 네 칸, 5레벨까지. 5레벨까지 키운 스킬은 환생하면 별이 붙어 영원히 세져요.<br>칸을 누르고 다른 칸을 누르면 자리를 바꾸고, 칸을 누른 뒤 보관 중인 스킬을 누르면 그 칸에 넣어요.</p>
+ ov.innerHTML=`<div class="box inv skp"><h2>스킬 · ${CH[w].name}</h2>${skFrom==='dead'?'<p class="small amber">조합 바꾸기: 다시 시작할 때의 스킬 칸을 바꿔요.</p>':''}${scout}<p class="small">레벨업마다 카드 셋 중 하나. 스킬은 네 칸, 5레벨까지. 5레벨까지 키운 스킬은 환생하면 별이 붙어 영원히 세져요.<br>칸을 누르고 다른 칸을 누르면 자리를 바꾸고, 칸을 누른 뒤 보관 중인 스킬을 누르면 그 칸에 넣어요.</p>
  <div class="bag">${SLOTS.map(cell).join('')}</div>
  ${stored.length?`<p class="small">보관 중 (레벨은 기억해요)</p><div class="bag">${stored.map(id=>{const st=skStar(p,id);return`<button class="item" data-skput="${id}" ${skSel?'':'disabled'}><div class="it"><b style="color:${SK[id].col}">${skName(id,st)} Lv.${p.sk.lv[id]}${stars(st)}</b><span>${skDesc(p,id)}</span></div></button>`}).join('')}</div>`:''}
- ${rest.length?`<p class="small">아직 없는 스킬</p><div class="bag">${rest.map(id=>{const st=skStar(p,id),ok=skAvail(w,id);return`<div class="item"><div class="it"><small>${ok?'레벨업 카드로 나와요':'잠김 · '+(SK[id].ut||'')}</small><b>${ok?skName(id,st)+stars(st):'???'}</b>${ok?`<span>${skDesc(p,id,1)}</span>`:''}</div></div>`}).join('')}</div>`:''}
+ ${rest.length?(()=>{const ok=rest.filter(id=>skAvail(w,id)),no=rest.filter(id=>!skAvail(w,id));return`<p class="small rest">아직 없는 스킬${ok.length?` · 레벨업 카드로 나와요: ${ok.map(id=>{const st=skStar(p,id);return`<b>${skName(id,st)}${stars(st)}</b>`}).join(', ')}`:''}${no.length?` · 잠김: ${no.map(id=>`??? (${SK[id].ut||''})`).join(', ')}`:''}</p>`})():''}
  ${allies.length?`<p class="small">${allies.filter(a=>!a.leave).map(a=>`동료: ${CH[a.k].nick} · ${TKSK[a.k]}`).join('<br>')}</p>`:''}<div class="row"><button class="alt" data-a="sk-back" data-primary>돌아가기</button></div></div>`}
 function pauseMenu(){ctlOpen=null;ov.innerHTML=`<div class="box"><h2>일시정지</h2><p>${SURV?`무한 매복 · 웨이브 ${SURV.w}`:FRIEND?'친구 보스':DAILY?'오늘의 루프':`${tanTxt(DL())} · ${actTxt(DL())}`} · ${CH[role].name} Lv.${player.st.lv}</p><div class="row"><button data-a="resume" data-primary>계속하기</button></div><div class="row"><button class="alt" data-a="sk-open">스킬</button><button class="alt" data-a="inv-open">장비</button><button class="alt" data-a="ctl-open">조작</button></div><div class="row">${SURV?'<button class="alt" data-a="surv-quit">그만두기 · 기록 남기기</button>':'<button class="alt" data-a="title">타이틀로</button>'}</div></div>`}
 function togglePause(){if(mode==='play'){mode='pause';pauseMenu()}else if(mode==='pause'){mode='play';ov.innerHTML=''}}

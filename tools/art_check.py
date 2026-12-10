@@ -15,6 +15,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ART = os.path.join(ROOT, 'art')
 MAN = os.path.join(ART, 'manifest.json')
 
+# 게임에 넣는 초상: 화면에서 가장 크게 그려도 세로 650픽셀쯤이라 가로 512(세로 768)면 충분하다. 원본(1024×1536)은 art/_orig/에 남는다
+PT_W, PT_KB = 512, 96
 PT = re.compile(r'^pt_(hero_helm|lord_mask|hero_face|lord_face|mira|iris|vesper|nenia|alba|bella|kalen|nona|nomeba|nmeba)_(base|smile|shock|grim|s[1-9]\d?)\.(webp|png)$')
 CG = re.compile(r'^cg_(010|020|040|050|070|080a|080b|090|100_dusk|100_lamps|100_sleep)\.(webp|png|jpg|jpeg)$')
 MOB = re.compile(r'^(abyss|realm)_(?:(walker|flyer|shooter)_a(?:[2-9]|10)|(guard|burst)(?:_a(?:[2-9]|10))?)\.(png|webp)$')
@@ -163,8 +165,8 @@ def check(name, man):
             why.append(f'비율이 2:3이 아니다({w}×{h})')
         if w < 512:
             why.append(f'너무 작다({w}×{h}, 1024×1536 권장)')
-        if not name.endswith('.webp') or os.path.getsize(path) > 300 * 1024 or w > 1024:
-            why.append('webp 300KB·가로 1024 안쪽이 아니다'); fixable = True
+        if not name.endswith('.webp') or os.path.getsize(path) > PT_KB * 1024 or w > PT_W:
+            why.append(f'게임용 크기가 아니다(webp, 가로 {PT_W}, {PT_KB}KB 안쪽으로 줄인다)'); fixable = True
         return not why, why, fixable, ('portraits', f'{key}_{emo}', re.sub(r'\.\w+$', '.webp', name))
     m = CG.match(name)
     if m:
@@ -251,12 +253,12 @@ def fix(name, man):
             if col is not None:
                 im = cut_bg(im, col)
         im = im.convert('RGBA')
-        if im.width > 1024:
-            im = im.resize((1024, round(im.height * 1024 / im.width)), Image.LANCZOS)
+        if im.width > PT_W:
+            im = im.resize((PT_W, round(im.height * PT_W / im.width)), Image.LANCZOS)
         out = re.sub(r'\.\w+$', '.webp', name)
-        for q in (88, 80, 72, 64, 56, 48):
-            im.save(os.path.join(ART, out), 'WEBP', quality=q, method=6)
-            if os.path.getsize(os.path.join(ART, out)) <= 300 * 1024:
+        for q in (76, 70, 64, 58, 52, 46):
+            im.save(os.path.join(ART, out), 'WEBP', quality=q, alpha_quality=60, method=6)
+            if os.path.getsize(os.path.join(ART, out)) <= PT_KB * 1024:
                 break
         if out != name:
             os.remove(path)

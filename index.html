@@ -159,6 +159,8 @@ body.touch .tc.off{visibility:hidden}
  body.touch .tc .tr{width:88px;height:40px}body.touch .tc .tr button{top:0}body.touch .tc .tr button[data-t=b]{right:48px}body.touch .tc .tr button[data-t=p]{right:0;top:0}
  body.touch .tc .rot{display:block}body.touch .tc .rot.seen{display:none}
 }
+/* 등장 컷인 동안 터치 버튼을 옅게(누르던 것은 그대로) */
+.tc.cinDim{opacity:.12;transition:opacity .15s}
 /* ---------- B6 UI 편의 (사용자 요청 2026-12-10): 글씨 생략 없애기, 풀어 쓴 스킬 이름, 휠 없이 ---------- */
 .card .fl{white-space:normal;overflow:visible;text-overflow:clip}
 .card .skg{width:auto;min-width:18px;padding:0 6px;border-radius:9px;white-space:nowrap}
@@ -184,7 +186,7 @@ body.touch .tc.off{visibility:hidden}
 <div class="keys"><span><kbd>← →</kbd>이동</span><span><kbd>Space</kbd>점프(용사는 2단)</span><span><kbd>Z</kbd>공격</span><span><kbd>C</kbd><kbd>V</kbd><kbd>F</kbd><kbd>X</kbd> 또는 <kbd>1</kbd>~<kbd>4</kbd> 스킬 칸 1~4</span><span><kbd>Shift</kbd>대시</span><span><kbd>↓</kbd>+점프 발판 내려가기 · 마왕은 공중 ↓+공격 = 내려찍기</span><span><kbd>B</kbd>장비</span><span><kbd>P</kbd>일시정지</span><span><kbd>M</kbd>음악</span><span><kbd>T</kbd>자동 공격 ↔ 수동 공격</span></div>
 
 <script>
-const BUILD={v:62,at:'12월 10일 15:55'};
+const BUILD={v:63,at:'12월 10일 16:11'};
 {
 const W=384,H=216,GY=184,ARENA=384,RS=3;
 const cv=document.getElementById('cv'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
@@ -618,7 +620,7 @@ function tInit(){TC.el=document.getElementById('tc');if(!TC.el)return;const on=i
  try{if(localStorage.getItem('throneSwap.rot'))TC.el.querySelector('.rot').classList.add('seen')}catch(e){}
  tApply()}
 let tcWasOn=null;
-function tTick(){if(!TC.el||!document.body.classList.contains('touch'))return;const show=mode==='play';if(show&&t%6===0)for(const b of TC.el.querySelectorAll('.sk'))b.classList.toggle('glow',finReady(player,b.dataset.t));if(show!==tcWasOn){tcWasOn=show;TC.el.classList.toggle('off',!show);if(!show)tReleaseAll();else{tApply();const r=TC.el.querySelector('.rot');if(r&&!r.classList.contains('seen')&&matchMedia('(orientation:portrait)').matches){setTimeout(()=>{r.classList.add('seen');try{localStorage.setItem('throneSwap.rot','1')}catch(e){}},8000)}}}
+function tTick(){if(!TC.el||!document.body.classList.contains('touch'))return;const show=mode==='play';TC.el.classList.toggle('cinDim',!!cin);if(show&&t%6===0)for(const b of TC.el.querySelectorAll('.sk'))b.classList.toggle('glow',finReady(player,b.dataset.t));if(show!==tcWasOn){tcWasOn=show;TC.el.classList.toggle('off',!show);if(!show)tReleaseAll();else{tApply();const r=TC.el.querySelector('.rot');if(r&&!r.classList.contains('seen')&&matchMedia('(orientation:portrait)').matches){setTimeout(()=>{r.classList.add('seen');try{localStorage.setItem('throneSwap.rot','1')}catch(e){}},8000)}}}
  if(show){const c=TC.el.querySelector('.ctx'),near=(smith&&smithNear()&&smith.uses>0)||forks.some(f=>!f.done&&f.doors.some(d=>Math.abs(player.x-d.x)<12));c.classList.toggle('show',!!near);c.querySelector('span').textContent=smith&&smithNear()?'강화':'들어가기'}}
 
 function padMode(){const pd=document.getElementById('pad');if(!pd)return;pd.classList.toggle('easy',easy());for(const b of pd.querySelectorAll('[data-k]')){const k=b.dataset.k;b.classList.toggle('auto',!!(easy()&&PSK[k]&&AU(k)))}}
@@ -1928,7 +1930,10 @@ function drawCin(){const c=cin;if(!c)return;const k=Math.min(1,c.t/10),e=Math.mi
  const gr=g.createLinearGradient(0,0,W,0);gr.addColorStop(0,'#120a1cf2');gr.addColorStop(.62,'#1c1030e8');gr.addColorStop(1,'#2a1640d8');g.fillStyle=gr;g.fillRect(0,y0,W,hh);
  g.fillStyle=col;g.fillRect(0,y0,W,2);g.fillRect(0,y0+hh-2,W,2);g.globalAlpha=a*.35;g.fillRect(0,y0+4,W,1);g.fillRect(0,y0+hh-5,W,1);g.globalAlpha=a;
  g.save();g.beginPath();g.rect(0,y0+2,W,hh-4);g.clip();const ws=c.who||[];
- ws.forEach((q,i)=>{const cx=W-62-i*74+Math.round((1-k)*140);if(q.k==='voice')ptDraw('voice','base',1,true,{cx,pb:y0+hh+14,ph:150});else ptDraw(q.k,'base',1,true,{cx,pb:y0+hh+(q.mob?8:58),ph:150,echo:!!q.echo,glow:q.glow})});g.restore();
+ const ims=ws.map(q=>q.k!=='voice'&&!q.mob?ptPic(q.k,'base'):null);
+ ws.forEach((q,i)=>{if(ims[i])return;const cx=W-62-i*74+Math.round((1-k)*140);if(q.k==='voice')ptDraw('voice','base',1,true,{cx,pb:y0+hh+14,ph:150});else ptDraw(q.k,'base',1,true,{cx,pb:y0+hh+(q.mob?8:58),ph:150,echo:!!q.echo,glow:q.glow})});g.restore();
+ /* 그림 초상은 띠 밖으로 크게(무릎 위 전부가 보이게). 둘이면 조금 작게 겹쳐 세운다 */
+ {const n=ws.length,ph=n>1?184:206;for(let i=n-1;i>=0;i--){const q=ws[i],im=ims[i];if(!im)continue;const dw=ph*im.naturalWidth/im.naturalHeight,cx=W-4-dw/2-i*dw*.66+Math.round((1-k)*170);ptDraw(q.k,'base',1,true,{cx,ph,kph:ph,kpb:H+2,echo:!!q.echo,glow:q.glow})}}
  const dx=Math.round(-(1-k)*40);txt(c.name,18+dx,y0+10,col,14);if(c.sub)txt(c.sub,18+dx,y0+30,'#efe6f7',9);if(c.line)txt(`“${c.line}”`,18+dx,y0+44,'#d8cbe6',9);(c.small||[]).slice(0,1).forEach((l,i)=>txt(l,18+dx,y0+58+i*9,'#b9a8cf',8));
  g.restore()}
 /* ---------- G3 이야기 다듬기 (기획서 G-1) ----------

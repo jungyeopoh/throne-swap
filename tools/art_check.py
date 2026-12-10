@@ -36,6 +36,46 @@ def corners_clear(a):
     return all(a.getpixel(p) == 0 for p in [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)])
 
 
+def pt_clear(a):
+    """초상: 무릎 위에서 잘린 그림이라 아래 가장자리는 몸이 닿아도 된다. 위 두 모서리가 비고(알파 8 이하) 그림의 10% 넘게 투명하면 투명 배경으로 본다"""
+    w, h = a.size
+    if any(a.getpixel(p) > 8 for p in [(0, 0), (w - 1, 0)]):
+        return False
+    hist = a.histogram()
+    return sum(hist[:16]) / (w * h) >= 0.10
+
+
+def solid_bg(im):
+    """불투명한 초상의 배경이 단색인가: 가장자리 점들의 색이 서로 가까우면 그 색을 돌려준다"""
+    rgb = im.convert('RGB'); w, h = rgb.size
+    pts = [(x, 0) for x in range(0, w, max(1, w // 16))] + [(0, y) for y in range(0, h, max(1, h // 16))] + [(w - 1, y) for y in range(0, h, max(1, h // 16))]
+    cs = [rgb.getpixel(p) for p in pts]
+    mean = tuple(sum(c[i] for c in cs) / len(cs) for i in range(3))
+    near = sum(1 for c in cs if sum(abs(c[i] - mean[i]) for i in range(3)) < 36)
+    return tuple(round(v) for v in mean) if near >= len(cs) * 0.85 else None
+
+
+def cut_bg(im, col, tol=40):
+    """가장자리에서 이어진, 배경색에 가까운 곳만 투명하게 딴다(몸 안쪽의 같은 색은 남긴다). 경계는 1칸 부드럽게"""
+    import numpy as np
+    from PIL import ImageDraw, ImageFilter
+    rgba = im.convert('RGBA'); a = np.asarray(rgba).astype(np.int16)
+    d = np.abs(a[:, :, :3] - np.array(col, dtype=np.int16)).sum(axis=2)
+    near = Image.fromarray(((d < tol) * 255).astype(np.uint8), 'L').copy()
+    h, w = d.shape
+    for x in range(0, w, 4):
+        for y in (0, h - 1):
+            if near.getpixel((x, y)) == 255: ImageDraw.floodfill(near, (x, y), 128)
+    for y in range(0, h, 4):
+        for x in (0, w - 1):
+            if near.getpixel((x, y)) == 255: ImageDraw.floodfill(near, (x, y), 128)
+    bg = (np.asarray(near) == 128)
+    alpha = np.where(bg, 0, a[:, :, 3]).astype(np.uint8)
+    am = Image.fromarray(alpha, 'L').filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8))
+    out = rgba.copy(); out.putalpha(Image.fromarray(np.minimum(np.asarray(am), alpha).astype(np.uint8), 'L'))
+    return out
+
+
 def segments(a, axis_len, proj):
     """불투명 칸이 이어진 구간들"""
     segs, start = [], None
@@ -114,8 +154,11 @@ def check(name, man):
         elif emo not in EXPR[key].split():
             why.append(f'{key}에는 {emo} 표정이 없다(있는 것: {EXPR[key]})')
         a = alpha_of(im)
-        if a is None or not corners_clear(a.convert('L')):
-            why.append('투명 배경이 아니다')
+        if a is None or not pt_clear(a.convert('L')):
+            if solid_bg(im) is not None:
+                why.append('배경이 단색이다(--fix로 투명하게 딴다)'); fixable = True
+            else:
+                why.append('투명 배경이 아니다(배경이 단색이 아니라 도구로 딸 수 없다)')
         if abs(h / w - 1.5) > 0.08:
             why.append(f'비율이 2:3이 아니다({w}×{h})')
         if w < 512:
@@ -202,6 +245,11 @@ def fix(name, man):
     shutil.copy2(path, os.path.join(ART, '_orig', name))
     im = Image.open(path)
     if PT.match(name):
+        a = alpha_of(im)
+        if a is None or not pt_clear(a.convert('L')):
+            col = solid_bg(im)
+            if col is not None:
+                im = cut_bg(im, col)
         im = im.convert('RGBA')
         if im.width > 1024:
             im = im.resize((1024, round(im.height * 1024 / im.width)), Image.LANCZOS)

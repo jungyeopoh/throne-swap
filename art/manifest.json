@@ -669,5 +669,15 @@
    "ground": "tile_realm_ground.webp",
    "plat": "tile_realm_plat.webp"
   }
+ },
+ "portraits": {
+  "iris_base": "pt_iris_base.webp",
+  "nenia_base": "pt_nenia_base.webp",
+  "vesper_base": "pt_vesper_base.webp",
+  "alba_base": "pt_alba_base.webp",
+  "bella_base": "pt_bella_base.webp",
+  "hero_helm_base": "pt_hero_helm_base.webp",
+  "lord_mask_base": "pt_lord_mask_base.webp",
+  "mira_base": "pt_mira_base.webp"
  }
 }

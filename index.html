@@ -186,7 +186,7 @@ body.touch .tc.off{visibility:hidden}
 <div class="keys"><span><kbd>← →</kbd>이동</span><span><kbd>Space</kbd>점프(용사는 2단)</span><span><kbd>Z</kbd>공격</span><span><kbd>C</kbd><kbd>V</kbd><kbd>F</kbd><kbd>X</kbd> 또는 <kbd>1</kbd>~<kbd>4</kbd> 스킬 칸 1~4</span><span><kbd>Shift</kbd>대시</span><span><kbd>↓</kbd>+점프 발판 내려가기 · 마왕은 공중 ↓+공격 = 내려찍기</span><span><kbd>B</kbd>장비</span><span><kbd>P</kbd>일시정지</span><span><kbd>M</kbd>음악</span><span><kbd>T</kbd>자동 공격 ↔ 수동 공격</span></div>
 
 <script>
-const BUILD={v:63,at:'12월 10일 16:11'};
+const BUILD={v:64,at:'12월 10일 16:12'};
 {
 const W=384,H=216,GY=184,ARENA=384,RS=3;
 const cv=document.getElementById('cv'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
@@ -2001,9 +2001,10 @@ function toggleCtrl(){setCtrl(easy()?'manual':'easy');if(player){player.aa=0;num
 function setAuto(k,v){autoSk[k]=v;try{localStorage.setItem(AKEY2,JSON.stringify({s:+autoSk.s,v:+autoSk.v,f:+autoSk.f,x:+autoSk.x}))}catch(e){}}
 /* 자동 대상: 노메바(직접 때려야 싸움이 시작된다, 4장)와 느메바(적이 아니다, 12장)는 빼고 */
 /* 잠긴 방(매복·중간 보스·보스) 안에서는 방 안의 적만 노린다 */
-const autoFoes=()=>[...foes.filter(f=>!f.dead&&!f.sleep&&f.act&&f.k!=='nomeba'&&(!lock||(f.x>=lock.lo&&f.x<=lock.hi))),...bossList().filter(b=>!(b.mirror>0||b.thorn>0)),...mins.filter(m=>m.team!=='p'&&!m.dead)];
-const nomNear=(x,r,dir)=>foes.some(f=>f.k==='nomeba'&&!f.dead&&!f.sleep&&f.act&&Math.abs(f.x-x)<r&&(!dir||sgn(f.x-x)===dir));
-function autoInput(p,I){if(!easy()||p.hp<=0)return;const L0=autoFoes(),NB=foes.filter(f=>f.k==='nomeba'&&!f.dead&&!f.sleep&&f.act&&(!lock||(f.x>=lock.lo&&f.x<=lock.hi))),LA=NB.length?[...L0,...NB]:L0;if(!LA.length)return;
+const autoFoes=()=>[...foes.filter(f=>!f.dead&&!f.sleep&&f.act&&(!lock||(f.x>=lock.lo&&f.x<=lock.hi))),...bossList().filter(b=>!(b.mirror>0||b.thorn>0)),...mins.filter(m=>m.team!=='p'&&!m.dead)];
+/* 깨어 있는 노메바도 자동 스킬의 상대다(A-59). 예전에 노메바 옆에서 스킬을 아끼던 자리는 그대로 두고 늘 '없음'을 돌려준다 */
+const nomNear=()=>false;
+function autoInput(p,I){if(!easy()||p.hp<=0)return;const L0=autoFoes(),LA=L0;if(!LA.length)return;
  const TA=(p.k==='lord'?50:35)*Math.PI/180,near=(r,dir)=>L0.filter(o=>{const dx=o.x-p.x,dyc=(p.y-p.h/2)-(o.y-o.h/2);if(Math.abs(dx)>=r)return false;if(!(Math.abs(dyc)<60||(dyc>0&&Math.atan2(dyc,Math.max(4,Math.abs(dx)))<=TA&&Math.hypot(dx,dyc)<r)))return false;return !dir||sgn(dx)===dir||Math.abs(dx)<6});
  let tg=null,bd=1e9;for(const o of LA){const d=Math.abs(o.x-p.x)+Math.abs(o.y-p.y)*.5;if(d<bd){bd=d;tg=o}}
  const moving=I.l||I.r,busy=p.dash>0||p.hurt>0||p.slash>0;

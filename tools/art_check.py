@@ -15,16 +15,16 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ART = os.path.join(ROOT, 'art')
 MAN = os.path.join(ART, 'manifest.json')
 
-PT = re.compile(r'^pt_(hero_helm|lord_mask|hero_face|lord_face|mira|iris|vesper|nenia|alba|bella|nomeba|nmeba)_(base|smile|shock|grim|s[1-9]\d?)\.(webp|png)$')
+PT = re.compile(r'^pt_(hero_helm|lord_mask|hero_face|lord_face|mira|iris|vesper|nenia|alba|bella|kalen|nona|nomeba|nmeba)_(base|smile|shock|grim|s[1-9]\d?)\.(webp|png)$')
 CG = re.compile(r'^cg_(010|020|040|050|070|080a|080b|090|100_dusk|100_lamps|100_sleep)\.(webp|png|jpg|jpeg)$')
 MOB = re.compile(r'^(abyss|realm)_(?:(walker|flyer|shooter)_a(?:[2-9]|10)|(guard|burst)(?:_a(?:[2-9]|10))?)\.(png|webp)$')
 mob_base = lambda m: f"{m.group(1)}_{m.group(2) or 'walker'}"  # 새 졸개(guard·burst)는 걷는 졸개 칸을 따른다
 COS = re.compile(r'^(hero|lord)_c([2-9])\.(webp|png)$')
-SHEET = re.compile(r'^(vesper|nenia|alba|bella)\.(webp|png)$')
+SHEET = re.compile(r'^(vesper|nenia|alba|bella|kalen|nona)\.(webp|png)$')
 BG = re.compile(r'^bg_(crack|edge_far|edge_mid|edge_near)\.(webp|png)$')
 EXPR = {'hero_helm': 'base grim', 'lord_mask': 'base grim', 'hero_face': 'base smile shock grim', 'lord_face': 'base smile shock grim',
         'mira': 'base smile shock grim', 'iris': 'base smile shock grim', 'vesper': 'base smile', 'nenia': 'base smile',
-        'alba': 'base smile', 'bella': 'base smile', 'nomeba': 'base grim', 'nmeba': 'base grim'}
+        'alba': 'base smile', 'bella': 'base smile', 'kalen': 'base smile', 'nona': 'base smile', 'nomeba': 'base grim', 'nmeba': 'base grim'}
 
 
 def alpha_of(im):

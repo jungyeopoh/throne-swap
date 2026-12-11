@@ -198,7 +198,7 @@ body.touch .tc.off{visibility:hidden}
 <div class="keys"><span data-l="t1425"><kbd>← →</kbd>이동</span><span data-l="t1426"><kbd>Space</kbd>점프(용사는 2단)</span><span data-l="t1427"><kbd>Z</kbd>공격</span><span data-l="t1428"><kbd>C</kbd><kbd>V</kbd><kbd>F</kbd><kbd>X</kbd> 또는 <kbd>1</kbd>~<kbd>4</kbd> 스킬 칸 1~4</span><span data-l="t1429"><kbd>Shift</kbd>대시</span><span data-l="t1430"><kbd>↓</kbd>+점프 발판 내려가기 · 마왕은 공중 ↓+공격 = 내려찍기</span><span data-l="t1431"><kbd>B</kbd>장비</span><span data-l="t1432"><kbd>P</kbd>일시정지</span><span data-l="t1433"><kbd>M</kbd>음악</span><span data-l="t1434"><kbd>T</kbd>자동 공격 ↔ 수동 공격</span></div>
 
 <script>
-const BUILD={v:79,at:'12월 11일 13:25',d:'2026-12-11 13:25'};
+const BUILD={v:80,at:'12월 11일 14:04',d:'2026-12-11 14:04'};
 /* L1(기획서 L-2): 화면 글은 모두 이 표(TX)에 있다. 코드에는 _T("id") 또는 _T("id",[값…])만 쓴다. {0},{1}…은 값 자리. L2에서 영어 표를 더한다 */
 const TX={
 t1:"경",
@@ -1638,7 +1638,18 @@ t1434:"<kbd>T</kbd>자동 공격 ↔ 수동 공격",
 t1435:"왼쪽",
 t1436:"아래",
 t1437:"오른쪽",
-t1438:"◀ 밀어서 이동 ▶"
+t1438:"◀ 밀어서 이동 ▶",
+t1439:"지난 삶대로 골랐다 · 카드 {0}장",
+t1440:"지나온 길이라 지난 삶에 고른 카드를 그대로 돌려받았어요.",
+t1441:"스킬 카드 {0}장 · 수치 카드 {1}장",
+t1442:"공격력 {0} → {1} · 체력 {2} → {3}",
+t1443:"{0}장은 규칙대로 골랐어요(기록이 없거나 스킬을 먼저 올려서).",
+t1444:"지난 삶의 기록이 없어 규칙대로 골랐어요(스킬 레벨 → 새 스킬 → 수치).",
+t1445:"그대로 간다",
+t1446:"직접 고른다",
+t1447:"아무 키나 누르면 그대로 가요",
+t1448:"{0} Lv.{1}",
+t1449:"고르게 올리기 · 남은 포인트 {0}"
 };
 let TLANG='ko';const TXL={ko:TX};
 function _T(k,a){const L=TXL[TLANG];let s=L&&L[k]!=null?L[k]:TX[k];if(s==null)s=k;return a?s.replace(/\{(\d+)\}/g,(m,i)=>a[i]):s}
@@ -1921,7 +1932,7 @@ const KEY='throneSwap.v1';
 const BASE={hero:['blade','breath','noon','sun'],lord:['orb','inhale','moon','grip']};
 const SKALL={hero:['blade','noon','sun','breath','spear','mirror','steps','dial','sword2','pillar'],lord:['orb','moon','grip','inhale','scythe','thorn','eclipse','gate','servant','night']};
 const skNew=w=>({slot:{s:BASE[w][0]},lv:{[BASE[w][0]]:1}});
-const fresh=()=>({pic:{},oft:{own:['c1'],w:{hero:'c1',lord:'c1'}},cycle:1,role:'hero',best:0,stats:{hero:{...CH.hero.base},lord:{...CH.lord.base}},hab:{hero:{atk:1,skill:1,jump:1,dash:1},lord:{atk:1,skill:1,jump:1,dash:1}},met:{mira:0,iris:0,nmeba:0,vesper:0,nenia:0,alba:0,bella:0,kalen:0,nona:0},lm:{hero:'',lord:''},idleT:0,idleG:0,bagX:0,ach:[],daily:null,cnt:{kill:0,elite:0,mid:0,boss:0,gold:0,sell:0,fok:0,dq:0,cp:0,idle:0,nom:0},dex:{f:[],i:[],c:[],h:[],g:[],s:[]},smell:0,dc:1,gold:0,rb:{n:0,pts:0,last:0,life:0,lc:0,t:{atk:0,hp:0,gold:0,xp:0,smith:0},x:{jump:0,echo:0,rev:0,chain:0},on:{jump:1,echo:1,rev:1,chain:1}},st:{f1:0,f2:0,f3:0,c50:0,c50p:0,f70:0,f80:0,f90:0,f100:0,am:0,ai:0,flower:0,arrow:0,end:0,ending:0,av:0,an:0,aa:0,ab:0,match:0,score:0,wick:0,bell:0},inv:{hero:{bag:[],eq:{}},lord:{bag:[],eq:{}}},surv:{hero:{w:0,k:0,t:0},lord:{w:0,k:0,t:0},n:0},fb:{d:'',n:0,today:[],all:[]},lf:{c:0,n:0},cx:{},dmax:0,echo:{hero:[],lord:[]},shs:{},comp:{hero:'',lord:''},thr:{n10:0,n20:0,n30:0},sk:{hero:skNew('hero'),lord:skNew('lord')},skx:{unl:{hero:[],lord:[]},star:{hero:{},lord:{}},tip:0,t5:1}});
+const fresh=()=>({pic:{},oft:{own:['c1'],w:{hero:'c1',lord:'c1'}},cycle:1,role:'hero',best:0,stats:{hero:{...CH.hero.base},lord:{...CH.lord.base}},hab:{hero:{atk:1,skill:1,jump:1,dash:1},lord:{atk:1,skill:1,jump:1,dash:1}},met:{mira:0,iris:0,nmeba:0,vesper:0,nenia:0,alba:0,bella:0,kalen:0,nona:0},lm:{hero:'',lord:''},idleT:0,idleG:0,bagX:0,ach:[],daily:null,cnt:{kill:0,elite:0,mid:0,boss:0,gold:0,sell:0,fok:0,dq:0,cp:0,idle:0,nom:0},dex:{f:[],i:[],c:[],h:[],g:[],s:[]},smell:0,dc:1,gold:0,rb:{n:0,pts:0,last:0,life:0,lc:0,t:{atk:0,hp:0,gold:0,xp:0,smith:0},x:{jump:0,echo:0,rev:0,chain:0},on:{jump:1,echo:1,rev:1,chain:1}},st:{f1:0,f2:0,f3:0,c50:0,c50p:0,f70:0,f80:0,f90:0,f100:0,am:0,ai:0,flower:0,arrow:0,end:0,ending:0,av:0,an:0,aa:0,ab:0,match:0,score:0,wick:0,bell:0},inv:{hero:{bag:[],eq:{}},lord:{bag:[],eq:{}}},surv:{hero:{w:0,k:0,t:0},lord:{w:0,k:0,t:0},n:0},fb:{d:'',n:0,today:[],all:[]},lf:{c:0,n:0},cx:{},dmax:0,echo:{hero:[],lord:[]},shs:{},comp:{hero:'',lord:''},thr:{n10:0,n20:0,n30:0},sk:{hero:skNew('hero'),lord:skNew('lord')},skx:{unl:{hero:[],lord:[]},star:{hero:{},lord:{}},tip:0,t5:1},pk:{hero:[],lord:[]},pkLast:{hero:[],lord:[]},pkI:{hero:0,lord:0}});
 /* V3: 불러올 때 능력치·장비·골드를 자르지 않는다. 유한한 수인지만 본다(상한 1e300) */
 const BIGN=1e300;
 function clean(o){if(!o||typeof o!=='object')return null;const f=fresh(),n=(v,d,lo,hi)=>{v=Number(v);return isFinite(v)?Math.min(hi,Math.max(lo,v)):d};
@@ -1962,6 +1973,8 @@ function clean(o){if(!o||typeof o!=='object')return null;const f=fresh(),n=(v,d,
  {const q=o.oft||{},OK=['c1','c2','c3'];f.oft.own=['c1',...(Array.isArray(q.own)?q.own:[]).filter(x=>x!=='c1'&&OK.includes(x))].filter((x,i,a)=>a.indexOf(x)===i);for(const k of['hero','lord']){const w=q.w&&q.w[k];f.oft.w[k]=f.oft.own.includes(w)?w:'c1'}
   /* G6: 예전 세이브가 이미 50탄 장면·엔딩을 지났으면 그 차림을 열고 입힌다(한 번) */
   if(f.st.c50>0&&!f.st.c50p&&!f.oft.own.includes('c2')){f.oft.own.push('c2');f.oft.w.hero=f.oft.w.lord='c2'}if((f.st.ending||f.st.f100)&&!f.oft.own.includes('c3')){f.oft.own.push('c3');f.oft.w.hero=f.oft.w.lord='c3'}}
+ /* Q1: 고른 카드 기록(id만). 없거나 이상하면 빈 칸 */
+ {const cl=a=>Array.isArray(a)?a.filter(x=>typeof x==='string'&&/^[slnr]:[\w.:-]{1,40}$/.test(x)).slice(0,5000):[];for(const k of['hero','lord']){f.pk[k]=cl((o.pk||{})[k]);f.pkLast[k]=cl((o.pkLast||{})[k]);f.pkI[k]=Math.round(n((o.pkI||{})[k],0,0,5000))}}
  return f}
 /* P5: PC 판(스토브인디)인지. 포장 껍데기가 THRONE_HOST.platform='pc'를 건넨다. 웹 판에서는 false라 화면이 그대로다 */
 const PCB=(()=>{try{return !!(window.THRONE_HOST&&window.THRONE_HOST.platform==='pc')}catch(e){return false}})(),HERE=PCB?_T("t465"):_T("t466");
@@ -2279,7 +2292,7 @@ function buildStage(){
 function startCycle(){SURV=null;FRIEND=null;fxReset();
  role=S.role;PAST=DL()<=(S.dmax||0);padMode();side=SIDE[role];playBGM(side);buildStage();shots=[];parts=[];nums=[];
  runCx={};run=JSON.parse(JSON.stringify(S.inv[role]||{bag:[],eq:{}}));revUsed=0;gold=S.gold||0;G0=gold;earned=0;cp=null;dailyEnsure();dexAdd('h',role);for(const q of [...run.bag,...Object.values(run.eq)])if(q)dexAdd('i',`${q.k}_${q.slot}_${q.r}`);player=mkActor(role,pbuf(eff(S.stats[role],run.eq)),1,'p');player.bs={...S.stats[role]};player.sk=skFor(role);player.x=40;runCx.sk0=Object.values(player.sk.slot);
- fx=[];wobble=0;boss=null;bossOn=false;mid=null;mid2=null;midW=[];allies=[];shades=[];mate=null;lock=null;ko=null;talk=null;sectTag=null;curSect=-1;camX=0;shake=0;hitstop=0;pendingLv=0;
+ fx=[];wobble=0;boss=null;bossOn=false;mid=null;mid2=null;midW=[];allies=[];shades=[];mate=null;lock=null;ko=null;talk=null;sectTag=null;curSect=-1;camX=0;shake=0;hitstop=0;pendingLv=0;pkRun=[];pkPtr=0;pkHand=0;
  for(const b of document.querySelectorAll('#pad [data-k]'))b.classList.toggle('lock',(b.dataset.k in UNL)&&!unl(player,b.dataset.k));
  {const nk=Object.keys(UNL).find(k=>UNL[k]===DL()&&DL()>1);newSk=nk?{s:_T("t550",[CH[role][SKN[nk]],SKEY[nk]]),d:_T("t551",[CH[OPP[role]][SKN[nk]]])}:null}
  {const c=compOf(role);if(c)addAlly(c)}
@@ -2293,7 +2306,7 @@ function startCycle(){SURV=null;FRIEND=null;fxReset();
  if(SCUT()||(S.rb.n>0&&DL()>10&&!SURV&&!DAILY&&!FRIEND&&player.bs.lv<Math.round(natLv(DL())*.6))){const tgt=natLv(DL());while(player.bs.lv<tgt){player.bs.lv++;pendingLv++}player.bs.xp=0;const ng=SCUT()?scutFill(run.eq,role,DL()):0;if(ng)refresh();/* 건너뛴 탄마다 받았을 역전 보너스(두 몸이 번갈아 받으니 절반)도 몰아서 */if(SCUT()){const nx=DL()+10<=Math.floor((S.dmax||0)/10)*10?DL()+10:DL()+1;pendingLv+=Math.round((nx-DL()-1)/2)}sectTag={t:220,s:_T("t558"),d:_T("t559",[pendingLv,ng?` ${_T("t560",[ng])}`:''])}}
  /* V5 첫 막 도움: 처음 가는 1~10탄에서는 카드 한 장을 더 주고, 빈 장비 칸을 그 탄의 보통 단계로 채운다 */
  if(A1&&DL()<=10&&!PAST&&!SURV&&!DAILY&&!FRIEND){pendingLv+=A1;const tr=scutTier(DL());let ng=0;for(const sl of SLOTK)if(!run.eq[sl]){run.eq[sl]=scutItem(sl,tr,role,DL());ng++}if(ng)refresh()}
- if(S.cycle>1)offerUpgrade(_T("t561"),_T("t562"));else if(pendingLv>0){pendingLv--;offerUpgrade(_T("t563"),_T("t564",[player.bs.lv]))}
+ if(pkAutoNow()&&pendingLv+(S.cycle>1?1:0)>=2)pkBatch();else if(S.cycle>1)offerUpgrade(_T("t561"),_T("t562"));else if(pendingLv>0){pendingLv--;offerUpgrade(_T("t563"),_T("t564",[player.bs.lv]))}
 }
 
 /* ---------- v2.2a 무한 매복 (생존 모드, 기획서 4장 v2.2) ----------
@@ -2581,7 +2594,7 @@ const stars=n=>n?' '+'★'.repeat(n):'';
 const TEACH=['burn','wither'],skDots=id=>{const D=SK[id];return(D.sa||[]).filter(k=>TEACH.includes(k)).map(k=>`<i class="sd" title="${STN[k]}" style="background:${STC[k]}"></i>`).join('')+(D.sx||[]).filter(k=>TEACH.includes(k)).map(k=>`<i class="sr" title="${STN[k]}" style="border-color:${STC[k]}"></i>`).join('')};
 function skDesc(p,id,L){const D=SK[id],st=skStar(p,id);L=L||skLv(p,id)||1;let t=D.d;if(L>=3||st>=3)t+=' · '+D.d3;if(L>=5)t+=' · '+D.d5;if(L>5)t+=` · +${12*(Math.min(L,9)-5)}%`;if(L>=10)t+=_T("t752");return t}
 let upTitle='',upSub='';
-function offerUpgrade(title,sub){mode='lvl';upTitle=title;upSub=sub;const rr=DAILY?DAILY.rc:R,p=player,w=p.k,take=a=>a.splice(rr()*a.length|0,1)[0];
+function offerUpgrade(title,sub){if(pkAutoNow()){const c=pkChoose();if(c){pkApply(c);pkToast();return finishPick()}}mode='lvl';upTitle=title;upSub=sub;const rr=DAILY?DAILY.rc:R,p=player,w=p.k,take=a=>a.splice(rr()*a.length|0,1)[0];
  const sp=UP.map((_,i)=>i).filter(i=>!UP[i].hide&&(!UP[i].who||UP[i].who===role)&&(!UP[i].ok||UP[i].ok(p.bs))),nw=SKIDS(w).filter(id=>!p.sk.lv[id]&&skAvail(w,id)),lv=SLOTS.map(k=>p.sk.slot[k]).filter(id=>id&&p.sk.lv[id]<skCap());
  const stat=()=>sp.length?{t:'stat',i:take(sp)}:null,newc=()=>nw.length?{t:'new',id:take(nw)}:null,lvc=()=>lv.length?{t:'lv',id:take(lv)}:null;
  const empty=openSl(p).some(k=>!p.sk.slot[k]);let C=[];
@@ -2598,11 +2611,62 @@ function cardsHtml(){const p=player;
  ov.innerHTML=`<div class="box"><h2>${upTitle}</h2><p>${upSub} (1·2·3)</p>${choices.some(c=>c.t!=='stat')?_T("t776"):''}${tip?_T("t777"):''}<div class="cards">${choices.map(one).join('')}</div></div>`;
  const b=ov.querySelector('button');if(b)b.focus({preventScroll:true})}
 function slotPick(id){const p=player,st=skStar(p,id);ov.innerHTML=`<div class="box"><h2>${skName(id,st)}</h2><p>${_T("t778")}</p><div class="bag">${openSl(p).sort((a,b)=>SLOTN[a]-SLOTN[b]).map(k=>{const o=p.sk.slot[k];return `<button class="item" data-rs="${k}" data-rsid="${id}"><div class="it">${_T("t780",[SLOTN[k],SKEY[k],o?_T("t781",[skName(o,skStar(p,o)),p.sk.lv[o]]):_T("t782")])}</div></button>`}).join('')}</div><div class="row"><button class="alt" data-a="rs-back">${_T("t779")}</button></div></div>`}
+/* ---------- Q1 환생 뒤 고르기 줄이기 (기획서 Q장) ----------
+   지나온 길(환생 뒤, 깬 적 있는 탄)의 카드는 지난 삶에 같은 몸이 같은 순서로 고른 카드를 그대로 고른다.
+   기록이 없거나 지금 고를 수 없으면 규칙(칸의 스킬 레벨 → 빈 칸이면 새 스킬 → 지난 삶에 많이 고른 수치). 무작위 수는 쓰지 않는다.
+   카드 장수·나오는 카드·지름길의 레벨과 장비는 그대로다. 판 시작에 두 장 이상 몰리면 요약 한 장, 그 밖은 알림만 */
+let pkRun=[],pkPtr=0,pkHand=0,pkSum=null;
+const pkAutoNow=()=>!pkHand&&PAST&&S.rb.n>0&&!SURV&&!DAILY&&!FRIEND&&!!player;
+function pkRec(c){pkRun.push(c)}
+function pkCommit(k){if(!S.pk[k])S.pk[k]=[];S.pk[k].push(...pkRun);if(S.pk[k].length>5000)S.pk[k].length=5000;S.pkI[k]=Math.min(5000,(S.pkI[k]||0)+pkPtr);pkRun=[];pkPtr=0}
+/* 지난 기록을 앞에서부터 읽는다. 지금 고를 수 없는 기록(이미 끝까지 오른 스킬, 없는 칸, 막힌 수치)은 건너뛴다.
+   수치 기록은 스킬을 올릴 수 있는 동안 미뤄 둔다(그 사이 스킬 상한이 올랐을 수 있다). 기록이 다하면 규칙 */
+function pkChoose(){const p=player,w=p.k,rec=(S.pkLast&&S.pkLast[w])||[],cap=skCap();
+ const sp=UP.map((_,i)=>i).filter(i=>!UP[i].hide&&(!UP[i].who||UP[i].who===role)&&(!UP[i].ok||UP[i].ok(p.bs)));
+ const sl=SLOTS.map(k=>p.sk.slot[k]).filter(Boolean),free=openSl(p).sort((a,b)=>SLOTN[a]-SLOTN[b]).find(k=>!p.sk.slot[k]);
+ const okNew=id=>SK[id]&&!p.sk.lv[id]&&skAvail(w,id);
+ const lvC=()=>{const L=sl.filter(id=>(p.sk.lv[id]||1)<cap).sort((x,y)=>(p.sk.lv[x]||1)-(p.sk.lv[y]||1));return L.length?{t:'lv',id:L[0]}:null};
+ const nwC=()=>{if(!free)return null;const L=SKIDS(w).filter(okNew);if(!L.length)return null;const h=Object.keys(p.sk.lv).some(id=>SK[id]&&SK[id].heal)?null:L.find(id=>SK[id].heal);return{t:'new',id:h||L[0]}};
+ const stC=()=>{if(!sp.length)return null;const want={},have={};for(const x of rec)if(x[0]==='s'){const q=x.slice(2);want[q]=(want[q]||0)+1}for(const x of(S.pk[w]||[]).concat(pkRun))if(x[0]==='s'){const q=x.slice(2);have[q]=(have[q]||0)+1}
+  const gap=i=>(want[i]||0)-(have[i]||0);return{t:'stat',i:sp.slice().sort((a,b)=>gap(b)-gap(a)||(have[a]||0)-(have[b]||0)||a-b)[0]}};
+ let i=((S.pkI&&S.pkI[w])||0)+pkPtr,adv=0;
+ for(let g=0;g<60&&i<rec.length;g++,i++,adv++){const q=rec[i].split(':'),a=q[1];let c=null;
+  if(q[0]==='s'&&sp.includes(+a)){const u=lvC()||nwC();if(u)return{...u,rule:1,adv};c={t:'stat',i:+a}}
+  else if(q[0]==='l'&&sl.includes(a)&&(p.sk.lv[a]||1)<cap)c={t:'lv',id:a};
+  else if(q[0]==='n'&&free&&okNew(a))c={t:'new',id:a};
+  else if(q[0]==='r'&&okNew(a)&&openSl(p).includes(q[2]))c={t:'put',id:a,k:q[2]};
+  if(c)return{...c,adv:adv+1}}
+ const r=lvC()||nwC()||stC();return r?{...r,rule:1,adv}:null}
+function pkApply(c,quiet){const p=player;pkPtr+=c.adv||0;
+ if(c.t==='stat'){dexAdd('c',String(c.i));UP[c.i].f(p.bs);refresh();pkRec('s:'+c.i)}
+ else if(c.t==='lv'){p.sk.lv[c.id]=Math.min(skCap(),(p.sk.lv[c.id]||1)+1);dexAdd('s',c.id);if(!quiet&&p.sk.lv[c.id]===5&&!BASE[p.k].includes(c.id)&&!skStar(p,c.id))cxSet('l5');pkRec('l:'+c.id)}
+ else if(c.t==='new'){const free=openSl(p).sort((a,b)=>SLOTN[a]-SLOTN[b]).find(k=>!p.sk.slot[k]);p.sk.slot[free]=c.id;p.sk.lv[c.id]=p.sk.lv[c.id]||1;dexAdd('s',c.id);pkRec('n:'+c.id)}
+ else{pkRec('r:'+c.id+':'+c.k);putSkill(c.k,c.id)}
+ p.fresh=false}
+let pkTo=null;
+function pkToast(){if(pkTo&&pkTo.t>0&&toasts.includes(pkTo)){pkTo.n++;pkTo.s=_T("t1439",[pkTo.n]);pkTo.t=Math.max(pkTo.t,120);return}pkTo={t:150,n:1,s:_T("t1439",[1]),d:''};toasts.push(pkTo)}
+/* 판 시작에 몰린 카드: 지난 삶대로 고르고 요약 한 장. [직접 고른다]면 고르기 전으로 되돌려 예전처럼 한 장씩 */
+function pkBatch(){const p=player,bonus=S.cycle>1,n=pendingLv+(bonus?1:0),cl0=o=>JSON.parse(JSON.stringify(o));
+ const snap={bs:cl0(p.bs),lv:cl0(p.sk.lv),slot:cl0(p.sk.slot),fresh:p.fresh,run:pkRun.length,ptr:pkPtr,hp:p.hp,owed:pendingLv,bonus},a0=p.st.atk,h0=p.max;let rule=0,sk=0,st=0,done=0;
+ for(let i=0;i<n;i++){const c=pkChoose();if(!c)break;if(c.rule)rule++;if(c.t==='stat')st++;else sk++;pkApply(c,1);p.hp=Math.min(p.max,p.hp+p.max*.3);done++}
+ pendingLv=n-done;pkSum={snap,n:done,rule,sk,st,a0,h0};mode='pksum';pkSumHtml()}
+function pkSumHtml(){const p=player,q=pkSum,lines=SLOTS.map(k=>p.sk.slot[k]).filter(Boolean).map(id=>_T("t1448",[SK[id].sn||SK[id].n,p.sk.lv[id]||1])).join(' · ');
+ ov.innerHTML=`<div class="box"><h2>${_T("t1439",[q.n])}</h2><p>${q.rule>=q.n?_T("t1444"):_T("t1440")}</p><p class="amber">${lines}</p><p class="small">${_T("t1442",[fmtN(Math.round(q.a0)),fmtN(Math.round(p.st.atk)),fmtN(Math.round(q.h0)),fmtN(Math.round(p.max))])} · ${_T("t1441",[q.sk,q.st])}</p>${q.rule&&q.rule<q.n?`<p class="small">${_T("t1443",[q.rule])}</p>`:''}<div class="row"><button data-a="pk-go" data-primary>${_T("t1445")}</button><button class="alt" data-a="pk-hand">${_T("t1446")}</button></div><p class="small">${_T("t1447")}</p></div>`;
+ const b=ov.querySelector('[data-a=pk-go]');if(b)b.focus({preventScroll:true})}
+function pkGo(){if(mode!=='pksum'||t-mT<=24)return;const p=player;for(const id in p.sk.lv)if(p.sk.lv[id]>=5&&!BASE[p.k].includes(id)&&!skStar(p,id)&&SLOTS.some(k=>p.sk.slot[k]===id)){cxSet('l5');break}pkSum=null;mode='play';ov.innerHTML='';tApply();if(pendingLv>0){pendingLv--;offerUpgrade(_T("t563"),_T("t564",[p.bs.lv]))}}
+function pkHandPick(){if(mode!=='pksum'||t-mT<=24||!pkSum)return;const p=player,z=pkSum.snap,put=(o,v)=>{for(const k of Object.keys(o))delete o[k];Object.assign(o,v)};
+ put(p.bs,z.bs);put(p.sk.lv,z.lv);put(p.sk.slot,z.slot);p.fresh=z.fresh;pkRun.length=z.run;pkPtr=z.ptr;refresh();p.hp=Math.min(p.max,z.hp);pendingLv=z.owed;pkHand=1;pkSum=null;
+ if(z.bonus)offerUpgrade(_T("t561"),_T("t562"));else if(pendingLv>0){pendingLv--;offerUpgrade(_T("t563"),_T("t564",[p.bs.lv]))}else{mode='play';ov.innerHTML=''}}
+/* 환생 화면: 남은 포인트를 단련·강인에 번갈아(낮은 쪽부터) 쓰고, 둘 다 못 사면 남은 것을 싼 특성부터 */
+function rbEven(){const t=S.rb.t,can=k=>t[k]<RBT[k].max&&S.rb.pts>=t[k]+1,buy=k=>{S.rb.pts-=t[k]+1;t[k]++};
+ for(let g=0;g<2000;g++){const two=['atk','hp'].filter(can).sort((a,b)=>t[a]-t[b]);if(two.length){buy(two[0]);continue}const rest=Object.keys(RBT).filter(k=>k!=='atk'&&k!=='hp'&&can(k)).sort((a,b)=>t[a]-t[b]);if(rest.length){buy(rest[0]);continue}break}
+ save();achCheck();sfx(784,.12,'triangle',.05,300)}
+const rbEvenOk=()=>Object.keys(RBT).some(k=>S.rb.t[k]<RBT[k].max&&S.rb.pts>=S.rb.t[k]+1);
 let lvAfter=null;
 function finishPick(){if(lvAfter){const f=lvAfter;lvAfter=null;if(pendingLv>0){pendingLv--;lvAfter=f;return offerUpgrade(_T("t563"),_T("t783",[player.bs.lv,pendingLv+1]))}ov.innerHTML='';return f()}const st=player.bs;player.hp=Math.min(player.max,player.hp+player.max*.3);sfx(660,.12,'triangle',.05,400);
  mode='play';ov.innerHTML='';tApply();if(pendingLv>0){pendingLv--;offerUpgrade(_T("t784"),_T("t564",[st.lv]))}}
 function refresh(){const p=player,r=p.hp/p.max;p.st=pbuf(eff(p.bs,run.eq));p.max=p.st.hp;p.hp=Math.max(1,Math.min(p.max,Math.round(r*p.max)))}
-function pick(n){if(mode!=='lvl'||!choices[n]||ov.querySelector('[data-rs]'))return;const c=choices[n],p=player;
+function pick(n){if(mode!=='lvl'||!choices[n]||ov.querySelector('[data-rs]'))return;const c=choices[n],p=player;if(c.t!=='new'||openSl(p).some(k=>!p.sk.slot[k]))pkRec(c.t==='stat'?'s:'+c.i:(c.t==='lv'?'l:':'n:')+c.id);
  if(c.t==='stat'){dexAdd('c',String(c.i));UP[c.i].f(p.bs);refresh()}
  else if(c.t==='lv'){p.sk.lv[c.id]=Math.min(skCap(),(p.sk.lv[c.id]||1)+1);dexAdd('s',c.id);if(p.sk.lv[c.id]===5&&!BASE[p.k].includes(c.id)&&!skStar(p,c.id))cxSet('l5')}
  else{const free=openSl(p).sort((a,b)=>SLOTN[a]-SLOTN[b]).find(k=>!p.sk.slot[k]);if(!free)return slotPick(c.id);p.sk.slot[free]=c.id;p.sk.lv[c.id]=p.sk.lv[c.id]||1;dexAdd('s',c.id)}
@@ -3117,7 +3181,7 @@ function choice(){boss.hp=1;boss.inv=9999;mode='choice';hitstop=0;shots=shots.fi
  ov.innerHTML=`<div class="box"><h2>${_T("t1000",[CH[boss.k].name,IGA(boss.k)])}</h2><p class="small">${_T("t1001")}</p><div class="row"><button data-a="ch-cut" data-primary>${_T("t1002")}</button><button class="alt" data-a="ch-spare">${role==='hero'?_T("t1003"):_T("t1004")}</button></div></div>`}
 function spare(){ov.innerHTML='';if(mode==='choice'&&!S.st.c50){S.st.c50=2;S.st.c50p=2;save();boss.inv=0;return win()}if(S.st.end===2&&!S.st.ending){S.st.ending=1;boss.hp=0;return startCut('throne',[_T("t1005"),_T("t1006"),_T("t1007"),_T("t1008")],()=>startCut('dusk',[_T("t1009"),_T("t1010"),_T("t1011"),_T("t1012")],()=>startCut('black',[_T("t1013")],doSwap,2),3),1)}
  boss.hp=0;mode='ko';ko={who:boss,t:60,after:doSwap};newSk=null;sectTag={t:160,s:_T("t1014")}}
-function afterWin(){const d=DL();if(pendingLv>0&&SCUT()){pendingLv--;mode='play';offerUpgrade(_T("t563"),_T("t783",[player.bs.lv,pendingLv+1]));lvAfter=afterWin;return}
+function afterWin(){const d=DL();if(pendingLv>0&&SCUT()){pendingLv--;mode='play';lvAfter=afterWin;offerUpgrade(_T("t563"),_T("t783",[player.bs.lv,pendingLv+1]));return}
  if(!DAILY&&!FRIEND&&!SURV){
   if(S.st.c50p){const c=S.st.c50p;S.st.c50p=0;save();return scn(c===2?'50s':'50k',()=>{const nw=oftGet('c2');doSwap();if(nw)sectTag={t:240,s:_T("t1015"),d:_T("t989")}})}
   if(d>=10&&!S.st.f1){S.st.f1=1;save();return scn(10,doSwap)}
@@ -3317,7 +3381,7 @@ function die(again){if(SURV&&!again)return survOver(0);if(DAILY&&!again)return d
 const statCard=(k,st,label,eq)=>`<div class="sc"><small>${label}</small><h3 style="color:${CH[k].col}">${CH[k].name} · Lv.${st.lv}</h3><small>${CH[k].title}</small><dl><dt>${_T("t1090")}</dt><dd>${fmtN(st.hp)}</dd><dt>${_T("t1091")}</dt><dd>${fmtN(st.atk)}</dd><dt>${_T("t1092")}</dt><dd>${(+st.spd).toFixed(2)}</dd><dt>${_T("t1093")}</dt><dd>${(+st.jmp).toFixed(2)}</dd><dt>${_T("t1094")}</dt><dd>${_T("t1095",[(st.cd/60).toFixed(1)])}</dd><dt>${_T("t1096")}</dt><dd>${Math.round(st.ls*100)}%</dd></dl>${eqLine(eq)}</div>`;
 function habitLine(k){const h=S.hab[k],tot=h.atk+h.skill+h.jump+h.dash,p=v=>Math.round(v/tot*100)+'%';return _T("t1097",[p(h.atk),p(h.skill),p(h.jump),p(h.dash)])}
 function doSwap(){cxWin();if(!SURV&&!DAILY&&!FRIEND&&role)S.echo[role]=allies.filter(a=>!a.leave&&TKS[role].includes(a.k)).map(a=>a.k).slice(0,3);const dm0=S.dmax||0;if(!SURV&&!DAILY&&!FRIEND)S.dmax=Math.max(S.dmax||0,DL());const thX=[10,20].find(n=>dm0<n&&(S.dmax||0)>=n&&!SURV&&!DAILY&&!FRIEND);if(thX)S.thr['n'+thX]=1;playBGM('title');S.cnt.boss++;dq('boss');
- const prev=role;S.stats[prev]={...player.bs};S.sk[prev]={slot:{...player.sk.slot},lv:{...player.sk.lv}};S.inv[prev]=JSON.parse(JSON.stringify(run));S.role=OPP[prev];S.best=Math.max(S.best,S.cycle);S.cycle++;{const d0=DL(),sc0=SCUT();S.dc=d0%10===0&&d0+10<=Math.floor((S.dmax||0)/10)*10&&!SURV&&!DAILY&&!FRIEND?d0+10:d0+1;rbEarn(d0,S.dc,sc0);if(sc0)for(const k of['hero','lord'])scutFill(S.inv[k].eq,k,S.dc-1)}S.gold=gold;save();achCheck();mode='swap';
+ const prev=role;pkCommit(prev);S.stats[prev]={...player.bs};S.sk[prev]={slot:{...player.sk.slot},lv:{...player.sk.lv}};S.inv[prev]=JSON.parse(JSON.stringify(run));S.role=OPP[prev];S.best=Math.max(S.best,S.cycle);S.cycle++;{const d0=DL(),sc0=SCUT();S.dc=d0%10===0&&d0+10<=Math.floor((S.dmax||0)/10)*10&&!SURV&&!DAILY&&!FRIEND?d0+10:d0+1;rbEarn(d0,S.dc,sc0);if(sc0)for(const k of['hero','lord'])scutFill(S.inv[k].eq,k,S.dc-1)}S.gold=gold;save();achCheck();mode='swap';
  ov.innerHTML=`<div class="box"><h2>${_T("t1098")}</h2><p class="tag">${pickOne(SWAP_LINES)}</p><p>${_T("t1099",[CH[S.role].col,CH[S.role].name])}</p>
  <div class="swap">${statCard(prev,S.stats[prev],_T("t1103"),S.inv[prev].eq)}<div class="arrow">⇄</div>${statCard(S.role,S.stats[S.role],_T("t1104"),S.inv[S.role].eq)}</div>
  ${thX?`<p class="tag amber">${_T("t1105",[thX,THRN[thX][0]])}<span class="small">${THRN[thX][1]}</span></p>`:''}<p class="scout">${_T("t1100",[CH[prev].name,scoutList(prev,S.dc),sideScout(prev,S.dc)?`<br>${sideScout(prev,S.dc)}`:''])}</p>
@@ -3656,9 +3720,9 @@ function autoInput(p,I){if(!easy()||p.hp<=0)return;const L0=autoFoes(),LA=L0;if(
  for(const k of ks){const D=SK[slotId(p,k)];if(D.auto&&D.auto(C))return fire(k+'p')}}
 /* ---------- 제단·샘터 체크포인트, 골드 절반 (기획서 3-6, 설정집 16장) ---------- */
 const cl=o=>JSON.parse(JSON.stringify(o));
-function saveCP(sh){if(DAILY)return;try{cp={sk:cl(player.sk),rev:revUsed,x:sh.x,bs:cl(player.bs),run:cl(run),gold,earned,allies:allies.map(a=>a.k),foes:cl(foes.filter(f=>!f.dead).map(f=>({...f,zone:null,sts:f.sts?{...f.sts,wsrc:null}:f.sts}))),items:cl(items),zones:zones.map(z=>({...cl({...z,live:[]})})),smith:smith?cl({...smith,swing:null}):null,shrines:cl(shrines),forks:cl(forks),cur:curSect};nums.push({x:sh.x,y:GY-46,v:_T("t1302"),t:80,c:'#d8cbe6'})}catch(e){cp=null;noteErr(e)}}
+function saveCP(sh){if(DAILY)return;try{cp={sk:cl(player.sk),rev:revUsed,x:sh.x,bs:cl(player.bs),run:cl(run),gold,earned,allies:allies.map(a=>a.k),foes:cl(foes.filter(f=>!f.dead).map(f=>({...f,zone:null,sts:f.sts?{...f.sts,wsrc:null}:f.sts}))),items:cl(items),zones:zones.map(z=>({...cl({...z,live:[]})})),smith:smith?cl({...smith,swing:null}):null,shrines:cl(shrines),forks:cl(forks),cur:curSect,pk:pkRun.length,pkp:pkPtr};nums.push({x:sh.x,y:GY-46,v:_T("t1302"),t:80,c:'#d8cbe6'})}catch(e){cp=null;noteErr(e)}}
 function restoreCP(){if(!cp)return startCycle();fxReset();S.cnt.cp++;achCheck();const c=cp;run=cl(c.run);revUsed=c.rev||0;gold=c.gold;earned=c.earned;
- player=mkActor(role,pbuf(eff(c.bs,run.eq)),1,'p');player.bs=cl(c.bs);player.sk=cl(c.sk);player.x=c.x;player.y=GY;player.sx=c.x;player.sy=GY;
+ player=mkActor(role,pbuf(eff(c.bs,run.eq)),1,'p');player.bs=cl(c.bs);player.sk=cl(c.sk);pkRun.length=Math.min(pkRun.length,c.pk||0);pkPtr=Math.min(pkPtr,c.pkp||0);player.x=c.x;player.y=GY;player.sx=c.x;player.sy=GY;
  foes=cl(c.foes);items=cl(c.items);zones=cl(c.zones);smith=c.smith?cl(c.smith):null;shrines=cl(c.shrines);forks=cl(c.forks||[]);curSect=c.cur;
  allies=[];for(const k of(c.allies||(c.ally?[c.ally]:[])))addAlly(k)
  boss=null;bossOn=false;mid=null;mid2=null;midW=[];shades=[];mate=null;lock=null;ko=null;talk=null;shots=[];parts=[];nums=[];fx=[];wobble=0;shake=0;hitstop=0;pendingLv=0;sectTag=null;camX=clamp(player.x-W*.4,0,L+ARENA-W);
@@ -3670,11 +3734,12 @@ function rbPanel(from){if(from)rbFrom=from;const t=S.rb.t,gn=rbGain();mode=rbFro
  <p class="small">${_T("t1305",[S.rb.n,DL(),S.dmax||0,S.rb.pts])}</p>
  <p class="say">${_T("t1306")}</p>
  <ul class="rules rbl"><li>${_T("t1307",[gn?_T("t1311",[gn,S.rb.lc||0]):_T("t1312")])}</li><li>${_T("t1308",[(()=>{const L=starList();return L.length?'<b class="amber">'+L.join(', ')+'</b>':_T("t1313")})()])}</li><li>${_T("t1309")}</li></ul>
+ <div class="row"><button class="alt" data-a="rb-even" ${rbEvenOk()?'':'disabled'}>${_T("t1449",[S.rb.pts])}</button></div>
  <div class="bag">${Object.entries(RBT).map(([k,v])=>{const lv=t[k],c=lv+1,mx=lv>=v.max;return `<button class="item" data-rbt="${k}" ${mx||S.rb.pts<c?'disabled':''}><div class="it"><small>${v.n} · Lv.${lv}/${v.max}</small><b class="amber">${v.d}</b><i class="fl">${v.fl}</i><span>${_T("t1314",[k==='atk'||k==='hp'?'+'+lv*6+'%':k==='smith'?'-'+lv*6+'%':'+'+lv*15+'%',mx?_T("t1315"):` ${_T("t1316",[c])}`])}</span></div></button>`}).join('')}</div>
  <p class="small">${_T("t1310")}</p>
  <div class="bag">${Object.entries(RBX).map(([k,v])=>{const own=S.rb.x[k],on=S.rb.on[k];return`<button class="item" ${own?`data-rbxo="${k}"`:`data-rbx="${k}" ${S.rb.pts<v.c?'disabled':''}`}><div class="it"><small>${v.n}${own?` · ${on?_T("t1317"):_T("t1318")}`:''}</small><b class="amber">${v.d}</b><i class="fl">${v.fl}</i><span>${own?(on?_T("t1319"):_T("t1320")):_T("t1321",[v.c])}</span></div></button>`}).join('')}</div>
  <div class="row">${gn?`<button data-a="rb-go">${_T("t1322",[gn])}</button>`:`<button data-a="rb-go" disabled>${_T("t1323")}</button>`}<button class="alt" data-a="rb-back" data-primary>${_T("t492")}</button></div></div>`}
-function doRebirth(){setTimeout(achCheck,0);const gn=rbGain();if(!gn)return;S.rb.pts+=gn;S.rb.n++;S.rb.last=gn;S.rb.life=0;S.rb.lc=0;S.lf={c:0,n:0};
+function doRebirth(){setTimeout(achCheck,0);const gn=rbGain();if(!gn)return;for(const k of['hero','lord']){const a=S.pk[k]||[],b=S.pkLast[k]||[];S.pkLast[k]=a.concat(b.slice(a.length)).slice(0,5000);S.pk[k]=[];S.pkI[k]=0}pkRun=[];pkPtr=0;S.rb.pts+=gn;S.rb.n++;S.rb.last=gn;S.rb.life=0;S.rb.lc=0;S.lf={c:0,n:0};
  for(const k of['hero','lord']){for(const id in S.sk[k].lv)if(S.sk[k].lv[id]>=5)S.skx.star[k][id]=Math.min(5,(S.skx.star[k][id]||0)+1);S.sk[k]=skNew(k)}S.dc=(S.dmax||0)>=10?10:1;S.gold=0;S.stats={hero:{...CH.hero.base},lord:{...CH.lord.base}};S.inv={hero:{bag:[],eq:{}},lord:{bag:[],eq:{}}};save();
  acMsg=S.dc>1?_T("t1324",[gn,S.dc]):_T("t1325",[gn]);title();sfx(330,.3,'triangle',.05,600);setTimeout(()=>sfx(660,.4,'triangle',.05,600),200)}
 function title(){title0();if(frCur)frAskShow()}
@@ -3715,7 +3780,7 @@ function pauseMenu(){ctlOpen=null;ov.innerHTML=`<div class="box"><h2>${_T("t1383
 function togglePause(){if(mode==='play'){mode='pause';pauseMenu()}else if(mode==='pause'){mode='play';ov.innerHTML=''}}
 ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;audioInit();
  if(b.dataset.c!=null)return pick(+b.dataset.c);
- if(b.dataset.rs!=null&&mode==='lvl'){const k=b.dataset.rs,id=b.dataset.rsid;putSkill(k,id);player.fresh=false;return finishPick()}
+ if(b.dataset.rs!=null&&mode==='lvl'){const k=b.dataset.rs,id=b.dataset.rsid;pkRec('r:'+id+':'+k);putSkill(k,id);player.fresh=false;return finishPick()}
  if(b.dataset.skslot!=null){const k=b.dataset.skslot,p=player;if(skSel===k)skSel=null;else if(!skSel)skSel=k;else{const a=skSel,t=p.sk.slot[a];if(p.sk.slot[k])p.sk.slot[a]=p.sk.slot[k];else delete p.sk.slot[a];if(t)p.sk.slot[k]=t;else delete p.sk.slot[k];const c=p[CDF[a]];p[CDF[a]]=p[CDF[k]];p[CDF[k]]=c;skSel=null}return skPanel()}
  if(b.dataset.skput!=null&&skSel){putSkill(skSel,b.dataset.skput);skSel=null;return skPanel()}
  if(b.dataset.eq!=null&&mode==='inv'){const i=+b.dataset.eq,it=run.bag[i];if(it){const old=run.eq[it.slot];run.eq[it.slot]=it;run.bag.splice(i,1);if(old)run.bag.push(old);refresh();sfx(660,.08,'square',.03,200)}return invPanel()}
@@ -3739,6 +3804,7 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(a==='sv-in'){svBox=svBox==='in'?null:'in';svMsg='';setPanel();const ta=ov.querySelector('.svbox textarea');if(ta)ta.focus();return}
  if(a==='sv-in-go'){const ta=ov.querySelector('.svbox textarea');return svIn(ta?ta.value:'')}
  if(a==='sv-undo'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent=_T("t1392");return}const o=SVL.bakInfo(),t=o&&SVL.parse(o.s);if(t){SVL.replace(t,'undo');save();acMsg=_T("t1393",[S.dc||1,S.rb.n])}return title()}if(a==='rebirth')return rbPanel('title');if(a==='rebirth-d')return rbPanel('dead');if(a==='rb-back'){if(rbFrom==='dead')return die(1);return title()}
+ if(a==='pk-go')return pkGo();if(a==='pk-hand')return pkHandPick();if(a==='rb-even'){if(rbEvenOk())rbEven();return rbPanel()}
  if(a==='rb-go'){if(!rbGain())return;if(b.dataset.sure)return doRebirth();b.dataset.sure=1;b.textContent=_T("t1394");return}
  if(a==='salv-weak'&&mode==='inv'){salvage(weak());return invPanel()}if(a==='best-eq'&&mode==='inv'){bestEq();return invPanel()}if(a==='smith-close')return closeSmith();if(a==='inv-close')return toggleInv();if((a==='oft-p'||a==='oft-n')&&mode==='inv'){const own=S.oft.own,i=own.indexOf(oftOf(role)),j=(i+(a==='oft-n'?1:own.length-1))%own.length;S.oft.w[role]=own[j];save();return invPanel()}if(a==='inv-open')return toggleInv();
  if(a==='start'){if(!ctrl){setCtrl('easy');toasts.push({t:260,s:_T("t1395"),d:_T("t1396")})}if(mode==='swap'&&AD.mode!=='off')return adBreak('stage',startCycle);startCycle()}else if(a==='title'){SURV=null;title()}else if(a==='resume')togglePause();
@@ -3787,6 +3853,7 @@ function tick(){t++;if(mode!==mLast){mLast=mode;mT=t}tTick();if(adHold&&performa
  if(P.b&&(mode==='play'||mode==='inv'))toggleInv();
  if(P.m)toggleMusic();if(P.t&&mode==='play')toggleCtrl();
  if(mode==='lvl'&&t-mT>24)for(const n of['1','2','3'])if(P[n])pick(+n-1);
+ if(mode==='pksum'&&t-mT>24&&Object.keys(P).some(k=>P[k]))pkGo();
  if(mode==='tkc'&&t-mT>24)for(const n of['1','2','3'])if(P[n]){const b=ov.querySelectorAll('[data-tk]')[+n-1];if(b)b.click()}
  if(mode==='play'){if(cin)cinTick();else{update();bubTick()}}
  else if(mode==='ko'){ko.t--;stepParts();const w=ko.who;if(ko.t%8===0)burst(w.x+(R()-.5)*30,w.y-10-R()*w.h,R()<.5?'#fff3b0':CH[w.k].col,10);if(ko.t<=0){const f=ko.after;ko=null;f()}}

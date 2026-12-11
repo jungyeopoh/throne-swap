@@ -29,13 +29,14 @@ window.__C=(()=>{
  const skSum=p=>Object.values((p&&p.sk&&p.sk.lv)||{}).reduce((a,b)=>a+(+b||0),0);
  C.snap=()=>{const p=pl();if(!p)return null;const e=Object.values(run.eq||{}).filter(Boolean);return{atk:+(p.st?p.st.atk:p.bs.atk),hp:Math.round(p.max||0),sk:skSum(p),lv:p.bs.lv,batk:p.bs.atk,bhp:p.bs.hp,eatk:+e.reduce((a,i)=>a+(i.atk||0),0).toFixed(1),ehp:e.reduce((a,i)=>a+(i.hp||0),0),tr:e.map(i=>i.tr)}};
  /* 판의 시작·끝·쓰러짐을 기록한다 */
- const _sc=startCycle;startCycle=function(){const r=_sc.apply(this,arguments);if(!SURV&&!DAILY&&!FRIEND){C.cur={dl:DL(),rb:S.rb.n,past:!!PAST,scut:!!SCUT(),new:DL()>(S.dmax||0),t0:C.ticks,st:null,role}}return r};
+ const _sc=startCycle;startCycle=function(){const r=_sc.apply(this,arguments);if(C.pr&&C.pr.on&&!SURV&&!DAILY&&!FRIEND&&DL()>C.pr.dmax){C.pr.on=false;C.pr.dl=DL();C.pr.min=+((C.ticks-C.pr.t)/3600).toFixed(1);C.presses.push(C.pr)}if(!SURV&&!DAILY&&!FRIEND){C.cur={dl:DL(),rb:S.rb.n,past:!!PAST,scut:!!SCUT(),new:DL()>(S.dmax||0),t0:C.ticks,st:null,role}}return r};
  const _sw=doSwap;doSwap=function(){if(C.cur){C.cur.t=C.ticks-C.cur.t0;C.cur.res='clear';C.att.push(C.cur);C.cur=null}return _sw.apply(this,arguments)};
  const _die=die;die=function(again){if(!again&&C.cur&&!SURV&&!DAILY&&!FRIEND){C.cur.t=C.ticks-C.cur.t0;C.cur.res='dead';C.att.push(C.cur);C.cur=null;const k=DL();C.dead[k]=(C.dead[k]||0)+1}return _die.apply(this,arguments)};
  const _cp=restoreCP;restoreCP=function(){const r=_cp.apply(this,arguments);if(!SURV&&!DAILY&&!FRIEND){C.cur={dl:DL(),rb:S.rb.n,past:!!PAST,scut:!!SCUT(),new:DL()>(S.dmax||0),t0:C.ticks,st:null,role,cp:1}}return r};
- const _rb=doRebirth;doRebirth=function(){const before={n:S.rb.n,dl:DL(),dmax:S.dmax||0,gain:rbGain(),t:C.ticks};const r=_rb.apply(this,arguments);if(S.rb.n>before.n){C.lives.push(before);C.dead={}}return r};
- C.click=sel=>{const b=ov.querySelector(sel);if(b&&!b.disabled){b.click();return true}return false};
- C.pickCard=()=>{if(C.click('[data-rs]'))return;const c=choices||[];let i=c.findIndex(q=>q&&q.t==='new');if(i<0)i=c.findIndex(q=>q&&q.t==='lv');if(i<0)i=0;pick(i)};
+ const _rb=doRebirth;doRebirth=function(){const before={n:S.rb.n,dl:DL(),dmax:S.dmax||0,gain:rbGain(),t:C.ticks};const r=_rb.apply(this,arguments);if(S.rb.n>before.n){C.lives.push(before);C.dead={};C.pr={rb:S.rb.n,dmax:before.dmax,cards:0,other:0,on:true,t:C.ticks}}return r};
+ C.pr=null;C.presses=[];C.cnt=()=>{if(C.pr&&C.pr.on){if(mode==='lvl'||mode==='pksum')C.pr.cards++;else C.pr.other++}};
+ C.click=sel=>{const b=ov.querySelector(sel);if(b&&!b.disabled){const m0=mode;C.cnt();b.click();if(m0==='pksum'&&mode==='pksum'&&C.pr&&C.pr.on)C.pr.cards--;return true}return false};
+ C.pickCard=()=>{if(C.click('[data-rs]'))return;C.cnt();const c=choices||[];let i=c.findIndex(q=>q&&q.t==='new');if(i<0)i=c.findIndex(q=>q&&q.t==='lv');if(i<0)i=0;pick(i)};
  C.spend=()=>{for(let g=0;g<400;g++){const t=S.rb.t,ks=['atk','hp','xp','gold'].filter(k=>t[k]<RBT[k].max&&S.rb.pts>=t[k]+1);if(!ks.length)break;ks.sort((a,b)=>t[a]-t[b]);const b=ov.querySelector(`[data-rbt="${ks[0]}"]`);if(!b||b.disabled)break;b.click()}};
  C.fightKind=()=>{if(typeof bossOn!=='undefined'&&bossOn&&boss&&boss.hp>0)return boss.throne?'throne':'boss';if(typeof mid!=='undefined'&&mid&&!mid.dead&&mid.hp>0&&(mid.intro||0)<=0)return 'mid';if(foes.some(f=>f.kp&&!f.dead))return 'kp';return null};
  C.track=()=>{if(mode!=='play')return;if(C.cur&&!C.cur.st&&!pendingLv)C.cur.st=C.snap();const k=C.fightKind();
@@ -153,6 +154,8 @@ def summarize(r):
         'fights_over5min': [{'k': f['k'], 'dl': f['dl'], 'min': round(f['t'] / 3600, 1), 'open': f.get('open', 0)} for f in long5],
         'fight_max_min': round(max([f['t'] for f in fights] or [0]) / 3600, 1),
         'shortcut_vs_prev': cmp, 'notes': r['notes'], 'errors': r['errors'][:5],
+        # 환생부터 처음 보는 탄에 설 때까지 누른 횟수(cards: 카드·요약 화면, other: 그 밖의 버튼)
+        'presses_after_rebirth': [{k: p.get(k) for k in ('rb', 'dl', 'cards', 'other', 'min')} for p in r.get('presses', [])],
     }
 
 
@@ -174,7 +177,7 @@ async def one_run(b, url, seed, until, max_min, chunk, log):
         if time.time() - last > 30:
             last = time.time()
             log(f"  seed {seed}: {st['t']/3600:.0f}분 · {st['dl']}탄 · 환생 {st['rb']} · 가장 깊이 {st['dmax']} · 메모리 {st.get('mem')}MB {st.get('n')} · ({time.time()-t0:.0f}초)")
-    data = await pg.evaluate("__ev('(__C.fight&&__C.fights.push({...__C.fight,t:__C.ticks-__C.fight.t0,open:1}),JSON.stringify({att:__C.att,lives:__C.lives,fights:__C.fights,notes:__C.note}))')")
+    data = await pg.evaluate("__ev('(__C.fight&&__C.fights.push({...__C.fight,t:__C.ticks-__C.fight.t0,open:1}),JSON.stringify({att:__C.att,lives:__C.lives,fights:__C.fights,notes:__C.note,presses:__C.presses}))')")
     data = json.loads(data); data['status'] = st; data['errors'] = errs; data['seed'] = seed
     data['wall_s'] = round(time.time() - t0)
     await pg.close()
@@ -200,7 +203,7 @@ async def main():
     d = tempfile.mkdtemp(prefix='throne-bot-')
     build_page(a.page, os.path.join(d, 'index.html'), safe=not a.cliffs)
     base = os.path.dirname(os.path.abspath(a.page))
-    for nm in ('art', 'fonts', 'favicon.ico'):
+    for nm in ('art', 'fonts', 'favicon.ico', 'sw.js'):
         src = os.path.join(base, nm)
         if not os.path.exists(src):
             src = os.path.join(ROOT, nm)

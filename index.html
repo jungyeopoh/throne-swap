@@ -186,7 +186,7 @@ body.touch .tc.off{visibility:hidden}
 <div class="keys"><span><kbd>← →</kbd>이동</span><span><kbd>Space</kbd>점프(용사는 2단)</span><span><kbd>Z</kbd>공격</span><span><kbd>C</kbd><kbd>V</kbd><kbd>F</kbd><kbd>X</kbd> 또는 <kbd>1</kbd>~<kbd>4</kbd> 스킬 칸 1~4</span><span><kbd>Shift</kbd>대시</span><span><kbd>↓</kbd>+점프 발판 내려가기 · 마왕은 공중 ↓+공격 = 내려찍기</span><span><kbd>B</kbd>장비</span><span><kbd>P</kbd>일시정지</span><span><kbd>M</kbd>음악</span><span><kbd>T</kbd>자동 공격 ↔ 수동 공격</span></div>
 
 <script>
-const BUILD={v:68,at:'12월 11일 10:34'};
+const BUILD={v:69,at:'12월 11일 11:23'};
 {
 const W=384,H=216,GY=184,ARENA=384,RS=3;
 const cv=document.getElementById('cv'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
@@ -261,6 +261,17 @@ function mkItem(slot,tr,k){const r=TGR[tr],m=TM[tr]*(1+.08*(DL()-1)),it={slot,r,
  if(slot==='w')it.atk=+(2.2*m).toFixed(1);else if(slot==='a'){it.hp=Math.round(14*m);it.def=+Math.min(.35,.03*m).toFixed(2)}
  else{const tp=['spd','cdr','ls','jmp'][R()*4|0];if(tp==='spd')it.spd=+(.06*m).toFixed(2);else if(tp==='cdr')it.cdr=+Math.min(.45,.05*m).toFixed(2);else if(tp==='ls')it.ls=+Math.min(.25,.015*m).toFixed(3);else it.jmp=+(.15*m).toFixed(2)}
  return it}
+/* V2(기획서 V-3): 지름길 판은 장비도 준다. 그 막에서 나오는 단계(드롭 단계의 가운데값)의 장비, +0.
+   지름길 판을 시작할 때 지금 몸에, 깰 때 두 몸 모두에. 더 좋은 것을 끼고 있으면 그대로 둔다. 게임의 무작위 수는 쓰지 않는다 */
+function scutTier(d){const m0=Math.min(8.5,(d-1)*.7),mu=d<=10?m0:Math.min(18.5,Math.max(m0,7+(d-11)*.2));return clamp(Math.round(mu)+2,0,d<=10?9:19)}
+/* 지름길이 되돌려 주는 레벨: 처음부터 이어서 도는 봇이 그 탄에 처음 섰을 때의 레벨(가운데값, A-64). 예전 1.6×탄+4는 깊을수록 모자랐다 */
+const NATLV=[[1,1],[10,20],[20,40],[30,60],[40,90],[50,112],[60,126],[70,140],[80,151],[90,163],[100,175]];
+function natLv(d){if(d>=100)return Math.round(175+1.2*(d-100));for(let i=1;i<NATLV.length;i++){const [a,x]=NATLV[i-1],[b,y]=NATLV[i];if(d<=b)return Math.round(x+(y-x)*(d-a)/(b-a))}return 175}
+function scutItem(slot,tr,k,d){const m=TM[tr]*(1+.08*(d-1)),it={slot,r:TGR[tr],tr,k};
+ if(slot==='w')it.atk=+(2.2*m).toFixed(1);else if(slot==='a'){it.hp=Math.round(14*m);it.def=+Math.min(.35,.03*m).toFixed(2)}
+ else{const tp=['spd','cdr','ls','jmp'][d%4];if(tp==='spd')it.spd=+(.06*m).toFixed(2);else if(tp==='cdr')it.cdr=+Math.min(.45,.05*m).toFixed(2);else if(tp==='ls')it.ls=+Math.min(.25,.015*m).toFixed(3);else it.jmp=+(.15*m).toFixed(2)}
+ return it}
+function scutFill(eq,k,d){let n=0;const tr=scutTier(d);for(const sl of SLOTK){const it=scutItem(sl,tr,k,d),cur=eq[sl];if(!cur||score(it)>score(cur)){eq[sl]=it;n++}}return n}
 function cleanItem(o){if(!o||typeof o!=='object'||!SLN[o.slot])return null;const n=(v,hi)=>{v=Number(v);return isFinite(v)&&v>0?Math.min(hi,v):0};
  const it={slot:o.slot,r:Math.max(0,Math.min(3,Math.round(Number(o.r)||0))),k:o.k==='lord'?'lord':'hero'};{const q=Math.round(Number(o.tr));it.tr=isFinite(q)&&q>=0&&q<=19&&TGR[q]===it.r?q:LOW[it.r]}
  for(const [f,hi] of [['atk',BIGN],['hp',BIGN],['def',.35],['spd',2],['cdr',.45],['ls',.25],['jmp',3]]){const v=n(o[f],hi);if(v)it[f]=v}
@@ -775,7 +786,7 @@ function startCycle(){SURV=null;FRIEND=null;fxReset();
  {const d=DL(),nA=d<=100&&(d%10===1||S.cycle===1);banner={t:nA?220:170,sk:thH||undefined,q:nA?ACTS[actOf(d)-1][1]:undefined,a:tanTxt(d),b:`${actTxt(d)} · `+(role==='hero'?'용사가 되어 밤의 심연으로':'마왕이 되어 낮의 왕국으로')+(PAST?' · 지나온 길':'')}}
  mode='play';ov.innerHTML='';
  /* 지름길 판: 넘은 막 열 탄 치의 성장을 처음에 몰아서(카드는 싸우기 전에 고른다) */
- if(SCUT()||(S.rb.n>0&&DL()>10&&!SURV&&!DAILY&&!FRIEND&&player.bs.lv<Math.round((1.6*DL()+4)*.6))){const tgt=Math.round(1.6*DL()+4);while(player.bs.lv<tgt){player.bs.lv++;pendingLv++}player.bs.xp=0;sectTag={t:220,s:'지름길',d:`넘은 막을 이 한 판으로 지나간다 · 밀린 카드 ${pendingLv}장`}}
+ if(SCUT()||(S.rb.n>0&&DL()>10&&!SURV&&!DAILY&&!FRIEND&&player.bs.lv<Math.round(natLv(DL())*.6))){const tgt=natLv(DL());while(player.bs.lv<tgt){player.bs.lv++;pendingLv++}player.bs.xp=0;const ng=SCUT()?scutFill(run.eq,role,DL()):0;if(ng)refresh();/* 건너뛴 탄마다 받았을 역전 보너스(두 몸이 번갈아 받으니 절반)도 몰아서 */if(SCUT()){const nx=DL()+10<=Math.floor((S.dmax||0)/10)*10?DL()+10:DL()+1;pendingLv+=Math.round((nx-DL()-1)/2)}sectTag={t:220,s:'지름길',d:`넘은 막을 이 한 판으로 지나간다 · 밀린 카드 ${pendingLv}장${ng?` · 장비 ${ng}개`:''}`}}
  if(S.cycle>1)offerUpgrade('역전 보너스','새 몸에 깃든 힘 하나를 고르세요');else if(pendingLv>0){pendingLv--;offerUpgrade('밀린 카드',`Lv.${player.bs.lv} — 하나를 고르세요`)}
 }
 
@@ -1783,7 +1794,7 @@ function die(again){if(SURV&&!again)return survOver(0);if(DAILY&&!again)return d
 const statCard=(k,st,label,eq)=>`<div class="sc"><small>${label}</small><h3 style="color:${CH[k].col}">${CH[k].name} · Lv.${st.lv}</h3><small>${CH[k].title}</small><dl><dt>체력</dt><dd>${st.hp}</dd><dt>공격력</dt><dd>${st.atk}</dd><dt>속도</dt><dd>${(+st.spd).toFixed(2)}</dd><dt>점프</dt><dd>${(+st.jmp).toFixed(2)}</dd><dt>스킬 쿨</dt><dd>${(st.cd/60).toFixed(1)}초</dd><dt>흡혈</dt><dd>${Math.round(st.ls*100)}%</dd></dl>${eqLine(eq)}</div>`;
 function habitLine(k){const h=S.hab[k],tot=h.atk+h.skill+h.jump+h.dash,p=v=>Math.round(v/tot*100)+'%';return`공격 ${p(h.atk)} · 스킬 ${p(h.skill)} · 점프 ${p(h.jump)} · 대시 ${p(h.dash)}`}
 function doSwap(){cxWin();if(!SURV&&!DAILY&&!FRIEND&&role)S.echo[role]=allies.filter(a=>!a.leave&&TKS[role].includes(a.k)).map(a=>a.k).slice(0,3);const dm0=S.dmax||0;if(!SURV&&!DAILY&&!FRIEND)S.dmax=Math.max(S.dmax||0,DL());const thX=[10,20].find(n=>dm0<n&&(S.dmax||0)>=n&&!SURV&&!DAILY&&!FRIEND);if(thX)S.thr['n'+thX]=1;playBGM('title');S.cnt.boss++;dq('boss');
- const prev=role;S.stats[prev]={...player.bs};S.sk[prev]={slot:{...player.sk.slot},lv:{...player.sk.lv}};S.inv[prev]=JSON.parse(JSON.stringify(run));S.role=OPP[prev];S.best=Math.max(S.best,S.cycle);S.cycle++;{const d0=DL(),sc0=SCUT();S.dc=d0%10===0&&d0+10<=Math.floor((S.dmax||0)/10)*10&&!SURV&&!DAILY&&!FRIEND?d0+10:d0+1;rbEarn(d0,S.dc,sc0)}S.gold=gold;save();achCheck();mode='swap';
+ const prev=role;S.stats[prev]={...player.bs};S.sk[prev]={slot:{...player.sk.slot},lv:{...player.sk.lv}};S.inv[prev]=JSON.parse(JSON.stringify(run));S.role=OPP[prev];S.best=Math.max(S.best,S.cycle);S.cycle++;{const d0=DL(),sc0=SCUT();S.dc=d0%10===0&&d0+10<=Math.floor((S.dmax||0)/10)*10&&!SURV&&!DAILY&&!FRIEND?d0+10:d0+1;rbEarn(d0,S.dc,sc0);if(sc0)for(const k of['hero','lord'])scutFill(S.inv[k].eq,k,S.dc-1)}S.gold=gold;save();achCheck();mode='swap';
  ov.innerHTML=`<div class="box"><h2>역전!</h2><p class="tag">${pickOne(SWAP_LINES)}</p><p>이제 당신은 <b style="color:${CH[S.role].col}">${CH[S.role].name}</b>.</p>
  <div class="swap">${statCard(prev,S.stats[prev],'방금까지의 당신 → 다음 보스',S.inv[prev].eq)}<div class="arrow">⇄</div>${statCard(S.role,S.stats[S.role],'쓰러뜨린 보스 → 당신의 새 몸',S.inv[S.role].eq)}</div>
  ${thX?`<p class="tag amber">문턱 ${thX}을 넘었다 · ${THRN[thX][0]}<br><span class="small">${THRN[thX][1]}</span></p>`:''}<p class="scout"><b>이번 보스: 지난 루프의 나</b> · ${CH[prev].name} · ${scoutList(prev,S.dc)}${sideScout(prev,S.dc)?`<br>${sideScout(prev,S.dc)}`:''}</p>

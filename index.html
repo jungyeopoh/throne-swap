@@ -190,7 +190,7 @@ body.touch .tc.off{visibility:hidden}
 <div class="keys"><span><kbd>← →</kbd>이동</span><span><kbd>Space</kbd>점프(용사는 2단)</span><span><kbd>Z</kbd>공격</span><span><kbd>C</kbd><kbd>V</kbd><kbd>F</kbd><kbd>X</kbd> 또는 <kbd>1</kbd>~<kbd>4</kbd> 스킬 칸 1~4</span><span><kbd>Shift</kbd>대시</span><span><kbd>↓</kbd>+점프 발판 내려가기 · 마왕은 공중 ↓+공격 = 내려찍기</span><span><kbd>B</kbd>장비</span><span><kbd>P</kbd>일시정지</span><span><kbd>M</kbd>음악</span><span><kbd>T</kbd>자동 공격 ↔ 수동 공격</span></div>
 
 <script>
-const BUILD={v:74,at:'12월 11일 12:07'};
+const BUILD={v:75,at:'12월 11일 12:10'};
 {
 const W=384,H=216,GY=184,ARENA=384,RS=3;
 const cv=document.getElementById('cv'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
@@ -874,8 +874,9 @@ function startDaily(){const D=dayInfo(dayOverride),h=hashStr('throne-'+D.key);SU
  fxReset();wobble=0;boss=null;bossOn=false;mid=null;mid2=null;midW=[];allies=[];shades=[];mate=null;lock=null;ko=null;talk=null;sectTag=null;curSect=-1;camX=0;shake=0;hitstop=0;pendingLv=0;newSk=null;cin=null;player.fresh=false;
  banner={t:170,a:`오늘의 루프 · ${D.m}/${D.d}`,b:'오늘 하루는 누구에게나 같다.'};mode='play';ov.innerHTML=''}
 const fmtT=f=>{const s=Math.floor(f/60);return`${Math.floor(s/60)}분 ${String(s%60).padStart(2,'0')}초`};
-const GAME_URL=/(^|\.)github\.io$/.test(location.hostname)||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?location.href.split('#')[0]:'https://jungyeopoh.github.io/throne-swap/';
-function dailyText(f){const D=DAILY?DAILY.day:dayInfo(dayOverride);return`역전의 왕좌 · 오늘의 루프 ${D.m}/${D.d} · ${CH[D.role].name.split(' ')[1]} · ${fmtT(f)} · ${GAME_URL}`}
+/* 친구에게 보내는 게임 주소: Claude 아티팩트 안에서만 공개 주소로(그 페이지 주소는 친구에게 열리지 않는다). 그 밖의 웹은 지금 주소, 포장 판(file:)은 주소 없이 */
+const GAME_URL=hosted()?'https://jungyeopoh.github.io/throne-swap/':/^https?:$/.test(location.protocol)?location.href.split('#')[0]:'';
+function dailyText(f){const D=DAILY?DAILY.day:dayInfo(dayOverride);return`역전의 왕좌 · 오늘의 루프 ${D.m}/${D.d} · ${CH[D.role].name.split(' ')[1]} · ${fmtT(f)}${GAME_URL?' · '+GAME_URL:''}`}
 let dLast=0;
 function dailyOver(ok){const D=DAILY;if(!D)return;const r=todayRec();mode='dead';let msg='';
  if(ok){dLast=D.t;const nb=!r.best||D.t<r.best;if(nb)r.best=D.t;if(!r.clr){r.clr=1;S.gold+=100;msg='오늘 첫 클리어 · 100 G'}save();sfx(784,.4,'triangle',.06,300)}else{dLast=0;sfx(220,.6,'sawtooth',.06,-180)}
@@ -917,7 +918,7 @@ function frPanel(){mode='title';const r=frRec(),lv=k=>S.stats[k].lv;
  ov.innerHTML=`<div class="box inv"><h2>보스 코드</h2><p class="small">내 캐릭터를 코드로 보내면 친구의 게임에 보스로 나온다. 이기면 골드 · 오늘 보상 ${r.n}/3</p>
  <h3>내 코드 만들기</h3><div class="row">${['hero','lord'].map(k=>`<button data-a="fr-k" data-k="${k}" class="${frK===k?'':'alt'}">${CH[k].name} Lv.${lv(k)}</button>`).join('')}</div>
  <div class="row"><input id="frnick" class="frf" maxlength="8" placeholder="별명 (8자까지, 안 적어도 돼요)" autocomplete="off"></div>
- <div class="row"><button data-a="fr-copy">코드 복사</button><button data-a="fr-link">링크 복사</button></div><p class="small" id="frmsg1">담는 것: 레벨·능력치, 낀 장비, 스킬 네 칸, 습관, 별명 · 환생 특성·별·골드·가방은 담지 않아요</p>
+ <div class="row"><button data-a="fr-copy">코드 복사</button>${GAME_URL?'<button data-a="fr-link">링크 복사</button>':''}</div><p class="small" id="frmsg1">담는 것: 레벨·능력치, 낀 장비, 스킬 네 칸, 습관, 별명 · 환생 특성·별·골드·가방은 담지 않아요</p>
  <h3>코드 넣기</h3><textarea id="frin" class="frf" rows="3" spellcheck="false" placeholder="받은 코드나 링크를 붙여 넣어요" autocomplete="off"></textarea>
  <div class="row"><button data-a="fr-go" data-primary>싸운다 · ${CH[S.role].name}</button><button class="alt" data-a="ch-open">돌아가기</button></div><p class="small" id="frmsg2">이기면 30 G + 보스 레벨 × 2 · 하루 세 번, 같은 코드는 하루 한 번 · 져도 잃는 것 없음</p></div>`}
 function frHash(){const h=location.hash||'',i=h.indexOf('boss=');if(i<0)return;const c=frRead(h.slice(i+5));frCur=c||{bad:1};try{history.replaceState(null,'',location.href.split('#')[0])}catch(e){}}
@@ -957,7 +958,8 @@ function setPanel(){ctlOpen='title';mode='title';if(ov.querySelector&&!ov.queryS
  ${(()=>{const o=SVL.bakInfo();return o?`<div class="row"><button class="alt" data-a="sv-undo">되돌리기 · 바꾸기 전 세이브(${o.dc||1}탄, 환생 ${o.rb||0}회${o.at?' · '+new Date(o.at).toLocaleDateString():''})</button></div>`:''})()}
  ${/iP(hone|ad|od)/.test(navigator.userAgent)&&!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)?'<p class="small">아이폰·아이패드: 공유 → "홈 화면에 추가"로 열면 진행이 지워지지 않아요(사파리는 7일 동안 열지 않은 사이트의 저장을 지울 수 있어요).</p>':''}
  ${S.cycle>1||S.rb.n?'<h3>처음부터</h3><div class="row"><button class="alt" data-a="reset">처음부터 다시 (모든 기록이 지워져요)</button></div>':''}
- <div class="row"><button class="alt" data-a="cred-staff">만든 사람들</button><button data-a="title" data-primary>돌아가기</button></div></div>`}
+ <div class="row"><button class="alt" data-a="cred-staff">만든 사람들</button><button data-a="title" data-primary>돌아가기</button></div>
+ <p class="small fontl">${FONT_LINE}</p></div>`}
 function chPanel(){ctlOpen=null;mode='title';const sv=S.surv[S.role];ov.innerHTML=`<div class="box inv"><h2>도전</h2><p class="small">본편과 따로 하는 판이에요. 본편의 루프·레벨·장비는 바뀌지 않아요.</p>
  <div class="bag">${S.st.ending?'<button class="item" disabled><div class="it"><small>하드 · 엔딩을 본 세이브</small><b>더 긴 하루</b><span>준비 중</span></div></button>':''}<button class="item" data-a="surv" ${survOk()?'':'disabled'}><div class="it"><small>무한 매복 · ${CH[S.role].name}</small><b class="amber">평지 한 화면에서 몰려오는 적을 버틴다</b><span>${survOk()?(sv.w?`최고 웨이브 ${sv.w}`:'아직 기록 없음'):'루프 1을 깨면 열려요'}</span></div></button>
  <button class="item" data-a="fr-open" ${frOk()?'':'disabled'}><div class="it"><small>보스 코드</small><b class="amber">친구의 캐릭터가 보스로 나온다</b><span>${frOk()?`코드 만들기·넣기 · 오늘 보상 ${frRec().n}/3`:'루프 2를 깨면 열려요'}</span></div></button></div>
@@ -2072,12 +2074,14 @@ const CREDITS={
   {role:'기술 지원',name:'위키쵸',note:'가로 화면과 양손 엄지는 이 사람의 한마디에서 나왔다'},
   {role:'크리에이티브 어드바이저',name:'도탁스',note:'재미있는 생각은 대개 이 사람에게서 나왔다'},
   {role:'특별 출연',name:'느메바',note:'대장장이 느메바 역 · 망치는 빗나간 적이 없다'}],
- tools:{head:'만드는 데 쓴 도구',rows:[['코드와 기획','Claude'],['그림','ChatGPT']]},
+ tools:{head:'만드는 데 쓴 도구',rows:[['코드와 기획','Claude'],['그림','ChatGPT']],font:'글꼴 Galmuri © Lee Minseo (quiple) · SIL Open Font License 1.1'},
  thanks:{head:'고마운 사람들',rows:['같이 해 보고 한마디씩 해 준 친구들','그리고 여기까지 온 당신']}
 };
-const CRMAX=28,CRSEC=50;
+const CRMAX=28,CRSEC=50,FONT_LINE='글꼴 Galmuri © Lee Minseo (quiple) · SIL Open Font License 1.1';
 /* 28자를 넘는 줄은 마침표·쉼표·가운뎃점 뒤를 먼저, 아니면 가장 고르게 나눈다 */
-function crWrap(s){if(s.length<=CRMAX)return[s];let bi=-1,bs=1e9;for(let i=1;i<s.length-1;i++){if(s[i]!==' ')continue;const a=s.slice(0,i),b=s.slice(i+1);let v=Math.max(a.length,b.length);if(/[.,·]$/.test(a))v-=4;if(v<bs){bs=v;bi=i}}return bi<0?[s]:[...crWrap(s.slice(0,bi)),...crWrap(s.slice(bi+1))]}
+/* 줄 길이: 한글·빈칸·기호는 한 자, 로마자와 숫자는 좁아서 0.6자로 센다 */
+const crLen=s=>[...s].reduce((n,c)=>n+(/[A-Za-z0-9]/.test(c)?.6:1),0);
+function crWrap(s){if(crLen(s)<=CRMAX)return[s];let bi=-1,bs=1e9;for(let i=1;i<s.length-1;i++){if(s[i]!==' ')continue;const a=s.slice(0,i),b=s.slice(i+1);let v=Math.max(crLen(a),crLen(b));if(/[.,·]$/.test(a))v-=4;if(v<bs){bs=v;bi=i}}return bi<0?[s]:[...crWrap(s.slice(0,bi)),...crWrap(s.slice(bi+1))]}
 const CRL={};
 /* kind: 'full'은 다섯 부분 전부(마지막 두 줄은 e5 장면이 띄운다), 'staff'는 넷째 부분(만든 사람들)만 */
 function crLay(kind){if(CRL[kind])return CRL[kind];const C=CREDITS,it=[],HD='#a99bc0',GD='#f2c14e',WH='#efe6f7',DM='#b9a8cc';let y=0;
@@ -2089,7 +2093,7 @@ function crLay(kind){if(CRL[kind])return CRL[kind];const C=CREDITS,it=[],HD='#a9
   y+=6;T(C.cast.voice[0],8,DM,1);T(C.cast.voice[1],14,WH,26);T(C.cast.all,9,WH,5);for(const l of C.cast.crowd)T(l,8,DM,3);y+=20;T(C.cast.bye,9,WH,80)}
  const staffY=y;T(C.staffHead,8,HD,16);
  for(const p of C.staff){T(p.role,8,GD,1);T(p.name,14,WH,2);T(p.note,8,DM,22)}
- T(C.tools.head,8,GD,5);for(const [a,b] of C.tools.rows){it.push({k:'kv',y,a,b});y+=16}y+=20;
+ T(C.tools.head,8,GD,5);for(const [a,b] of C.tools.rows){it.push({k:'kv',y,a,b});y+=16}if(C.tools.font)T(C.tools.font,8,DM,0);y+=20;
  T(C.thanks.head,8,GD,5);for(const l of C.thanks.rows)T(l,9,WH,3);
  return CRL[kind]={it,staffY,end:y+H+12}}
 const crSp=()=>crLay('full').end/(CRSEC*60);

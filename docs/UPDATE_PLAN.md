@@ -7,7 +7,7 @@
 **P장·L장 패치 목록 (P-11. 파는 준비와 영문판, 2026-12-11에 더함. 순서대로 하고 끝낼 때마다 체크한다)**
 
 - [x] P1 저장을 한 곳으로: 저장·불러오기 한 층, 덮어쓰기 전 한 벌, 설정에서 되돌리기, 지우지 말라는 청 (A-69)
-- [ ] P2 글꼴과 라이선스: 바깥 주소 0, fonts/OFL.txt, LICENSE.md, THIRD_PARTY_NOTICES.md, 설정과 크레딧에 한 줄
+- [x] P2 글꼴과 라이선스: 바깥 주소 0, fonts/OFL.txt, LICENSE.md, THIRD_PARTY_NOTICES.md, 설정과 크레딧에 한 줄 (A-70)
 - [ ] P3 광고 자리: 스위치 하나(기본 off), 탄 사이 한 군데, ?ad=test
 - [ ] P4 인터넷 없이 여는 웹 + itch zip 명령(tools/): 서비스 워커, zip은 바깥 주소 0·상대 경로·50MB 이하·깃허브와 "아이디로 저장" 안 보임
 - [ ] P5 PC 포장(스토브인디용 윈도 판): Electron 껍데기, save.json, 깃허브 액션 윈도 zip, docs/STORE.md. 스토브 SDK(ST1)는 하지 않음

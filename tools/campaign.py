@@ -19,6 +19,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SETX = ''
 
 HOOK = r"""
 window.__ev=s=>eval(s);
@@ -163,6 +164,8 @@ async def one_run(b, url, seed, until, max_min, chunk, log):
     await pg.evaluate("localStorage.clear();localStorage.setItem('throneSwap.ctrl','easy')")
     await pg.reload(); await pg.wait_for_timeout(500)
     await pg.evaluate(f"window.__seed={int(seed)};window.__hold=1")
+    if SETX:
+        await pg.evaluate("(s)=>__ev(s)", SETX)
     t0 = time.time(); last = 0; st = None
     while True:
         st = await pg.evaluate(f"__ev('__C.step({chunk},{until})')")
@@ -188,8 +191,11 @@ async def main():
     ap.add_argument('--chunk', type=int, default=6000, help='한 번에 돌리는 틱 수')
     ap.add_argument('--cliffs', action='store_true', help='낭떠러지와 가시를 켠다')
     ap.add_argument('--par', type=int, default=2, help='동시에 돌리는 완주 수')
+    ap.add_argument('--set', default='', help='시작 전에 게임 안에서 실행할 짧은 식(손잡이 시험용), 예: "RBK=3;TRT=.1"')
     ap.add_argument('--out', default=os.path.join(ROOT, 'tools', 'out', 'campaign.json'))
     a = ap.parse_args()
+    global SETX
+    SETX = a.set
     from playwright.async_api import async_playwright
     d = tempfile.mkdtemp(prefix='throne-bot-')
     build_page(a.page, os.path.join(d, 'index.html'), safe=not a.cliffs)

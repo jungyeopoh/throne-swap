@@ -12,7 +12,7 @@
 import argparse, io, os, re, sys, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TOP = ['index.html', 'sw.js', 'manifest.webmanifest', 'favicon.ico', 'thumb.png', 'LICENSE.md', 'THIRD_PARTY_NOTICES.md']
+TOP = ['index.html', 'sw.js', 'manifest.webmanifest', 'manifest.en.webmanifest', 'favicon.ico', 'thumb.png', 'LICENSE.md', 'THIRD_PARTY_NOTICES.md']
 DIRS = ['art', 'fonts']
 SKIP = re.compile(r'(^|/)(_orig|\.git|__pycache__)(/|$)|\.DS_Store$')
 CODE = re.compile(r'\.(html|js|css|json|webmanifest)$')

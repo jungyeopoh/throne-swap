@@ -84,7 +84,7 @@ window.__api={botStep:()=>{const p=player;if(mode!=='play')return;K.l=K.r=0;
 
 def build_page(src, dst, safe=True):
     s = open(src, encoding='utf-8').read()
-    anchor = "buildBG();side=SIDE[S.role];frHash();title();"
+    anchor = "buildBG();side=SIDE[S.role];frHash();"
     assert anchor in s, '게임의 시작 줄을 찾지 못했다'
     if safe:
         s = s.replace(" L=x;gr(L,L+ARENA+120);", " L=x;gr(L,L+ARENA+120);if(window.__safe){spikes=[];solids.push({x:-100,y:GY,w:L+ARENA+400,h:40})}", 1)
@@ -164,7 +164,7 @@ async def one_run(b, url, seed, until, max_min, chunk, log):
     pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
     pg.on('console', lambda m: errs.append('console:' + m.text[:200]) if m.type == 'error' else None)
     await pg.goto(url); await pg.wait_for_timeout(300)
-    await pg.evaluate("localStorage.clear();localStorage.setItem('throneSwap.ctrl','easy')")
+    await pg.evaluate("localStorage.clear();localStorage.setItem('throneSwap.ctrl','easy');localStorage.setItem('throneSwap.lang','ko')")
     await pg.reload(); await pg.wait_for_timeout(500)
     await pg.evaluate(f"window.__seed={int(seed)};window.__hold=1")
     if SETX:

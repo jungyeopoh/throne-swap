@@ -11,7 +11,7 @@ CrazyGames는 하지 않는다. 스토브 SDK 연동(ST1)은 SDK를 받은 뒤�
 
 ## 1. itch 판(브라우저)
 
-- 만들기: 저장소 맨 위에서 `python3 tools/itch_zip.py` (처음 언어 한국어로 만들려면 `--lang ko`).
+- 만들기: 저장소 맨 위에서 `python3 tools/itch_zip.py` (처음 언어 한국어로 만들려면 `--lang ko`). 처음 켤 때 언어 고르기 화면에서 English가 미리 골라져 있고, 한국어도 고를 수 있다. 설정의 "언어 · Language" 줄에서 언제든 바꾼다.
 - zip 안: 맨 위에 `index.html`, `art/`(`_orig` 뺌), `fonts/`, `sw.js`, `manifest.webmanifest`, `favicon.ico`, `LICENSE.md`, `THIRD_PARTY_NOTICES.md`. `docs/`, `tools/`, `pack/`은 넣지 않는다.
 - 만들 때 스스로 검사한다: 50MB 이하, 파일 1500개 이하, 코드 파일 안에 바깥 주소(http, https)와 `/`로 시작하는 절대 경로가 없을 것. 깃허브 주소와 "아이디로 저장"은 화면에 나오지 않는다.
 - 올릴 때 고를 것: Kind of project = HTML, "This file will be played in the browser"에 체크, 화면 크기 1152×648(작은 화면이면 960×540), "Fullscreen button" 켬, "Mobile friendly" 켬(가로).
@@ -31,7 +31,7 @@ CrazyGames는 하지 않는다. 스토브 SDK 연동(ST1)은 SDK를 받은 뒤�
 - 바깥 주소를 하나도 부르지 않는다(껍데기가 http, https, ws를 모두 막고, 크로뮴의 백그라운드 통신도 끈다). 인터넷 없이 돈다.
 - 광고 자리는 늘 꺼져 있다(`AD.mode='off'`로 굳힘).
 - 창 전체가 게임 화면이다. 위의 제목 줄은 없고, 조작 안내는 타이틀 화면에서만 아래쪽에 겹쳐 보인다. 타이틀의 "진행은 이 PC에 자동 저장돼요"처럼 "이 브라우저"가 "이 PC"로 바뀐다.
-- 처음 언어는 한국어(`window.THRONE_BUILD={store:'stove',lang:'ko'}`, L2에서 쓴다).
+- 처음 언어는 한국어(`window.THRONE_BUILD={store:'stove',lang:'ko'}`). 처음 켤 때 언어 고르기 화면에서 한국어가 미리 골라져 있고, 설정의 "언어 · Language" 줄에서 바꿀 수 있다.
 - 라이선스 파일: `LICENSE.md`, `THIRD_PARTY_NOTICES.md`, `FONT_LICENSE_OFL.txt`(갈무리 글꼴), Electron의 `LICENSE`, 크로뮴의 `LICENSES.chromium.html`이 zip 맨 위에 있다.
 
 ### 세이브

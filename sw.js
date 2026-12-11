@@ -4,7 +4,7 @@
    캐시 이름에 BUILD 번호(등록 주소의 ?v=)를 넣어, 새 버전이 오면 예전 캐시를 지운다. */
 const V = new URL(self.location).searchParams.get('v') || '0';
 const CACHE = 'throne-swap-' + V;
-const CORE = ['./', 'index.html', 'manifest.webmanifest', 'favicon.ico', 'fonts/galmuri.css',
+const CORE = ['./', 'index.html', 'manifest.webmanifest', 'manifest.en.webmanifest', 'favicon.ico', 'fonts/galmuri.css',
   'fonts/Galmuri7.woff2', 'fonts/Galmuri9.woff2', 'fonts/Galmuri11.woff2', 'fonts/Galmuri11-Bold.woff2', 'fonts/Galmuri14.woff2',
   'art/manifest.json'];
 

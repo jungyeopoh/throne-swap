@@ -173,6 +173,9 @@ body.touch .tc.off{visibility:hidden}
 @media(max-width:600px){.skp .bag{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-height:520px){.ov .smith .bag{grid-template-columns:repeat(3,minmax(0,1fr))}.smith .rule{margin:2px 0 4px}.ov .smith .item{padding:4px 4px 6px}
  .ov .box{padding:8px 14px}
+.adbox{position:absolute;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:#555;color:#ddd;font:20px Galmuri11,sans-serif}
+#adbanner{max-width:1152px;margin:6px auto 0;height:60px;display:flex;align-items:center;justify-content:center;background:#555;color:#ddd;font:14px Galmuri11,sans-serif}
+@media (max-height:520px){#adbanner{display:none}}:fullscreen #adbanner,#frame:fullscreen~#adbanner{display:none}
 .ov .row.svbox{display:block}.svbox textarea{width:100%;box-sizing:border-box;font:11px/1.3 monospace;background:#120a1c;color:#d8cbe6;border:1px solid #3a2752;padding:6px;resize:vertical;word-break:break-all}
 /* V8: 휴대폰 가로처럼 낮은 화면에서 "N탄 시작"이 늘 보이게(스크롤해도 아래에 붙어 있다) */
 @media (max-height:520px){.ov .row.stick{position:sticky;bottom:-8px;margin:6px -14px -8px;padding:8px 0;background:var(--panel);border-top:2px solid var(--gold);z-index:2}}.ov .box h2{font-size:20px;font-family:Galmuri9,sans-serif;margin:0 0 2px}.ov .box p{margin:3px 0}.ov .inv .slot{min-height:0;padding:6px 8px}.ov .skp .item{min-height:0;padding:5px 7px}.ov .row{margin-top:6px}.ov .row button{min-height:34px;padding:4px 14px}
@@ -190,7 +193,7 @@ body.touch .tc.off{visibility:hidden}
 <div class="keys"><span><kbd>← →</kbd>이동</span><span><kbd>Space</kbd>점프(용사는 2단)</span><span><kbd>Z</kbd>공격</span><span><kbd>C</kbd><kbd>V</kbd><kbd>F</kbd><kbd>X</kbd> 또는 <kbd>1</kbd>~<kbd>4</kbd> 스킬 칸 1~4</span><span><kbd>Shift</kbd>대시</span><span><kbd>↓</kbd>+점프 발판 내려가기 · 마왕은 공중 ↓+공격 = 내려찍기</span><span><kbd>B</kbd>장비</span><span><kbd>P</kbd>일시정지</span><span><kbd>M</kbd>음악</span><span><kbd>T</kbd>자동 공격 ↔ 수동 공격</span></div>
 
 <script>
-const BUILD={v:75,at:'12월 11일 12:10'};
+const BUILD={v:76,at:'12월 11일 12:12'};
 {
 const W=384,H=216,GY=184,ARENA=384,RS=3;
 const cv=document.getElementById('cv'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
@@ -512,6 +515,16 @@ function clean(o){if(!o||typeof o!=='object')return null;const f=fresh(),n=(v,d,
 /* P1(기획서 P-2): 저장과 불러오기는 이 층 하나를 거친다. 기기 저장(localStorage)에 더해 포장 판이 주는 저장소(window.THRONE_HOST:
    readSave()/writeSave(txt), PC 판의 save.json)가 있으면 둘 다에 쓰고, 켤 때 둘 가운데 ahead()로 고른다.
    다른 세이브로 바꿀 때(계정·가져오기·되돌리기·처음부터)는 바뀌기 전 것을 백업 한 칸(KEY.bak)에 한 벌 남긴다 */
+/* P3(기획서 P-6): 광고 자리. 광고는 붙이지 않았다(P7에서 계정이 생긴 뒤). 기본 off에서는 adBreak가 곧바로 done()을 불러 지금과 한 프레임도 다르지 않다.
+   부르는 곳은 한 군데: 역전 화면에서 "N탄 시작"을 누른 직후. 숫자는 사용자가 정한다. 주소에 ?ad=test면 회색 "광고 자리"가 2초 떴다 사라진다 */
+const AD={mode:'off',every:3,minStage:4,gapSec:180,banner:false,removed:false};
+try{if(/[?&]ad=test(&|$)/.test(location.search))AD.mode='test'}catch(e){}
+const AD_BIG=[10,20,40,50,70,80,90,100];let adLast=0,adN=0,adHold=0;
+function adOk(where){if(AD.mode==='off'||AD.removed||where!=='stage')return false;const d=S.dc||1;if(d<AD.minStage||AD_BIG.includes(d)||AD_BIG.includes(d-1))return false;if(adLast&&Date.now()-adLast<AD.gapSec*1000)return false;adN++;return adN%AD.every===0}
+function adBreak(where,done){if(!adOk(where))return done();adLast=Date.now();try{if(typeof AC!=='undefined'&&AC&&AC.state==='running')AC.suspend()}catch(e){}
+ const fr=document.getElementById('frame'),d=document.createElement('div');d.className='adbox';d.textContent='광고 자리';if(fr)fr.appendChild(d);
+ setTimeout(()=>{d.remove();try{if(typeof AC!=='undefined'&&AC&&!musicOff)AC.resume()}catch(e){}adHold=performance.now()+500;done()},AD.mode==='test'?2000:2000)}
+function adBanner(){if(!(AD.banner||AD.mode==='test')||AD.removed||document.getElementById('adbanner'))return;const fr=document.getElementById('frame');if(!fr)return;const d=document.createElement('div');d.id='adbanner';d.textContent='배너 자리';fr.insertAdjacentElement('afterend',d)}
 const SVL={
  host:()=>{try{return window.THRONE_HOST&&typeof window.THRONE_HOST.writeSave==='function'?window.THRONE_HOST:null}catch(e){return null}},
  readLocal(){try{return localStorage.getItem(KEY)}catch(e){return null}},
@@ -2270,7 +2283,7 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(a==='sv-undo'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='정말 되돌릴까요? (지금 세이브가 백업 칸으로 가요)';return}const o=SVL.bakInfo(),t=o&&SVL.parse(o.s);if(t){SVL.replace(t,'undo');save();acMsg=`바꾸기 전 세이브로 되돌렸어요 · ${S.dc||1}탄 · 환생 ${S.rb.n}회. 방금까지의 세이브는 백업 칸에 있어요.`}return title()}if(a==='rebirth')return rbPanel('title');if(a==='rebirth-d')return rbPanel('dead');if(a==='rb-back'){if(rbFrom==='dead')return die(1);return title()}
  if(a==='rb-go'){if(!rbGain())return;if(b.dataset.sure)return doRebirth();b.dataset.sure=1;b.textContent='정말 환생할까요? (능력치·장비·골드 초기화)';return}
  if(a==='salv-weak'&&mode==='inv'){salvage(weak());return invPanel()}if(a==='best-eq'&&mode==='inv'){bestEq();return invPanel()}if(a==='smith-close')return closeSmith();if(a==='inv-close')return toggleInv();if((a==='oft-p'||a==='oft-n')&&mode==='inv'){const own=S.oft.own,i=own.indexOf(oftOf(role)),j=(i+(a==='oft-n'?1:own.length-1))%own.length;S.oft.w[role]=own[j];save();return invPanel()}if(a==='inv-open')return toggleInv();
- if(a==='start'){if(!ctrl){setCtrl('easy');toasts.push({t:260,s:'쉬운 조작으로 시작해요',d:'움직이기만 하면 알아서 싸워요 · 일시정지 → 조작에서 바꿀 수 있어요'})}startCycle()}else if(a==='title'){SURV=null;title()}else if(a==='resume')togglePause();
+ if(a==='start'){if(!ctrl){setCtrl('easy');toasts.push({t:260,s:'쉬운 조작으로 시작해요',d:'움직이기만 하면 알아서 싸워요 · 일시정지 → 조작에서 바꿀 수 있어요'})}if(mode==='swap'&&AD.mode!=='off')return adBreak('stage',startCycle);startCycle()}else if(a==='title'){SURV=null;title()}else if(a==='resume')togglePause();
  else if(a==='reset'){if(b.dataset.sure){SVL.replace(fresh(),'reset');pendingRemote=null;save();title()}else{b.dataset.sure=1;b.textContent='정말 초기화할까요?'}}
  else if(a==='login')loginPanel();else if(a==='login-go')doLogin(false);else if(a==='create-go')doLogin(true);
  else if(a==='logout'){acct=null;pendingRemote=null;try{localStorage.removeItem(AKEY)}catch(e){}acMsg='로그아웃했어요. 진행은 이 브라우저에 남아 있어요.';title()}
@@ -2310,7 +2323,7 @@ function update(){
  if(banner&&banner.t>0)banner.t--;if(sectTag&&sectTag.t>0)sectTag.t--;if(newSk&&!(banner&&banner.t>0)){if(!(sectTag&&sectTag.t>0)){sectTag={t:200,s:newSk.s,d:newSk.d};sfx(880,.2,'triangle',.05,300);newSk=null}}if(wobble>0)wobble--;
 }
 let mLast='',mT=0;
-function tick(){t++;if(mode!==mLast){mLast=mode;mT=t}tTick();
+function tick(){t++;if(mode!==mLast){mLast=mode;mT=t}tTick();if(adHold&&performance.now()<adHold){for(const k in P)P[k]=0;for(const k in K)K[k]=0}
  if(P.p&&(mode==='play'||mode==='pause'))togglePause();
  if(P.e&&mode!=='lvl'&&mode!=='talk'){const b=ov.querySelector('[data-primary]');if(b)b.click()}
  if(P.b&&(mode==='play'||mode==='inv'))toggleInv();
@@ -2577,7 +2590,7 @@ let last=performance.now(),acc=0;
 let lastErr='',errT=0;function noteErr(e){if(!lastErr)lastErr=(String(e&&e.message||e)+' @'+String(e&&e.stack||'').split('\n').slice(1,2).join('').trim().replace(/^at /,'').replace(/https?:\/\/[^ )]*\//,'')).slice(0,110);errT=900;try{console.error(e)}catch(_){}}
 function frame(now){acc+=Math.min(100,now-last);last=now;try{while(acc>=1000/60){tick();acc-=1000/60}}catch(e){acc=0;noteErr(e)}try{render();if(errT>0){errT--;g.setTransform(RS,0,0,RS,0,0);g.fillStyle='#000c';g.fillRect(0,H-13,W,13);txt('오류: '+lastErr.slice(0,68),3,H-12,'#ff8aa0',9)}}catch(e){noteErr(e)}requestAnimationFrame(frame)}
 try{for(const f of['8px Galmuri7','10px Galmuri9','12px Galmuri11','15px Galmuri14'])document.fonts.load(f)}catch(e){}
-padMode();tInit();addEventListener('resize',()=>{document.body.classList.toggle('touch',isTouch());tApply()});buildBG();side=SIDE[S.role];frHash();title();addEventListener('hashchange',()=>{frHash();if(mode==='title')title()});requestAnimationFrame(frame);
+padMode();tInit();adBanner();addEventListener('resize',()=>{document.body.classList.toggle('touch',isTouch());tApply()});buildBG();side=SIDE[S.role];frHash();title();addEventListener('hashchange',()=>{frHash();if(mode==='title')title()});requestAnimationFrame(frame);
 }
 </script>
 </body></html>

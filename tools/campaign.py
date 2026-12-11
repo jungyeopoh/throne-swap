@@ -39,6 +39,7 @@ window.__C=(()=>{
  C.fightKind=()=>{if(typeof bossOn!=='undefined'&&bossOn&&boss&&boss.hp>0)return boss.throne?'throne':'boss';if(typeof mid!=='undefined'&&mid&&!mid.dead&&mid.hp>0&&(mid.intro||0)<=0)return 'mid';if(foes.some(f=>f.kp&&!f.dead))return 'kp';return null};
  C.track=()=>{if(mode!=='play')return;if(C.cur&&!C.cur.st&&!pendingLv)C.cur.st=C.snap();const k=C.fightKind();
   if(k&&(!C.fight||C.fight.k!==k)){if(C.fight)C.endFight();C.fight={k,dl:DL(),t0:C.ticks}}else if(!k&&C.fight)C.endFight()};
+ C.fdiag=()=>{const f=C.fight;if(!f)return;const d=C.ticks-f.t0;if(d>0&&d%(60*60)===0&&d>=4*3600&&C.note.length<200){const b=f.k==='boss'||f.k==='throne'?boss:f.k==='mid'?mid:foes.find(q=>q.kp&&!q.dead);if(b)C.note.push({fight:f.k,dl:DL(),min:d/3600,hp:Math.round(b.hp),max:Math.round(b.max),fT:b.fT||0,healN:b.healN||0,sh:!!b.shieldOn,crown:Math.round(b.crownHP||0),ls:b.st?b.st.ls:0,php:Math.round(player.hp),pmax:Math.round(player.max),dx:Math.round(b.x-player.x),dy:Math.round(b.y-player.y),pk:player.k,bk:b.k,inv:b.inv||0})}};
  C.endFight=()=>{const f=C.fight;f.t=C.ticks-f.t0;if(f.t>60)C.fights.push(f);C.fight=null};
  C.ctl=()=>{
   if(cin){cinTap=1}
@@ -57,11 +58,11 @@ window.__C=(()=>{
   if(mode==='ko'||mode==='swapping')return false;
   return C.click('[data-primary]')||C.click('.box button:not([disabled])')};
  C.step=(n,until)=>{for(let q=0;q<n;q++){if(DL()>=until&&mode!=='cut'&&mode!=='play'&&mode!=='ko'){C.done=true;break}
-   C.ctl();if(mode==='play')__api.botStep();tick();C.ticks++;C.track();
+   C.ctl();if(mode==='play')__api.botStep();tick();C.ticks++;C.track();C.fdiag();
    const sig=mode+'|'+DL()+'|'+(player?Math.round(player.x/40):0)+'|'+(player?Math.round(player.hp):0);if(sig===C.sig)C.stuck++;else{C.stuck=0;C.sig=sig}
    if(C.cur&&mode==='play'&&(C.ticks-C.cur.t0)%(60*60*10)===0&&C.ticks>C.cur.t0){C.note.push({long:Math.round((C.ticks-C.cur.t0)/3600),dl:DL(),lock:lock?[Math.round(lock.lo),Math.round(lock.hi)]:null,L:Math.round(L),foes:foes.filter(f=>!f.dead).slice(0,10).map(f=>[f.k,Math.round(f.x),Math.round(f.y),Math.round(f.hp),!!f.act,f.kp||'',f.sleep?1:0]),zones:zones.filter(z=>!z.done).slice(0,4).map(z=>[z.k,Math.round(z.x)]),mid:typeof mid!=='undefined'&&mid?[mid.k,Math.round(mid.x),Math.round(mid.hp),mid.dead?1:0]:null,boss:bossOn&&boss?[boss.k,Math.round(boss.hp)]:null,px:[Math.round(player.x),Math.round(player.y),Math.round(player.hp)]})}
    if(C.stuck>60*60*4){C.note.push({stuck:sig,ov:(ov.innerText||'').slice(0,200),t:C.ticks,lock:lock?[Math.round(lock.lo),Math.round(lock.hi)]:null,foes:foes.filter(f=>!f.dead).slice(0,8).map(f=>[f.k,Math.round(f.x),Math.round(f.y),Math.round(f.hp),!!f.act,f.kp||'',f.sleep?1:0]),mid:typeof mid!=='undefined'&&mid?[mid.k,Math.round(mid.x),Math.round(mid.hp)]:null,boss:bossOn&&boss?[boss.k,Math.round(boss.hp)]:null,px:player?[Math.round(player.x),Math.round(player.y)]:null});C.stuck=0;if(mode==='play'&&player){player.hp=0;try{die()}catch(e){}}}}
-  return {t:C.ticks,dl:DL(),rb:S.rb.n,mode,dmax:S.dmax||0,pts:S.rb.pts,done:C.done}};
+  return {t:C.ticks,dl:DL(),rb:S.rb.n,mode,dmax:S.dmax||0,pts:S.rb.pts,done:C.done,mem:performance.memory?Math.round(performance.memory.usedJSHeapSize/1e6):0,n:[foes.length,shots.length,parts.length,nums.length,items.length,fx.length]}};
  return C})();
 """
 
@@ -169,7 +170,7 @@ async def one_run(b, url, seed, until, max_min, chunk, log):
             break
         if time.time() - last > 30:
             last = time.time()
-            log(f"  seed {seed}: {st['t']/3600:.0f}분 · {st['dl']}탄 · 환생 {st['rb']} · 가장 깊이 {st['dmax']} · ({time.time()-t0:.0f}초)")
+            log(f"  seed {seed}: {st['t']/3600:.0f}분 · {st['dl']}탄 · 환생 {st['rb']} · 가장 깊이 {st['dmax']} · 메모리 {st.get('mem')}MB {st.get('n')} · ({time.time()-t0:.0f}초)")
     data = await pg.evaluate("__ev('(__C.fight&&__C.fights.push({...__C.fight,t:__C.ticks-__C.fight.t0,open:1}),JSON.stringify({att:__C.att,lives:__C.lives,fights:__C.fights,notes:__C.note}))')")
     data = json.loads(data); data['status'] = st; data['errors'] = errs; data['seed'] = seed
     data['wall_s'] = round(time.time() - t0)

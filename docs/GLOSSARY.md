@@ -35,8 +35,8 @@
 | 종지기 벨라 | Bellringer Bella |
 | 달력지기 칼렌 | Calendar Keeper Kalen |
 | 시계지기 노나 | Clock Keeper Nona |
-| 노메바 / 느메바 | Nomeba / Neumeba (?) |
-| 클로드맨, 위키쵸, 도탁스, 느메바 (크레딧) | Claudeman, Wikicho, Dotax, Neumeba (?) |
+| 노메바(술 취한 형) / 느메바(대장장이 동생) | Neumeba / Nomeba (느메바는 친구 닉네임의 영문 표기 Nomeba를 따름, 2026-12-11) |
+| 클로드맨, 위키쵸, 도탁스, 느메바 (크레딧) | Claudeman, Wikicho, Dotax, Nomeba (앞의 셋은 임시) |
 
 ## 낱말
 

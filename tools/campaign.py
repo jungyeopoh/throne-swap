@@ -193,9 +193,13 @@ async def main():
     from playwright.async_api import async_playwright
     d = tempfile.mkdtemp(prefix='throne-bot-')
     build_page(a.page, os.path.join(d, 'index.html'), safe=not a.cliffs)
-    art = os.path.join(os.path.dirname(os.path.abspath(a.page)), 'art')
-    if os.path.isdir(art):
-        os.symlink(art, os.path.join(d, 'art'))
+    base = os.path.dirname(os.path.abspath(a.page))
+    for nm in ('art', 'fonts', 'favicon.ico'):
+        src = os.path.join(base, nm)
+        if not os.path.exists(src):
+            src = os.path.join(ROOT, nm)
+        if os.path.exists(src):
+            os.symlink(src, os.path.join(d, nm))
     srv, port = serve(d)
     url = f'http://127.0.0.1:{port}/index.html'
     log = lambda m: print(m, flush=True)

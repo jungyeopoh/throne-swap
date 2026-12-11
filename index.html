@@ -186,7 +186,7 @@ body.touch .tc.off{visibility:hidden}
 <div class="keys"><span><kbd>← →</kbd>이동</span><span><kbd>Space</kbd>점프(용사는 2단)</span><span><kbd>Z</kbd>공격</span><span><kbd>C</kbd><kbd>V</kbd><kbd>F</kbd><kbd>X</kbd> 또는 <kbd>1</kbd>~<kbd>4</kbd> 스킬 칸 1~4</span><span><kbd>Shift</kbd>대시</span><span><kbd>↓</kbd>+점프 발판 내려가기 · 마왕은 공중 ↓+공격 = 내려찍기</span><span><kbd>B</kbd>장비</span><span><kbd>P</kbd>일시정지</span><span><kbd>M</kbd>음악</span><span><kbd>T</kbd>자동 공격 ↔ 수동 공격</span></div>
 
 <script>
-const BUILD={v:65,at:'12월 10일 16:28'};
+const BUILD={v:66,at:'12월 11일 09:26'};
 {
 const W=384,H=216,GY=184,ARENA=384,RS=3;
 const cv=document.getElementById('cv'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
@@ -899,7 +899,7 @@ function setPanel(){ctlOpen='title';mode='title';ov.innerHTML=`<div class="box i
  <div class="row"><button class="alt" data-a="music">${musicOff?'음악 켜기':'음악 끄기'} (M)</button>${fsOk()?'<button class="alt" data-a="full">전체 화면</button>':''}</div>
  ${hosted()?`<h3>저장</h3><div class="row">${acct?`<span class="acct">계정 <b>${esc(acct.name)}</b> · ${cloudState==='load'?'불러오는 중…':cloudState==='err'?'저장 실패, 다시 시도 중':DB?'연결됨':'연결 대기'}</span><button class="alt" data-a="logout">로그아웃</button>`:'<button class="alt" data-a="login">아이디로 저장하기 · 다른 컴퓨터에서 이어하기</button>'}</div>`:''}
  ${S.cycle>1||S.rb.n?'<h3>처음부터</h3><div class="row"><button class="alt" data-a="reset">처음부터 다시 (모든 기록이 지워져요)</button></div>':''}
- <div class="row"><button data-a="title" data-primary>돌아가기</button></div></div>`}
+ <div class="row"><button class="alt" data-a="cred-staff">만든 사람들</button><button data-a="title" data-primary>돌아가기</button></div></div>`}
 function chPanel(){ctlOpen=null;mode='title';const sv=S.surv[S.role];ov.innerHTML=`<div class="box inv"><h2>도전</h2><p class="small">본편과 따로 하는 판이에요. 본편의 루프·레벨·장비는 바뀌지 않아요.</p>
  <div class="bag">${S.st.ending?'<button class="item" disabled><div class="it"><small>하드 · 엔딩을 본 세이브</small><b>더 긴 하루</b><span>준비 중</span></div></button>':''}<button class="item" data-a="surv" ${survOk()?'':'disabled'}><div class="it"><small>무한 매복 · ${CH[S.role].name}</small><b class="amber">평지 한 화면에서 몰려오는 적을 버틴다</b><span>${survOk()?(sv.w?`최고 웨이브 ${sv.w}`:'아직 기록 없음'):'루프 1을 깨면 열려요'}</span></div></button>
  <button class="item" data-a="fr-open" ${frOk()?'':'disabled'}><div class="it"><small>보스 코드</small><b class="amber">친구의 캐릭터가 보스로 나온다</b><span>${frOk()?`코드 만들기·넣기 · 오늘 보상 ${frRec().n}/3`:'루프 2를 깨면 열려요'}</span></div></button></div>
@@ -1536,8 +1536,9 @@ function throneStep(b){if(b.intro>0){b.intro--;return}
  const px=player.x;for(let i=0;i<5;i++){const x=clamp(px+(i-2)*38+(R()-.5)*10,L+20,L+ARENA-20);tels.push({x,t:60,c:'#ffd75e',w:16,fn:()=>shots.push({x,y:GY-200,vx:0,vy:0,r:7,dm:b.st.atk*.9,team:'b',life:200,kind:'meteor',delay:1,hit:new Set(),pierce:1,own:b})})}b.tcd=150}
 function throneEnd(){boss.hp=0;shots=shots.filter(q=>q.team==='p');tels=[];for(const f of foes)if(f.throneKp){f.dead=true;burst(f.x,f.y-f.h/2,'#ffd75e',12)}addGold(200+20*DL(),boss.x,boss.y-80);mode='end100';hitstop=0;
  ov.innerHTML=`<div class="box"><h2>왕좌가 멈춘다</h2><p>노메바가 가슴에서 「끝」을 꺼내 던진다.<br>느메바가 받아 들고, 망치를 든다.</p><div class="row"><button class="end100" data-a="end100">끝</button></div></div>`}
-function end100(){ov.innerHTML='';S.st.f100=1;S.st.ending=1;S.st.end=2;save();achCheck();
- cutSeq(['e1','e2','e3','e4','e4b','e5'].map(scnSeg),()=>{const nw=oftGet('c3');doSwap();if(nw)sectTag={t:240,s:'차림이 열렸다 · 왕의 예복',d:'일시정지 → 장비에서 고를 수 있다.'}})}
+function end100(){const first=!S.st.f100&&!S.st.ending;ov.innerHTML='';S.st.f100=1;S.st.ending=1;S.st.end=2;save();achCheck();
+ /* C1: 처음 깬 세이브에만 e4b와 e5 사이에 크레딧(이미 엔딩을 본 세이브는 도감·설정에서 본다) */
+ cutSeq([...['e1','e2','e3','e4','e4b'].map(scnSeg),...(first?[{cred:'full'}]:[]),scnSeg('e5')],()=>{const nw=oftGet('c3');doSwap();if(nw)sectTag={t:240,s:'차림이 열렸다 · 왕의 예복',d:'일시정지 → 장비에서 고를 수 있다.'}})}
 /* ---------- 보스 ---------- */
 function startBoss(){if(DL()===100&&!DAILY&&!FRIEND&&!SURV)return startThrone();dexAdd('h',OPP[role]);
  bossOn=true;playBGM('boss');lock={lo:L,hi:L+ARENA};for(const f of foes)if(!f.dead&&f.x<L+40){f.dead=true;burst(f.x,f.y-6,'#ffffff',6)}foes=[];shots=shots.filter(s=>s.team==='p');
@@ -1824,7 +1825,7 @@ function dexPanel(tab){if(tab)dexTab=tab;const X=S.dex,row=(on,n,d,sm)=>`<div cl
  if(dexTab==='i')body=['hero','lord'].flatMap(k=>SLOTK.flatMap(sl=>[0,1,2,3].map(r=>row(X.i.includes(`${k}_${sl}_${r}`),INAME[k][sl][r],ILORE[k][sl][r],`${k==='hero'?'용사':'마왕'} · ${SLN[sl]} · ${RAR[r].n}`)))).join('');
  if(dexTab==='c')body=UP.map((u,i)=>u.hide?'':row(X.c.includes(String(i)),u.n,`${u.d} — ${u.fl}`,u.who?(u.who==='hero'?'루멘 전용':'녹스 전용'):'공용')).join('');
  if(dexTab==='s')body=['hero','lord'].flatMap(w=>SKALL[w].filter(id=>SK[id]).map(id=>{const st=S.skx.star[w][id]||0;return row(X.s.includes(id),skName(id,st)+stars(st),`${SK[id].d} — ${SK[id].fl}`,w==='hero'?'루멘':'녹스')})).join('');
- if(dexTab==='h')body=Object.entries(HCH).filter(([k])=>!N4.includes(k)||has4()||X.h.includes(k)).map(([k,[n,d]])=>{const tk=TKSK[k],G=GIFT[k];const pp=KEEP6.includes(k)?picPool(k):[],pr=picRec(k),pics=pp.length?`<div class="pics">${pp.map(q=>{const f=ART.man.portraits[k+'_s'+q];return pr.s.includes(q)?`<button class="picb" data-a="pic-big" data-src="art/${f}"><img src="art/${f}" alt=""></button>`:'<i class="q">?</i>'}).join('')}<small>그림 ${pp.filter(q=>pr.s.includes(q)).length} / ${pp.length}</small></div>`:'';return row(X.h.includes(k),n,tk?`${d}<br>재주: ${tk} · 만난 횟수 ${S.met[k]||0}${G&&S.st[G[0]]?` · 전언: ${G[1]}`:''}${pics}`:d,tk?(TKS.hero.includes(k)?'문턱지기 · 심연':'문턱지기 · 왕국'):'')}).join('')+(()=>{const seen=PASTSC.filter(q=>q[2]());return`<h3 class="pasth">지나온 장면 ${seen.length}/${PASTSC.length}</h3>`+(seen.length?seen.map(([id,n])=>`<button class="item pastsc" data-a="scn-re" data-id="${id}"><div class="it"><small>${id}탄</small><b class="amber">${n}</b><span>다시 보기</span></div></button>`).join(''):'<p class="small">문턱 탄의 큰 장면을 보면 여기에 남는다.</p>')})();
+ if(dexTab==='h')body=Object.entries(HCH).filter(([k])=>!N4.includes(k)||has4()||X.h.includes(k)).map(([k,[n,d]])=>{const tk=TKSK[k],G=GIFT[k];const pp=KEEP6.includes(k)?picPool(k):[],pr=picRec(k),pics=pp.length?`<div class="pics">${pp.map(q=>{const f=ART.man.portraits[k+'_s'+q];return pr.s.includes(q)?`<button class="picb" data-a="pic-big" data-src="art/${f}"><img src="art/${f}" alt=""></button>`:'<i class="q">?</i>'}).join('')}<small>그림 ${pp.filter(q=>pr.s.includes(q)).length} / ${pp.length}</small></div>`:'';return row(X.h.includes(k),n,tk?`${d}<br>재주: ${tk} · 만난 횟수 ${S.met[k]||0}${G&&S.st[G[0]]?` · 전언: ${G[1]}`:''}${pics}`:d,tk?(TKS.hero.includes(k)?'문턱지기 · 심연':'문턱지기 · 왕국'):'')}).join('')+(()=>{const seen=PASTSC.filter(q=>q[2]());return`<h3 class="pasth">지나온 장면 ${seen.length}/${PASTSC.length}</h3>`+(seen.length?seen.map(([id,n])=>`<button class="item pastsc" data-a="scn-re" data-id="${id}"><div class="it"><small>${id}탄</small><b class="amber">${n}</b><span>다시 보기</span></div></button>`).join(''):'<p class="small">문턱 탄의 큰 장면을 보면 여기에 남는다.</p>')+(S.st.f100||S.st.ending?'<button class="item pastsc" data-a="cred-re"><div class="it"><small>100탄 뒤</small><b class="amber">엔딩 크레딧</b><span>다시 보기</span></div></button>':'')})();
  if(dexTab==='g')body=['abyss','realm'].flatMap(sd=>SKS.map(k=>row(X.g.includes(sd+'_'+k),SN[sd][k],SD[sd][k]||'',sd==='abyss'?'밤의 심연 녹티스':'낮의 왕국 루미나'))).join('');
  ov.innerHTML=`<div class="box inv"><h2>도감 · 업적</h2><div class="row tabs">${tabs.map(([k,n,c])=>`<button class="${dexTab===k?'':'alt'} sw" data-tab="${k}">${n} ${c}</button>`).join('')}</div><div class="bag dex">${body}</div><div class="row"><button class="alt" data-a="dex-back" data-primary>돌아가기</button></div></div>`;ov.scrollTop=0}
 /* ---------- 컷신: 기억 조각, 진엔딩 (10장) ---------- */
@@ -1967,8 +1968,85 @@ let bubPend={};
 /* 대화를 끝냈을 때의 일(멈추든 말풍선이든 같다) */
 function talkFin(k,af,k2){S.met[k]++;if(k2){S.met[k2]++;save();skUnlock('잊었던 재주가 돌아왔다');return tkAfter2(k2,k)}if(af){S.st[AFFK[k]]++;const G=GIFT[k];if(af===8&&G&&!S.st[G[0]]){S.st[G[0]]=1;newSk={s:G[3],d:G[2]}}}save();skUnlock('잊었던 재주가 돌아왔다');tkAfter(k)}
 /* 장면 여러 개를 이어서. {hold:프레임}은 검은 화면 쉼. 건너뛰기는 끝까지 한 번에 */
-function cutSeq(segs,after){let i=0;const nxt=()=>{if(i>=segs.length)return after();const sg=segs[i++];if(sg.hold){mode='cut';ov.innerHTML='';cut={bg:'black',lines:[''],i:0,c:0,after:nxt,t:0,ht:0,hold:sg.hold,tag:sg.tag,all:after,t0:t};return}startCut(sg.bg||'black',sg.lines,nxt,sg.tone,sg.tag,sg.cg,after,sg.duo)};nxt()}
-function sceneSkip(){if(mode==='talk'&&talk){if(t-(talk.t0||0)<24)return;talk.i=talk.lines.length-1;talk.c=1e9;talk.t0=-99;talkNext()}else if(mode==='cut'&&cut){if(t-(cut.t0||0)<24)return;const f=cut.all||cut.after;cut=null;f()}}
+function cutSeq(segs,after){let i=0;const nxt=()=>{if(i>=segs.length)return after();const sg=segs[i++];if(sg.cred)return startCred(sg.cred,nxt);if(sg.hold){mode='cut';ov.innerHTML='';cut={bg:'black',lines:[''],i:0,c:0,after:nxt,t:0,ht:0,hold:sg.hold,tag:sg.tag,all:after,t0:t};return}startCut(sg.bg||'black',sg.lines,nxt,sg.tone,sg.tag,sg.cg,after,sg.duo)};nxt()}
+/* ---------- C1 엔딩 크레딧 (기획서 C장) ----------
+   ★ 크레딧의 글은 이 표 하나에만 있다. 이름이나 한마디를 바꿀 때는 여기만 고치면 된다.
+     사람이 늘면 staff에 한 줄 더한다({role:맡은 일, name:이름, note:한마디}).
+   한 줄이 28자를 넘으면 화면에서만 두 줄로 나눠 보여 준다(글자는 그대로). */
+const CREDITS={
+ title:['역전의 왕좌','THRONE SWAP'],
+ story:{head:'지나온 이야기',acts:[
+  ['1막 원수','용사는 마왕을 베었고, 마왕의 몸에서 눈을 떴다.'],
+  ['2막 곁','지난번의 나는 혼자가 아니었다.'],
+  ['3막 무리','건너편의 무리가 저쪽의 내 곁에 모였다.'],
+  ['4막 한 손','저쪽 손에서 내 재주가 나왔다. 둘은 한 사람이었다.'],
+  ['5막 검을 거두다','알고도 싸웠다. 닿으면 되감기니까.'],
+  ['6막 왕관','적은 저쪽의 내가 아니라 왕관이었다.'],
+  ['7막 장인들','형제가 처음으로 같은 자리에 섰다.'],
+  ['8막 문턱','황혼과 새벽이 제 이름을 알았다.'],
+  ['9막 끝나지 않는 낮','의자의 거래를 거절했다. "둘이 간다."'],
+  ['10막 끝','망치가 한 번에 맞았다. 저녁이 왔다.']],
+  last:'백 번의 하루가, 하루가 되었다.'},
+ cast:{head:'출연',pairs:[ /* [맡은 이름, 이름, 초상 열쇠] 왼쪽 · 오른쪽 */
+  [['낮의 반쪽','루멘','hero'],['밤의 반쪽','녹스','lord']],
+  [['황혼','미라','mira'],['새벽','아이리스','iris']],
+  [['켜는 사람','베스퍼','vesper'],['끄는 사람','알바','alba']],
+  [['재우는 사람','네니아','nenia'],['깨우는 사람','벨라','bella']],
+  [['넘기는 사람','칼렌','kalen'],['맞추는 사람','노나','nona']],
+  [['의자를 지은 사람','노메바','nomeba'],['쇠를 두드린 사람','느메바','nmeba']]],
+  voice:['목소리','왕좌'],
+  all:'그리고 지쳐 있던 모든 이들',
+  crowd:['응어리 · 밤날개 · 불씨 임프 · 껍데기 응어리 · 부푼 응어리','불면 창병 · 전령매 · 졸린 궁병 · 방패병 · 기름통 병사','왕관지기 여섯'],
+  bye:'오늘은 푹 자기를.'},
+ staffHead:'만든 사람들',
+ staff:[
+  {role:'총괄 프로듀서',name:'클로드맨',note:'끝까지 "하나만 더"를 외친 사람'},
+  {role:'기술 지원',name:'위키쵸',note:'가로 화면과 양손 엄지는 이 사람의 한마디에서 나왔다'},
+  {role:'크리에이티브 어드바이저',name:'도탁스',note:'재미있는 생각은 대개 이 사람에게서 나왔다'},
+  {role:'특별 출연',name:'느메바',note:'대장장이 느메바 역 · 망치는 빗나간 적이 없다'}],
+ tools:{head:'만드는 데 쓴 도구',rows:[['코드와 기획','Claude'],['그림','ChatGPT']]},
+ thanks:{head:'고마운 사람들',rows:['같이 해 보고 한마디씩 해 준 친구들','그리고 여기까지 온 당신']}
+};
+const CRMAX=28,CRSEC=50;
+/* 28자를 넘는 줄은 마침표·쉼표·가운뎃점 뒤를 먼저, 아니면 가장 고르게 나눈다 */
+function crWrap(s){if(s.length<=CRMAX)return[s];let bi=-1,bs=1e9;for(let i=1;i<s.length-1;i++){if(s[i]!==' ')continue;const a=s.slice(0,i),b=s.slice(i+1);let v=Math.max(a.length,b.length);if(/[.,·]$/.test(a))v-=4;if(v<bs){bs=v;bi=i}}return bi<0?[s]:[...crWrap(s.slice(0,bi)),...crWrap(s.slice(bi+1))]}
+const CRL={};
+/* kind: 'full'은 다섯 부분 전부(마지막 두 줄은 e5 장면이 띄운다), 'staff'는 넷째 부분(만든 사람들)만 */
+function crLay(kind){if(CRL[kind])return CRL[kind];const C=CREDITS,it=[],HD='#a99bc0',GD='#f2c14e',WH='#efe6f7',DM='#b9a8cc';let y=0;
+ const T=(s,z,c,gap=0)=>{for(const l of crWrap(s)){it.push({k:'t',y,s:l,z,c});y+=z>=14?18:z>=11?15:z>=9?12:11}y+=gap};
+ if(kind==='full'){
+  T(C.title[0],14,GD,4);T(C.title[1],9,WH,70);
+  T(C.story.head,8,HD,12);for(const [a,b] of C.story.acts){T(a,9,GD,1);T(b,9,WH,12)}y+=10;T(C.story.last,12,WH,80);
+  T(C.cast.head,8,HD,16);for(const [l,r] of C.cast.pairs){it.push({k:'p',y,l,r});y+=64}
+  y+=6;T(C.cast.voice[0],8,DM,1);T(C.cast.voice[1],14,WH,26);T(C.cast.all,9,WH,5);for(const l of C.cast.crowd)T(l,8,DM,3);y+=20;T(C.cast.bye,9,WH,80)}
+ const staffY=y;T(C.staffHead,8,HD,16);
+ for(const p of C.staff){T(p.role,8,GD,1);T(p.name,14,WH,2);T(p.note,8,DM,22)}
+ T(C.tools.head,8,GD,5);for(const [a,b] of C.tools.rows){it.push({k:'kv',y,a,b});y+=16}y+=20;
+ T(C.thanks.head,8,GD,5);for(const l of C.thanks.rows)T(l,9,WH,3);
+ return CRL[kind]={it,staffY,end:y+H+12}}
+const crSp=()=>crLay('full').end/(CRSEC*60);
+let credPtr=0;
+addEventListener('pointerdown',()=>{if(mode==='cut'&&cut&&cut.cred)credPtr=1},true);addEventListener('pointerup',()=>{credPtr=0},true);addEventListener('pointercancel',()=>{credPtr=0},true);
+function startCred(kind,after){mode='cut';ov.innerHTML='';cut={cred:kind,L:crLay(kind),lines:[''],i:0,c:0,after,t:0,t0:t,cy:0,ct:0,done:0,fast:0};credPtr=0;playBGM('title')}
+/* 누르고 있으면 세 배. 다 올라가면 1초 쉬고 다음(e5). 건너뛰기는 2초 뒤부터 */
+function credTick(){const c=cut;c.ct++;if(c.done){if(++c.done>60){const f=c.after;cut=null;f()}return}
+ c.fast=!!(credPtr||K.a||K.j||K.e);c.cy+=crSp()*(c.fast?3:1);if(P.p)credSkip();else if(c.cy>=c.L.end)c.done=1}
+function credSkip(){if(!cut||!cut.cred||cut.ct<120)return;const f=cut.after;cut=null;f()}
+function drawCred(){const c=cut,L=c.L,full=c.cred==='full',GD='#f2c14e',WH='#efe6f7',LT='#d8cbe6';g.fillStyle='#000';g.fillRect(0,0,W,H);
+ if(full){const CG=cgImg('cg_100_dusk');if(CG&&CG.naturalWidth){const iw=CG.naturalWidth,ih=CG.naturalHeight,sh=Math.min(ih,iw*9/16);g.save();g.imageSmoothingEnabled=true;g.drawImage(CG,0,(ih-sh)/2,iw,sh,0,0,W,H);g.restore()}else duskBG();
+  g.fillStyle=`rgba(0,0,0,${.6+.4*clamp((c.cy-L.staffY)/240,0,1)})`;g.fillRect(0,0,W,H)}
+ const top=H-c.cy;
+ /* 셋째 부분의 초상: 그 줄이 가운데를 지날 때만, 화면 양 끝 25% 안에(그림이 없는 사람은 글만) */
+ if(full)for(const q of L.it){if(q.k!=='p')continue;const sy=q.y+top+14,d=sy-H/2;if(Math.abs(d)>=44)continue;let a=1-Math.abs(d)/44;a=a*a*(3-2*a);
+  [[q.l,-1,W*.125],[q.r,1,W-W*.125]].forEach(([e,sd,cx])=>{const im=ptPic(e[2],'base');if(!im||!im.naturalWidth)return;const ph=Math.min(140,Math.floor((W*.25-4)*im.naturalHeight/im.naturalWidth));ptDraw(e[2],'base',sd,true,{img:im,cx,ph,kph:ph,kpb:Math.round(H/2+ph/2+d*.25),alpha:a})})}
+ for(const q of L.it){const sy=Math.round(q.y+top);if(sy<-24||sy>H+4)continue;
+  if(q.k==='t')txt(q.s,W/2,sy,q.c,q.z,'center');
+  else if(q.k==='p')[[q.l,W/2-50],[q.r,W/2+50]].forEach(([e,cx])=>{txt(e[0],cx,sy,LT,8,'center');txt(e[1],cx,sy+11,WH,14,'center')});
+  else if(q.k==='kv'){g.font=TXF(8);const wa=g.measureText(q.a).width;g.font=TXF(11);const wb=g.measureText(q.b).width,x0=Math.round(W/2-(wa+8+wb)/2);txt(q.a,x0,sy+3,GD,8,'left');txt(q.b,x0+wa+8,sy,WH,11,'left')}}
+ const fi=Math.min(1,c.ct/40);if(fi<1){g.fillStyle=`rgba(0,0,0,${1-fi})`;g.fillRect(0,0,W,H)}
+ if(c.ct>=120&&!c.done)drawSkip()}
+function duskBG(){const B=ART.bg.realm;if(B&&B[0]){B.forEach(im=>{if(im){const sw=Math.min(im.width,W*3);g.drawImage(im,0,0,sw,im.height,0,0,sw/3,im.height/3)}})}g.globalCompositeOperation='multiply';g.fillStyle='#ff9a5a';g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over';g.fillStyle='#3a145055';g.fillRect(0,0,W,H);g.fillStyle='#2a1a33';g.fillRect(0,GY,W,H-GY)}
+function sceneSkip(){if(mode==='talk'&&talk){if(t-(talk.t0||0)<24)return;talk.i=talk.lines.length-1;talk.c=1e9;talk.t0=-99;talkNext()}else if(mode==='cut'&&cut){if(cut.cred)return credSkip();if(t-(cut.t0||0)<24)return;const f=cut.all||cut.after;cut=null;f()}}
 const SKIPR={x:W-66,y:2,w:64,h:13};
 function drawSkip(){g.fillStyle='#000000aa';g.fillRect(SKIPR.x,SKIPR.y,SKIPR.w,SKIPR.h);txt('건너뛰기 ▶▶',SKIPR.x+SKIPR.w-4,SKIPR.y+2,'#d8cbe6',8,'right')}
 /* 큰 장면의 글 (G-1 "고친 대사"). (글)은 앞머리 없음, '@me'는 지금 몸, '@voice'는 왕좌의 목소리, '@choice'는 하나뿐인 선택지 */
@@ -1991,14 +2069,13 @@ const SCN={
 const scn=(id,after)=>{const q=SCN[id];startCut(q.bg,q.lines,after,q.tone,q.tag,q.cg,null,q.duo)};
 const scnSeg=id=>({...SCN[id]});
 function startCut(bg,lines,after,tone,tag,cg,all,duo){mode='cut';ov.innerHTML='';cut={bg,lines,i:0,c:0,after,tone,t:0,tag,cg,all,duo,t0:t};playBGM('title')}
-function cutNext(){if(!cut||cut.hold||t-(cut.t0||0)<24)return;const l=lineOf(cut.lines[cut.i]).s;if(cut.c<l.length){cut.c=l.length;return}cut.i++;cut.c=0;if(cut.i>=cut.lines.length){const f=cut.after;cut=null;f()}}
-function drawCut(){if(!cut)return;cut.t++;const A=(ART.bg.cut||[])[0];g.fillStyle='#000';g.fillRect(0,0,W,H);if(cut.hold)return;
+function cutNext(){if(!cut||cut.hold||cut.cred||t-(cut.t0||0)<24)return;const l=lineOf(cut.lines[cut.i]).s;if(cut.c<l.length){cut.c=l.length;return}cut.i++;cut.c=0;if(cut.i>=cut.lines.length){const f=cut.after;cut=null;f()}}
+function drawCut(){if(!cut)return;if(cut.cred)return drawCred();cut.t++;const A=(ART.bg.cut||[])[0];g.fillStyle='#000';g.fillRect(0,0,W,H);if(cut.hold)return;
  const CG=cut.cg?cgImg(cut.cg):null;
  if(CG){g.save();g.globalAlpha=Math.min(1,cut.t/30);g.imageSmoothingEnabled=true;g.drawImage(CG,0,0,W,H);g.restore();g.fillStyle='#0a051455';g.fillRect(0,Math.round(H*.64),W,H)}
  else if(cut.bg==='dawn'){const B=ART.bg.realm;if(B&&B[0]){B.forEach(im=>{if(im){const sw=Math.min(im.width,W*3);g.drawImage(im,0,0,sw,im.height,0,0,sw/3,im.height/3)}})}g.globalCompositeOperation='multiply';g.fillStyle='#ffd6ea';g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over';g.fillStyle='#24305a44';g.fillRect(0,0,W,H);g.fillStyle='#2a2440';g.fillRect(0,GY,W,H-GY)}
  else if(cut.bg==='throne'&&A){g.globalAlpha=Math.min(1,cut.t/40);g.drawImage(A,0,0,W,H);g.globalAlpha=1;g.fillStyle=cut.tone===1?'#1a0626b0':'#0a051488';g.fillRect(0,0,W,H)}
- else if(cut.bg==='dusk'){const B=ART.bg.realm;if(B&&B[0]){B.forEach(im=>{if(im){const sw=Math.min(im.width,W*3);g.drawImage(im,0,0,sw,im.height,0,0,sw/3,im.height/3)}})}g.globalCompositeOperation='multiply';g.fillStyle='#ff9a5a';g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over';g.fillStyle='#3a145055';g.fillRect(0,0,W,H);
-  g.fillStyle='#2a1a33';g.fillRect(0,GY,W,H-GY);if(cut.tag==='end'&&cut.duo)for(const [k,x,f] of [['mira',W/2-34,1],['iris',W/2+34,-1]]){g.save();g.translate(x,GY);g.scale(f*1.4,1.4);const fk={t:cut.t,ground:true,vx:0,atk:0,cast:0,slam:0,wind:0,face:1,d:CH[k],h:CH[k].h};if(!sheet(k,fk,'idle'))drawChar(k,fk);g.restore()}}
+ else if(cut.bg==='dusk'){duskBG();if(cut.tag==='end'&&cut.duo)for(const [k,x,f] of [['mira',W/2-34,1],['iris',W/2+34,-1]]){g.save();g.translate(x,GY);g.scale(f*1.4,1.4);const fk={t:cut.t,ground:true,vx:0,atk:0,cast:0,slam:0,wind:0,face:1,d:CH[k],h:CH[k].h};if(!sheet(k,fk,'idle'))drawChar(k,fk);g.restore()}}
  const L0=lineOf(cut.lines[cut.i]),l=L0.s;cut.c=Math.min(l.length,cut.c+.6);const hasMe=cut.lines.some(r=>lineOf(r).w==='me'),anyWho=cut.lines.some(r=>{const w=lineOf(r).w;return w&&w!=='voice'})||cut.lines.some(r=>lineOf(r).w==='voice');
  if(!anyWho&&cut.bg==='black'){txt(l.slice(0,Math.floor(cut.c)),W/2,H/2-6,'#f2c14e',11,'center');if(cut.c>=l.length&&t%40<26)txt('▼',W-22,H-18,'#f2c14e',9)}
  else drawDialog({lines:cut.lines,i:cut.i,c:cut.c,left:hasMe?role:null,tag:cut.tag});drawSkip()}
@@ -2113,7 +2190,7 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.tk!=null)return tkPick(b.dataset.tk);
  const a=b.dataset.a;if(a==='full'){goFull();return}if(a==='end100'&&mode==='end100')return end100();if(a==='ch-cut'&&mode==='choice'){ov.innerHTML='';boss.inv=0;if(!S.st.c50){S.st.c50=1;S.st.c50p=1;save()}return win()}if(a==='ch-spare'&&mode==='choice')return spare();if(a==='idle'){const v=Math.floor(S.idleG||0);if(v>0){S.gold+=v;S.idleG=0;S.cnt.idle++;save();achCheck();acMsg=`네가 없는 동안, 저쪽의 네가 벌어 두었다. (+${v} G)`;sfx(660,.2,'triangle',.05,400)}return title()}
  if(a==='fr-open'){if(frOk())frPanel();return}if(a==='ch-open')return chPanel();if(a==='set-open')return setPanel();if(a==='ctl-open'&&mode==='pause')return ctlPanel();if(a==='ctl-back'&&mode==='pause')return pauseMenu();if(a==='fr-k'){frK=b.dataset.k==='lord'?'lord':'hero';for(const x of ov.querySelectorAll('[data-a=fr-k]'))x.classList.toggle('alt',x.dataset.k!==frK);return}if(a==='fr-copy'||a==='fr-link'){const nk=document.getElementById('frnick'),c=frMake(frK,nk?nk.value:'');copyText(a==='fr-link'?`${GAME_URL}#boss=${c}`:c,document.getElementById('frmsg1'));return}if(a==='fr-go'){const t=document.getElementById('frin'),c=frRead(t?t.value:'');if(!c){const m=document.getElementById('frmsg2');if(m)m.textContent='읽을 수 없는 코드';return}frLast=c;return startFriend(c)}if(a==='fr-ask-go'){const c=frCur;frCur=null;if(c&&!c.bad&&frOk()){frLast=c;return startFriend(c)}return title()}if(a==='fr-later'){frCur=null;return title()}if(a==='fr-again'){if(frLast)return startFriend(frLast);return title()}
- if(a==='dl-start'){if(dlOk())startDaily();return}if(a==='dl-copy'){copyText(dailyText(dLast),document.getElementById('dlmsg'));return}if(a==='surv'){if(survOk())startSurv();return}if(a==='surv-quit'&&SURV&&mode==='pause')return survOver(1);if(a==='sk-open'&&mode==='pause')return skPanel('pause');if(a==='sk-inv'&&mode==='inv')return skPanel('inv');if(a==='sk-back'){tApply();if(skFrom==='dead'){if(cp)cp.sk=cl(player.sk);else{S.sk[role]={slot:{...player.sk.slot},lv:{...player.sk.lv}};save()}return die(1)}return skFrom==='inv'?invPanel():pauseMenu()}if(a==='dead-sk'&&mode==='dead'){player.sk=cp?cl(cp.sk):skFor(role);if(!player.sk.star)player.sk.star=S.skx.star[role];return skPanel('dead')}if(a==='rs-back'&&mode==='lvl')return cardsHtml();if(a==='daily')return dailyPanel();if(a==='dex')return dexPanel();if(a==='scn-re'&&b.dataset.id)return replayScene(b.dataset.id);if(a==='pic-big'&&b.dataset.src){const d=document.createElement('button');d.className='picbig';d.dataset.a='pic-close';d.innerHTML=`<img src="${b.dataset.src}" alt="">`;ov.appendChild(d);return}if(a==='pic-close'){b.remove();return}if(a==='dex-back')return title();
+ if(a==='dl-start'){if(dlOk())startDaily();return}if(a==='dl-copy'){copyText(dailyText(dLast),document.getElementById('dlmsg'));return}if(a==='surv'){if(survOk())startSurv();return}if(a==='surv-quit'&&SURV&&mode==='pause')return survOver(1);if(a==='sk-open'&&mode==='pause')return skPanel('pause');if(a==='sk-inv'&&mode==='inv')return skPanel('inv');if(a==='sk-back'){tApply();if(skFrom==='dead'){if(cp)cp.sk=cl(player.sk);else{S.sk[role]={slot:{...player.sk.slot},lv:{...player.sk.lv}};save()}return die(1)}return skFrom==='inv'?invPanel():pauseMenu()}if(a==='dead-sk'&&mode==='dead'){player.sk=cp?cl(cp.sk):skFor(role);if(!player.sk.star)player.sk.star=S.skx.star[role];return skPanel('dead')}if(a==='rs-back'&&mode==='lvl')return cardsHtml();if(a==='daily')return dailyPanel();if(a==='dex')return dexPanel();if(a==='scn-re'&&b.dataset.id)return replayScene(b.dataset.id);if(a==='cred-re')return cutSeq([{cred:'full'},scnSeg('e5')],()=>{mode='title';cut=null;dexPanel('h')});if(a==='cred-staff')return cutSeq([{cred:'staff'}],()=>{mode='title';cut=null;setPanel()});if(a==='pic-big'&&b.dataset.src){const d=document.createElement('button');d.className='picbig';d.dataset.a='pic-close';d.innerHTML=`<img src="${b.dataset.src}" alt="">`;ov.appendChild(d);return}if(a==='pic-close'){b.remove();return}if(a==='dex-back')return title();
  if(a==='cp'&&mode==='dead')return restoreCP();if(a==='music'){toggleMusic();return reCtl()}if(a==='rebirth')return rbPanel('title');if(a==='rebirth-d')return rbPanel('dead');if(a==='rb-back'){if(rbFrom==='dead')return die(1);return title()}
  if(a==='rb-go'){if(b.dataset.sure)return doRebirth();b.dataset.sure=1;b.textContent='정말 환생할까요? (능력치·장비·골드 초기화)';return}
  if(a==='salv-weak'&&mode==='inv'){salvage(weak());return invPanel()}if(a==='best-eq'&&mode==='inv'){bestEq();return invPanel()}if(a==='smith-close')return closeSmith();if(a==='inv-close')return toggleInv();if((a==='oft-p'||a==='oft-n')&&mode==='inv'){const own=S.oft.own,i=own.indexOf(oftOf(role)),j=(i+(a==='oft-n'?1:own.length-1))%own.length;S.oft.w[role]=own[j];save();return invPanel()}if(a==='inv-open')return toggleInv();
@@ -2164,7 +2241,7 @@ function tick(){t++;if(mode!==mLast){mLast=mode;mT=t}tTick();
  if(mode==='play'){if(cin)cinTick();else{update();bubTick()}}
  else if(mode==='ko'){ko.t--;stepParts();const w=ko.who;if(ko.t%8===0)burst(w.x+(R()-.5)*30,w.y-10-R()*w.h,R()<.5?'#fff3b0':CH[w.k].col,10);if(ko.t<=0){const f=ko.after;ko=null;f()}}
  else if(mode==='smith'){stepParts();if(smith){smith.t++;if(smith.poseT>0&&!smith.busy&&--smith.poseT===0)smith.pose=''}if(P.p||P.b)closeSmith()}
- else if(mode==='cut'){if(cut&&cut.hold){if(++cut.ht>=cut.hold){const f=cut.after;cut=null;f()}}else if(P.p)sceneSkip();else if(P.a||P.e||P.j||P.x)cutNext()}
+ else if(mode==='cut'){if(cut&&cut.cred)credTick();else if(cut&&cut.hold){if(++cut.ht>=cut.hold){const f=cut.after;cut=null;f()}}else if(P.p)sceneSkip();else if(P.a||P.e||P.j||P.x)cutNext()}
  else if(mode==='talk'){stepParts();if(talk&&P.p){sceneSkip()}else if(talk){talk.c=Math.min(lineOf(talk.lines[talk.i],talk.k).s.length,talk.c+.7);if(P.a||P.e||P.j)talkNext()}}
  if(shake>0){shake*=.85;if(shake<.3)shake=0}
  /* 맞은 순간 멈춤(hitstop) 동안 누른 키는 버리지 않고 다음 프레임으로 넘긴다 */

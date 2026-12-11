@@ -1,0 +1,31 @@
+# PC 판(스토브인디용 윈도 판) 만들기. 손으로 돌릴 때만 돈다: Actions → "PC 판(윈도) 만들기" → Run workflow.
+# 다 돌면 그 실행 화면 아래 Artifacts의 ThroneSwap-win-x64 를 받는다(zip으로 내려받아짐, 30일 보관). 릴리스는 만들지 않는다.
+name: PC 판(윈도) 만들기
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  win:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: pack/pc/package-lock.json
+      - name: 도구 설치
+        working-directory: pack/pc
+        run: npm ci --no-audit --no-fund
+      - name: 윈도 판 만들기
+        working-directory: pack/pc
+        env:
+          NO_ZIP: '1'
+        run: node pack.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ThroneSwap-win-x64
+          path: dist/pc/ThroneSwap-win32-x64/
+          retention-days: 30
+          if-no-files-found: error

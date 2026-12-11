@@ -2064,3 +2064,34 @@
 - 서비스 워커 `sw.js`: `index.html`은 네트워크 먼저(안 되면 캐시), 글꼴·그림과 그 밖의 같은 출처 파일은 캐시 먼저(늦게 부르는 그림도 처음 받은 뒤부터 캐시). 캐시 이름에 BUILD 번호(`sw.js?v=`)를 넣어 새 버전에서 예전 캐시를 지운다. 등록은 http(s)이고 Claude 아티팩트 밖일 때만(아티팩트 판은 그대로).
 - **itch zip 한 줄 명령**: `python3 tools/itch_zip.py` → `dist/throne-swap-itch.zip`. 맨 위에 index.html, art(art/_orig 빼고)·fonts·sw.js·manifest·favicon·라이선스 글. docs·tools 제외. zip 안의 index.html에서 깃허브 주소를 지우고 판 표시(`window.THRONE_BUILD={store:'itch',lang:'en'}`, 처음 언어는 L2에서 쓴다)를 넣는다. 검사: 50MB 이하, 1,500개 이하, 코드 파일에 바깥 주소와 / 로 시작하는 경로가 없는지(있으면 실패로 끝난다).
 - 확인: zip은 파일 58개, 5.2MB(풀면 5.6MB). 그 zip을 풀어 다른 포트에서 열고 → 인터넷을 끊고 새로 고쳐도 타이틀·시작 단추·글꼴 4개가 뜬다(캐시 50개). 서버의 판을 77로 바꾸고 인터넷이 있을 때 다시 열면 바로 77이 뜨고 캐시는 77 하나만 남는다. 타이틀과 설정 화면에 깃허브 주소·"아이디로 저장"이 보이지 않고, 127.0.0.1 밖으로 나간 요청 0건. 콘솔 오류 0, 예전 세이브 넷 그대로.
+
+### A-73. P5 PC 포장: 스토브인디용 윈도 판 (P장, 2026-12-11)
+
+BUILD v78.
+
+- `pack/pc/`: Electron 33 껍데기.
+  - `main.js`: 창은 1152×648의 배수(화면에 맞는 가장 큰 배수), 메뉴 줄 없음. http, https, ws 요청을 모두 막고, 크로뮴의 백그라운드 통신(구성 요소 업데이트 등)도 끈다. 새 창과 바깥 이동도 막는다.
+  - `preload.js`: `window.THRONE_HOST`(platform 'pc', readSave, writeSave)를 건넨다. F11과 Alt+Enter는 여기서 받아 전체 화면을 켜고 끈다(게임에는 넘기지 않음).
+  - 세이브는 `%APPDATA%/ThroneSwap/save.json`. `save.json.tmp`에 다 쓴 뒤 이름을 바꾼다.
+  - `prepare.js`: 저장소의 게임 파일을 `game/`으로 옮긴다(art/_orig 뺌). 깃허브 주소를 지우고 `THRONE_BUILD={store:'stove',lang:'ko'}`를 넣는다.
+  - `pack.js`: @electron/packager로 윈도 x64 판을 만든다. 아이콘과 실행 파일 정보(클로드맨, 역전의 왕좌)를 넣고, 언어 파일은 ko와 en-US만 남긴다(약 40MB 줄어듦). 라이선스 파일 셋을 맨 위에 두고 zip으로 묶는다(약 105MB).
+- `index.html`(PC 판에서만 달라짐, 웹 판은 그대로):
+  - `PCB`이면 html과 body에 `pc` 클래스를 단다. 창 전체가 게임 화면이 되고 제목 줄은 숨는다. 조작 안내는 타이틀(`#ov .loop`이 있을 때)에서만 아래쪽에 겹쳐 보인다.
+  - `HERE`("이 PC" 또는 "이 브라우저")를 세 문장에 쓴다.
+  - `AD.mode='off'`로 굳힌다.
+  - 포장 판은 `beforeunload`에서 한 번 더 저장한다.
+- `.github/workflows/pc-win.yml`: 손으로 돌릴 때만(workflow_dispatch) 윈도 러너에서 만들고, Artifacts에 ThroneSwap-win-x64로 올린다(30일 보관, 릴리스 없음).
+- `docs/STORE.md`: 가게별 받는 법과 준비물, 세이브 자리, 스팀 Auto-Cloud 값, "사용자가 할 일".
+- 스토브 SDK(ST1)는 하지 않았다.
+
+검사:
+
+- **껍데기를 리눅스에서 가상 화면(xvfb)으로 띄움**
+  - 콘솔 오류 0, file:로 열림, 글꼴 4개 로드, 창 1152×648, 광고 off, 화면에 깃허브 주소 없음.
+  - 저장하면 save.json이 생긴다. 저장하지 않은 변경도 창을 닫을 때 save.json에 들어간다.
+  - save.json을 지우고 켜도, 기기 저장을 지우고 켜도, save.json을 깨뜨리고 켜도 같은 진행(7탄)으로 이어진다. tmp 파일은 남지 않는다.
+  - F11과 Alt+Enter로 전체 화면이 켜지고 꺼진다(2번 전환 확인).
+  - 바깥 주소 fetch는 막힘.
+- **포장된 판(asar)**: 같은 설정으로 리눅스 판을 묶어 띄워 봤다. asar 안에서 열리고, "시작하기"로 1탄에 들어가 save.json이 생긴다.
+- **윈도 판**: 이 리눅스 작업 공간에서 `npm run pack:win`으로 zip(104MB)까지 만들어지고, exe 안에 실행 파일 정보가 들어갔다. 윈도에서 직접 켜 보지는 못했다(작업 공간에 윈도와 wine이 없음).
+- **웹 판**: 타이틀의 ov HTML, 틀의 자리와 크기, 클래스가 P4와 같다(1280×800, 390×844 터치, 844×390 터치). 예전 세이브 스모크 통과.

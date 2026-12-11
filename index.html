@@ -113,6 +113,11 @@ body{margin:0;background:radial-gradient(ellipse at 50% 0%,#2a1840 0%,var(--bg) 
 /* ---------- v2.0.1 양손 엄지: 터치 화면 배치 (기획서 M장). PC(마우스)에는 적용되지 않는다 ---------- */
 .tc{display:none}
 body.touch{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* P5: PC 판은 창 전체가 게임 화면(창 크기는 1152×648의 배수). 조작 안내는 타이틀에서만 아래쪽에 겹쳐 보인다 */
+html.pc,body.pc{height:100%;overflow:hidden}body.pc{background:#000;min-height:0}body.pc .top{display:none}
+body.pc .frame{width:min(100vw,calc(100vh*16/9));max-width:none;margin:calc((100vh - min(100vw,calc(100vh*16/9))*9/16)/2) auto 0;border:0;box-shadow:none}
+body.pc .keys{display:none;position:fixed;left:0;right:0;bottom:6px;margin:0;max-width:none;z-index:5;pointer-events:none;text-shadow:1px 1px 0 #000}
+body.pc:has(#ov .loop) .keys{display:flex}@media(max-height:600px){body.pc .keys{display:none!important}}
 body.touch .pad{display:none!important}body.touch .keys{display:none}body.touch .top{display:none}
 body.touch canvas,body.touch .tc{touch-action:none}
 body.touch .tc{display:block;position:fixed;inset:0;pointer-events:none;z-index:5;--s:1;--o:.6}
@@ -193,7 +198,7 @@ body.touch .tc.off{visibility:hidden}
 <div class="keys"><span><kbd>← →</kbd>이동</span><span><kbd>Space</kbd>점프(용사는 2단)</span><span><kbd>Z</kbd>공격</span><span><kbd>C</kbd><kbd>V</kbd><kbd>F</kbd><kbd>X</kbd> 또는 <kbd>1</kbd>~<kbd>4</kbd> 스킬 칸 1~4</span><span><kbd>Shift</kbd>대시</span><span><kbd>↓</kbd>+점프 발판 내려가기 · 마왕은 공중 ↓+공격 = 내려찍기</span><span><kbd>B</kbd>장비</span><span><kbd>P</kbd>일시정지</span><span><kbd>M</kbd>음악</span><span><kbd>T</kbd>자동 공격 ↔ 수동 공격</span></div>
 
 <script>
-const BUILD={v:77,at:'12월 11일 12:17'};
+const BUILD={v:78,at:'12월 11일 12:27'};
 {
 const W=384,H=216,GY=184,ARENA=384,RS=3;
 const cv=document.getElementById('cv'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
@@ -512,6 +517,9 @@ function clean(o){if(!o||typeof o!=='object')return null;const f=fresh(),n=(v,d,
   /* G6: 예전 세이브가 이미 50탄 장면·엔딩을 지났으면 그 차림을 열고 입힌다(한 번) */
   if(f.st.c50>0&&!f.st.c50p&&!f.oft.own.includes('c2')){f.oft.own.push('c2');f.oft.w.hero=f.oft.w.lord='c2'}if((f.st.ending||f.st.f100)&&!f.oft.own.includes('c3')){f.oft.own.push('c3');f.oft.w.hero=f.oft.w.lord='c3'}}
  return f}
+/* P5: PC 판(스토브인디)인지. 포장 껍데기가 THRONE_HOST.platform='pc'를 건넨다. 웹 판에서는 false라 화면이 그대로다 */
+const PCB=(()=>{try{return !!(window.THRONE_HOST&&window.THRONE_HOST.platform==='pc')}catch(e){return false}})(),HERE=PCB?'이 PC':'이 브라우저';
+if(PCB){document.documentElement.classList.add('pc');document.body.classList.add('pc')}
 /* P1(기획서 P-2): 저장과 불러오기는 이 층 하나를 거친다. 기기 저장(localStorage)에 더해 포장 판이 주는 저장소(window.THRONE_HOST:
    readSave()/writeSave(txt), PC 판의 save.json)가 있으면 둘 다에 쓰고, 켤 때 둘 가운데 ahead()로 고른다.
    다른 세이브로 바꿀 때(계정·가져오기·되돌리기·처음부터)는 바뀌기 전 것을 백업 한 칸(KEY.bak)에 한 벌 남긴다 */
@@ -519,6 +527,8 @@ function clean(o){if(!o||typeof o!=='object')return null;const f=fresh(),n=(v,d,
    부르는 곳은 한 군데: 역전 화면에서 "N탄 시작"을 누른 직후. 숫자는 사용자가 정한다. 주소에 ?ad=test면 회색 "광고 자리"가 2초 떴다 사라진다 */
 const AD={mode:'off',every:3,minStage:4,gapSec:180,banner:false,removed:false};
 try{if(/[?&]ad=test(&|$)/.test(location.search))AD.mode='test'}catch(e){}
+/* P5: 포장 판(PC)에서는 광고 자리를 늘 끈다 */
+if(PCB)AD.mode='off'
 const AD_BIG=[10,20,40,50,70,80,90,100];let adLast=0,adN=0,adHold=0;
 function adOk(where){if(AD.mode==='off'||AD.removed||where!=='stage')return false;const d=S.dc||1;if(d<AD.minStage||AD_BIG.includes(d)||AD_BIG.includes(d-1))return false;if(adLast&&Date.now()-adLast<AD.gapSec*1000)return false;adN++;return adN%AD.every===0}
 function adBreak(where,done){if(!adOk(where))return done();adLast=Date.now();try{if(typeof AC!=='undefined'&&AC&&AC.state==='running')AC.suspend()}catch(e){}
@@ -557,10 +567,12 @@ const SVP='THRONE1:';let svBox=null,svMsg='';
 const svOut=()=>SVP+btoa(unescape(encodeURIComponent(JSON.stringify(S))));
 function svRead(txt){try{let t=String(txt||'').replace(/\s+/g,'');if(t.startsWith(SVP))t=t.slice(SVP.length);const o=JSON.parse(decodeURIComponent(escape(atob(t))));if(!o||typeof o!=='object'||!('cycle' in o)||!('stats' in o))return null;return clean(o)}catch(e){return null}}
 function svIn(txt){const t=svRead(txt);if(!t){svMsg='세이브 글자를 읽지 못했어요. 내보내기에서 복사한 글자를 처음부터 끝까지 그대로 붙여 넣어 주세요.';return setPanel()}
- SVL.replace(t,'import');save();svBox=null;svMsg='';acMsg=`세이브를 가져왔어요 · ${S.dc||1}탄 · 환생 ${S.rb.n}회. 바꾸기 전 세이브는 이 브라우저에 한 벌 남겨 두었어요.`;title()}
+ SVL.replace(t,'import');save();svBox=null;svMsg='';acMsg=`세이브를 가져왔어요 · ${S.dc||1}탄 · 환생 ${S.rb.n}회. 바꾸기 전 세이브는 ${HERE}에 한 벌 남겨 두었어요.`;title()}
 function push(){if(!DB||!acct||pendingRemote||cloudState==='load')return;if(cloudBusy){cloudAgain=true;return}cloudBusy=true;
  saveDoc(acct.key).set({s:JSON.stringify(S),cycle:S.cycle}).then(()=>{cloudState='on'}).catch(()=>{cloudState='err'}).finally(()=>{cloudBusy=false;if(cloudAgain){cloudAgain=false;push()}})}
 const save=()=>{S.upd=Date.now();S.idleT=S.upd;keepLocal();push()};
+/* P5: 포장 판은 창을 닫을 때 마지막으로 한 번 저장한다(웹 판은 그대로) */
+try{if(SVL.host())addEventListener('beforeunload',()=>{try{save()}catch(e){}})}catch(e){}
 const ahead=(a,b)=>a.cycle>b.cycle||(a.cycle===b.cycle&&(a.upd||0)>(b.upd||0));
 async function pullCloud(){if(!DB||!acct)return;cloudState='load';if(mode==='title')title();
  try{const snap=await withTimeout(saveDoc(acct.key).get());let r=null;if(snap.exists){try{r=clean(JSON.parse(snap.data().s))}catch(e){}}cloudState='on';
@@ -967,7 +979,7 @@ function setPanel(){ctlOpen='title';mode='title';if(ov.querySelector&&!ov.queryS
  ${hosted()?`<h3>저장</h3><div class="row">${acct?`<span class="acct">계정 <b>${esc(acct.name)}</b> · ${cloudState==='load'?'불러오는 중…':cloudState==='err'?'저장 실패, 다시 시도 중':DB?'연결됨':'연결 대기'}</span><button class="alt" data-a="logout">로그아웃</button>`:'<button class="alt" data-a="login">아이디로 저장하기 · 다른 컴퓨터에서 이어하기</button>'}</div>`:''}
  <div class="row"><button class="alt" data-a="sv-out">세이브 내보내기</button><button class="alt" data-a="sv-in">세이브 가져오기</button></div>
  ${svBox==='out'?`<div class="row svbox"><textarea readonly rows="3" spellcheck="false">${svOut()}</textarea></div><p class="small">${svMsg||'이 글자 묶음을 복사해 두세요. 다른 브라우저나 기기의 설정 → 세이브 가져오기에 붙여 넣으면 그대로 이어져요.'}</p>`:''}
- ${svBox==='in'?`<div class="row svbox"><textarea rows="3" spellcheck="false" placeholder="${SVP}…"></textarea></div><div class="row"><button data-a="sv-in-go">이 세이브로 바꾸기</button></div><p class="small">${svMsg||'지금 세이브는 가져온 것으로 바뀌어요(지금 것은 이 브라우저에 한 벌 남겨 둬요).'}</p>`:''}
+ ${svBox==='in'?`<div class="row svbox"><textarea rows="3" spellcheck="false" placeholder="${SVP}…"></textarea></div><div class="row"><button data-a="sv-in-go">이 세이브로 바꾸기</button></div><p class="small">${svMsg||'지금 세이브는 가져온 것으로 바뀌어요(지금 것은 '+HERE+'에 한 벌 남겨 둬요).'}</p>`:''}
  ${(()=>{const o=SVL.bakInfo();return o?`<div class="row"><button class="alt" data-a="sv-undo">되돌리기 · 바꾸기 전 세이브(${o.dc||1}탄, 환생 ${o.rb||0}회${o.at?' · '+new Date(o.at).toLocaleDateString():''})</button></div>`:''})()}
  ${/iP(hone|ad|od)/.test(navigator.userAgent)&&!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)?'<p class="small">아이폰·아이패드: 공유 → "홈 화면에 추가"로 열면 진행이 지워지지 않아요(사파리는 7일 동안 열지 않은 사이트의 저장을 지울 수 있어요).</p>':''}
  ${S.cycle>1||S.rb.n?'<h3>처음부터</h3><div class="row"><button class="alt" data-a="reset">처음부터 다시 (모든 기록이 지워져요)</button></div>':''}
@@ -2233,7 +2245,7 @@ function title0(){{const tp=document.querySelector('header.top p');if(tp)tp.text
  ${pendingRemote?`<div class="row"><button data-a="cloudload">계정 저장 불러오기 · 루프 ${pendingRemote.cycle}</button></div>`:''}
  ${acMsg?`<p class="ok">${esc(acMsg)}</p>`:''}
  ${isTouch()?'<p class="small">휴대폰을 가로로 돌리면 양쪽 엄지로 할 수 있어요.</p>':''}
- <p class="small ver">버전 ${BUILD.v} · ${BUILD.at} 업데이트</p><p class="small">${S.best?`가장 깊이 간 곳: ${S.dmax||S.best}탄 · `:''}${!hosted()?'진행은 이 브라우저에 자동 저장돼요':acct?'클리어할 때마다 계정에 저장돼요':'지금은 이 브라우저에만 저장돼요'}</p></div>`;acMsg='';
+ <p class="small ver">버전 ${BUILD.v} · ${BUILD.at} 업데이트</p><p class="small">${S.best?`가장 깊이 간 곳: ${S.dmax||S.best}탄 · `:''}${!hosted()?'진행은 '+HERE+'에 자동 저장돼요':acct?'클리어할 때마다 계정에 저장돼요':'지금은 이 브라우저에만 저장돼요'}</p></div>`;acMsg='';
  const b=ov.querySelector('[data-primary]');if(b)b.focus({preventScroll:true})}
 const SKL=[['s','C'],['v','V'],['f','F'],['x','X']];
 const fsOk=()=>!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);

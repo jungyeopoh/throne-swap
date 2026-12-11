@@ -193,7 +193,7 @@ body.touch .tc.off{visibility:hidden}
 <div class="keys"><span><kbd>← →</kbd>이동</span><span><kbd>Space</kbd>점프(용사는 2단)</span><span><kbd>Z</kbd>공격</span><span><kbd>C</kbd><kbd>V</kbd><kbd>F</kbd><kbd>X</kbd> 또는 <kbd>1</kbd>~<kbd>4</kbd> 스킬 칸 1~4</span><span><kbd>Shift</kbd>대시</span><span><kbd>↓</kbd>+점프 발판 내려가기 · 마왕은 공중 ↓+공격 = 내려찍기</span><span><kbd>B</kbd>장비</span><span><kbd>P</kbd>일시정지</span><span><kbd>M</kbd>음악</span><span><kbd>T</kbd>자동 공격 ↔ 수동 공격</span></div>
 
 <script>
-const BUILD={v:76,at:'12월 11일 12:12'};
+const BUILD={v:77,at:'12월 11일 12:17'};
 {
 const W=384,H=216,GY=184,ARENA=384,RS=3;
 const cv=document.getElementById('cv'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
@@ -2590,7 +2590,9 @@ let last=performance.now(),acc=0;
 let lastErr='',errT=0;function noteErr(e){if(!lastErr)lastErr=(String(e&&e.message||e)+' @'+String(e&&e.stack||'').split('\n').slice(1,2).join('').trim().replace(/^at /,'').replace(/https?:\/\/[^ )]*\//,'')).slice(0,110);errT=900;try{console.error(e)}catch(_){}}
 function frame(now){acc+=Math.min(100,now-last);last=now;try{while(acc>=1000/60){tick();acc-=1000/60}}catch(e){acc=0;noteErr(e)}try{render();if(errT>0){errT--;g.setTransform(RS,0,0,RS,0,0);g.fillStyle='#000c';g.fillRect(0,H-13,W,13);txt('오류: '+lastErr.slice(0,68),3,H-12,'#ff8aa0',9)}}catch(e){noteErr(e)}requestAnimationFrame(frame)}
 try{for(const f of['8px Galmuri7','10px Galmuri9','12px Galmuri11','15px Galmuri14'])document.fonts.load(f)}catch(e){}
-padMode();tInit();adBanner();addEventListener('resize',()=>{document.body.classList.toggle('touch',isTouch());tApply()});buildBG();side=SIDE[S.role];frHash();title();addEventListener('hashchange',()=>{frHash();if(mode==='title')title()});requestAnimationFrame(frame);
+padMode();tInit();adBanner();
+/* P4: 인터넷 없이 여는 웹(서비스 워커). http(s)에서만, 안 되는 곳(아티팩트 틀 등)에서는 조용히 넘어간다 */
+try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!hosted())navigator.serviceWorker.register('sw.js?v='+BUILD.v).catch(()=>{})}catch(e){}addEventListener('resize',()=>{document.body.classList.toggle('touch',isTouch());tApply()});buildBG();side=SIDE[S.role];frHash();title();addEventListener('hashchange',()=>{frHash();if(mode==='title')title()});requestAnimationFrame(frame);
 }
 </script>
 </body></html>
